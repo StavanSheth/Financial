@@ -44,7 +44,7 @@ export const Rule72Chart: React.FC = () => {
           }}
         />
         <Tooltip 
-          formatter={(value) => [`${value.toFixed(1)} years`, "Years to Double"]}
+          formatter={(value) => [`${typeof value === 'number' ? value.toFixed(1) : value} years`, "Years to Double"]}
           contentStyle={{
             backgroundColor: "hsl(var(--card))",
             borderColor: "hsl(var(--border))",

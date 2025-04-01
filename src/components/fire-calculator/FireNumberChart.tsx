@@ -1,6 +1,6 @@
 
 import React from "react";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer } from "recharts";
+import { BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer } from "recharts";
 
 interface FireNumberChartProps {
   currentExpenses: number;
@@ -69,9 +69,16 @@ export const FireNumberChart: React.FC<FireNumberChartProps> = ({ currentExpense
         <Bar 
           dataKey="fireNumber" 
           name="FIRE Number" 
-          fill={(entry) => entry.isCurrent ? "hsl(var(--primary))" : "hsl(var(--muted))"} 
+          fill="hsl(var(--muted))"
           radius={[4, 4, 0, 0]} 
-        />
+        >
+          {data.map((entry, index) => (
+            <Cell 
+              key={`cell-${index}`} 
+              fill={entry.isCurrent ? "hsl(var(--primary))" : "hsl(var(--muted))"}
+            />
+          ))}
+        </Bar>
       </BarChart>
     </ResponsiveContainer>
   );
