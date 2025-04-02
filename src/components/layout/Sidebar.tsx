@@ -8,7 +8,9 @@ import {
   BarChart3, 
   Settings, 
   FileText,
-  Lightbulb
+  Lightbulb,
+  Target,
+  Wallet
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -31,6 +33,16 @@ const navItems = [
     name: "Investment Portfolio",
     icon: PieChart,
     path: "/portfolio"
+  },
+  {
+    name: "Financial Goals",
+    icon: Target,
+    path: "/financial-goals"
+  },
+  {
+    name: "Other Financial Goals",
+    icon: Wallet,
+    path: "/other-financial-goals"
   },
   {
     name: "Reports",
