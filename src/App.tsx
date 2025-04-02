@@ -13,6 +13,7 @@ import FireCalculator from "./pages/FireCalculator";
 import Portfolio from "./pages/Portfolio";
 import Reports from "./pages/Reports";
 import Analysis from "./pages/Analysis";
+import FinancialGoals from "./pages/FinancialGoals";
 import Learning from "./pages/Learning";
 import Settings from "./pages/Settings";
 
@@ -31,6 +32,7 @@ const App = () => (
           <Route path="/portfolio" element={<Layout><Portfolio /></Layout>} />
           <Route path="/reports" element={<Layout><Reports /></Layout>} />
           <Route path="/analysis" element={<Layout><Analysis /></Layout>} />
+          <Route path="/financial-goals" element={<Layout><FinancialGoals /></Layout>} />
           <Route path="/learning" element={<Layout><Learning /></Layout>} />
           <Route path="/settings" element={<Layout><Settings /></Layout>} />
           <Route path="*" element={<NotFound />} />
