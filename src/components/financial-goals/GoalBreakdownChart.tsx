@@ -7,9 +7,16 @@ interface GoalBreakdownChartProps {
   goals: GoalType[];
 }
 
+// Define a type for our chart data to help TypeScript understand the structure
+interface ChartDataItem {
+  name: string;
+  value: number;
+  percentage: string;
+}
+
 export const GoalBreakdownChart: React.FC<GoalBreakdownChartProps> = ({ goals }) => {
   // Prepare data for chart
-  const prepareChartData = () => {
+  const prepareChartData = (): ChartDataItem[] => {
     // Calculate total monthly contributions
     const totalMonthlyContribution = goals.reduce(
       (sum, goal) => sum + goal.monthlyContribution, 
@@ -22,7 +29,7 @@ export const GoalBreakdownChart: React.FC<GoalBreakdownChartProps> = ({ goals })
       value: goal.monthlyContribution,
       percentage: totalMonthlyContribution > 0 
         ? ((goal.monthlyContribution / totalMonthlyContribution) * 100).toFixed(1) 
-        : 0,
+        : "0",
     }));
   };
 
@@ -53,6 +60,13 @@ export const GoalBreakdownChart: React.FC<GoalBreakdownChartProps> = ({ goals })
     return null;
   };
 
+  // Custom formatter for the legend
+  const renderLegendText = (value: string, entry: any) => {
+    // Make sure entry.payload exists and has the percentage property
+    const percentage = entry && entry.payload ? entry.payload.percentage : '0';
+    return `${value} (${percentage}%)`;
+  };
+
   return (
     <ResponsiveContainer width="100%" height="100%">
       <PieChart>
@@ -71,7 +85,7 @@ export const GoalBreakdownChart: React.FC<GoalBreakdownChartProps> = ({ goals })
           ))}
         </Pie>
         <Tooltip content={<CustomTooltip />} />
-        <Legend formatter={(value, entry) => `${value} (${entry.payload.percentage}%)`} />
+        <Legend formatter={renderLegendText} />
       </PieChart>
     </ResponsiveContainer>
   );
