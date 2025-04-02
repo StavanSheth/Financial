@@ -135,8 +135,8 @@ export const GoalImpactAnalysis: React.FC<GoalImpactAnalysisProps> = ({
           {goals.map((goal) => {
             const monthlyImpact = goal.monthlyContribution;
             const annualImpact = monthlyImpact * 12;
-            const fireImpact = annualImpact * 25;
-            const percentageOfTotal = ((fireImpact / fireImpact.adjusted) * 100).toFixed(1);
+            const fireImpactValue = annualImpact * 25;
+            const percentageOfTotal = ((fireImpactValue / fireImpact.adjusted) * 100).toFixed(1);
             
             return (
               <div key={goal.id} className="border rounded-lg p-3">
@@ -154,7 +154,7 @@ export const GoalImpactAnalysis: React.FC<GoalImpactAnalysisProps> = ({
                   Monthly: ${monthlyImpact.toLocaleString()}
                 </p>
                 <p className="text-sm mt-1">
-                  FIRE Impact: <span className="font-medium">${fireImpact.toLocaleString()}</span>
+                  FIRE Impact: <span className="font-medium">${fireImpactValue.toLocaleString()}</span>
                 </p>
               </div>
             );

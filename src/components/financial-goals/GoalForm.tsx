@@ -25,7 +25,7 @@ import { GoalType } from "@/types/goals";
 const formSchema = z.object({
   id: z.string().optional(),
   name: z.string().min(3, { message: "Name must be at least 3 characters" }),
-  type: z.enum(["home", "education", "retirement", "travel", "business", "emergency", "other"]),
+  type: z.enum(["home", "education", "retirement", "travel", "business", "emergency", "passive-income", "other"]),
   targetAmount: z.coerce.number().positive({ message: "Must be a positive number" }),
   currentAmount: z.coerce.number().min(0, { message: "Must be 0 or positive" }),
   monthlyContribution: z.coerce.number().positive({ message: "Must be a positive number" }),
@@ -102,6 +102,7 @@ export const GoalForm: React.FC<GoalFormProps> = ({ goal, onSubmit }) => {
                     <SelectItem value="travel">Travel</SelectItem>
                     <SelectItem value="business">Business</SelectItem>
                     <SelectItem value="emergency">Emergency Fund</SelectItem>
+                    <SelectItem value="passive-income">Passive Income</SelectItem>
                     <SelectItem value="other">Other</SelectItem>
                   </SelectContent>
                 </Select>
