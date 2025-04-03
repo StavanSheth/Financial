@@ -1,10 +1,10 @@
-
 import React, { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AssetAllocationChart } from "@/components/portfolio/AssetAllocationChart";
 import { PortfolioTable } from "@/components/portfolio/PortfolioTable";
 import { RiskReturnChart } from "@/components/portfolio/RiskReturnChart";
+import { MonteCarloSimulation } from "@/components/analysis/MonteCarloSimulation";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 
@@ -86,10 +86,11 @@ const Portfolio = () => {
       </div>
       
       <Tabs defaultValue="allocation" className="space-y-6">
-        <TabsList className="grid grid-cols-3 w-full max-w-md">
+        <TabsList className="grid grid-cols-1 md:grid-cols-4 w-full max-w-2xl">
           <TabsTrigger value="allocation">Allocation</TabsTrigger>
           <TabsTrigger value="performance">Performance</TabsTrigger>
           <TabsTrigger value="analysis">Risk Analysis</TabsTrigger>
+          <TabsTrigger value="simulation">Monte Carlo</TabsTrigger>
         </TabsList>
         
         <TabsContent value="allocation">
@@ -184,6 +185,16 @@ const Portfolio = () => {
               </CardContent>
             </Card>
           </div>
+        </TabsContent>
+        
+        <TabsContent value="simulation">
+          <MonteCarloSimulation 
+            initialPortfolioValue={portfolioData.totalValue}
+            monthlyContribution={2500}
+            yearsToProject={20}
+            targetAmount={1250000}
+            riskProfile="balanced"
+          />
         </TabsContent>
       </Tabs>
     </div>

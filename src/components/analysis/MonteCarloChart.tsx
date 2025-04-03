@@ -1,75 +1,93 @@
 
-import React from "react";
+import React, { useMemo } from "react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from "recharts";
 
-export const MonteCarloChart: React.FC = () => {
-  // Generate sample Monte Carlo data
-  // In a real implementation, this would use actual statistical modeling
-  const generateMonteCarloData = () => {
-    const simulationCount = 50; // Number of simulation lines
-    const years = 20; // Number of years to simulate
-    const targetAmount = 1250000; // FIRE target amount
-    const startingAmount = 375000; // Starting amount
+interface MonteCarloChartProps {
+  initialAmount: number;
+  monthlyContribution: number;
+  years: number;
+  targetAmount: number;
+  meanReturn: number;
+  stdDev: number;
+}
+
+export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
+  initialAmount,
+  monthlyContribution,
+  years,
+  targetAmount,
+  meanReturn,
+  stdDev,
+}) => {
+  const simulationCount = 50; // Number of simulations to run
+  
+  const simulationData = useMemo(() => {
+    // Generate Monte Carlo simulation data
+    const data: any[] = [];
     
-    let data: any[] = [];
-    
-    // Generate data for each year
+    // For each year in the projection
     for (let year = 0; year <= years; year++) {
       const yearData: any = { year };
       
       // For the first year, all simulations start at the same point
       if (year === 0) {
-        yearData.median = startingAmount;
+        yearData.median = initialAmount;
         for (let i = 1; i <= simulationCount; i++) {
-          yearData[`sim${i}`] = startingAmount;
+          yearData[`sim${i}`] = initialAmount;
         }
       } else {
-        // For subsequent years, calculate random growth
+        // For subsequent years, calculate different growth paths
         const simulations = [];
         for (let i = 1; i <= simulationCount; i++) {
           // Get previous year's value for this simulation
           const prevValue = data[year - 1][`sim${i}`];
           
-          // Generate random return between -10% and 25%
-          const annualReturn = (Math.random() * 0.35) - 0.1;
+          // Generate random return based on normal distribution
+          // Using mean and standard deviation for this risk profile
+          const annualReturn = (meanReturn / 100) + 
+            (stdDev / 100) * ((Math.random() + Math.random() + Math.random() + Math.random() + Math.random() + Math.random() - 3) / 3);
           
-          // Add annual savings (assuming $30,000/year)
-          const annualSavings = 30000;
+          // Add annual contributions (monthly * 12)
+          const annualContribution = monthlyContribution * 12;
           
-          // Calculate new value with compound growth plus new savings
-          const newValue = prevValue * (1 + annualReturn) + annualSavings;
+          // Calculate new value with compound growth plus new contributions
+          const newValue = prevValue * (1 + annualReturn) + annualContribution;
           yearData[`sim${i}`] = Math.max(0, newValue); // Prevent negative values
           
           simulations.push(yearData[`sim${i}`]);
         }
         
-        // Calculate median for this year
+        // Calculate median value for this year (50th percentile)
         simulations.sort((a, b) => a - b);
         yearData.median = simulations[Math.floor(simulations.length / 2)];
+        
+        // Also calculate 10th and 90th percentiles for showing range
+        yearData.p10 = simulations[Math.floor(simulations.length * 0.1)];
+        yearData.p90 = simulations[Math.floor(simulations.length * 0.9)];
       }
       
       data.push(yearData);
     }
     
     return data;
-  };
+  }, [initialAmount, monthlyContribution, years, meanReturn, stdDev]);
 
-  const monteCarloData = generateMonteCarloData();
-  
-  // Create a custom tooltip that shows information only for median line
+  // Custom tooltip that shows only the key metrics
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
-      // Filter to only show the median value
-      const medianData = payload.find(p => p.dataKey === 'median');
+      // Get the simulation data for this year
+      const median = payload.find((p: any) => p.dataKey === 'median');
+      const p10 = payload.find((p: any) => p.dataKey === 'p10');
+      const p90 = payload.find((p: any) => p.dataKey === 'p90');
       
-      if (medianData) {
-        return (
-          <div className="bg-card p-3 border shadow-sm rounded-md">
-            <p className="font-medium">{`Year: ${label}`}</p>
-            <p className="text-primary">{`Median: $${Math.round(medianData.value).toLocaleString()}`}</p>
-          </div>
-        );
-      }
+      return (
+        <div className="bg-card p-3 border shadow-sm rounded-md">
+          <p className="font-medium mb-1">Year {label}</p>
+          {median && <p className="text-sm">Median: ${Math.round(median.value).toLocaleString()}</p>}
+          {p10 && <p className="text-xs text-muted-foreground">Lower Range: ${Math.round(p10.value).toLocaleString()}</p>}
+          {p90 && <p className="text-xs text-muted-foreground">Upper Range: ${Math.round(p90.value).toLocaleString()}</p>}
+        </div>
+      );
     }
     return null;
   };
@@ -77,22 +95,32 @@ export const MonteCarloChart: React.FC = () => {
   return (
     <ResponsiveContainer width="100%" height="100%">
       <LineChart
-        data={monteCarloData}
-        margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+        data={simulationData}
+        margin={{ top: 20, right: 30, left: 20, bottom: 10 }}
       >
         <CartesianGrid strokeDasharray="3 3" opacity={0.4} />
         <XAxis 
           dataKey="year" 
-          label={{ value: "Years", position: "insideBottomRight", offset: -10 }}
+          label={{ 
+            value: "Years", 
+            position: "bottom", 
+            offset: -5,
+            fill: "hsl(var(--foreground))"
+          }}
         />
-        <YAxis
+        <YAxis 
           tickFormatter={(value) => `$${value/1000}k`}
-          label={{ value: "Portfolio Value ($)", angle: -90, position: "insideLeft" }}
+          label={{ 
+            value: "Portfolio Value ($)", 
+            angle: -90, 
+            position: "insideLeft",
+            fill: "hsl(var(--foreground))" 
+          }}
         />
         <Tooltip content={<CustomTooltip />} />
         
         {/* Draw simulation lines with low opacity */}
-        {Array.from({ length: 50 }, (_, i) => i + 1).map(i => (
+        {Array.from({ length: simulationCount }, (_, i) => i + 1).map(i => (
           <Line 
             key={`sim${i}`}
             type="monotone" 
@@ -104,6 +132,29 @@ export const MonteCarloChart: React.FC = () => {
             activeDot={false}
           />
         ))}
+        
+        {/* Draw 10th and 90th percentile lines */}
+        <Line 
+          type="monotone" 
+          dataKey="p10" 
+          name="10th Percentile"
+          stroke="hsl(var(--primary))" 
+          strokeDasharray="5 5"
+          strokeWidth={2}
+          dot={false}
+          strokeOpacity={0.6}
+        />
+        
+        <Line 
+          type="monotone" 
+          dataKey="p90" 
+          name="90th Percentile"
+          stroke="hsl(var(--primary))" 
+          strokeDasharray="5 5"
+          strokeWidth={2}
+          dot={false}
+          strokeOpacity={0.6}
+        />
         
         {/* Draw median line with full opacity */}
         <Line 
@@ -117,10 +168,14 @@ export const MonteCarloChart: React.FC = () => {
         
         {/* Add reference line for FIRE target */}
         <ReferenceLine 
-          y={1250000} 
+          y={targetAmount} 
           stroke="hsl(var(--destructive))" 
           strokeDasharray="3 3" 
-          label={{ value: "FIRE Target", position: "right", fill: "hsl(var(--destructive))" }}
+          label={{ 
+            value: "FIRE Target", 
+            position: "right", 
+            fill: "hsl(var(--destructive))"
+          }}
         />
       </LineChart>
     </ResponsiveContainer>
