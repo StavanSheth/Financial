@@ -1,6 +1,8 @@
 
 import React from "react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { useFinancialSettings } from "@/context/FinancialSettingsContext";
+import { formatCurrency } from "@/utils/currencyUtils";
 
 // Sample historical performance data
 const performanceData = [
@@ -39,7 +41,7 @@ const cumulativeData = performanceData.reduce((acc, item, index) => {
   return acc;
 }, [] as any[]);
 
-const CustomTooltip = ({ active, payload, label }: any) => {
+const CustomTooltip = ({ active, payload, label, currencyCode }: any) => {
   if (active && payload && payload.length) {
     return (
       <div className="bg-card p-3 border shadow-sm rounded-md">
@@ -51,7 +53,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
             style={{ color: entry.color }}
           >
             {entry.name}: {entry.dataKey.includes('Cumulative') 
-              ? `$${Math.round(entry.value).toLocaleString()}` 
+              ? formatCurrency(entry.value, currencyCode) 
               : `${entry.value}%`}
           </p>
         ))}
@@ -64,6 +66,8 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 export const HistoricalPerformanceChart: React.FC<{ 
   viewMode: "monthly" | "cumulative" 
 }> = ({ viewMode }) => {
+  const { settings } = useFinancialSettings();
+  const currencyCode = settings?.currency || "USD";
   const data = viewMode === "monthly" ? performanceData : cumulativeData;
   
   return (
@@ -78,10 +82,10 @@ export const HistoricalPerformanceChart: React.FC<{
           tickFormatter={(value) => 
             viewMode === "monthly" 
               ? `${value}%` 
-              : `$${Math.round(value/1000)}k`
+              : formatCurrency(value, currencyCode, { notation: 'compact' })
           } 
         />
-        <Tooltip content={<CustomTooltip />} />
+        <Tooltip content={<CustomTooltip currencyCode={currencyCode} />} />
         <Legend />
         
         {viewMode === "monthly" ? (
