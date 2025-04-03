@@ -1,10 +1,10 @@
 
 import React from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Toaster } from "@/components/ui/sonner";
+import { Toaster } from "sonner";
 
 import Layout from "@/components/layout/Layout";
 import Dashboard from "@/pages/Dashboard";
@@ -31,8 +31,8 @@ function App() {
           <FinancialSettingsProvider>
             <BrowserRouter>
               <Routes>
-                <Route path="/" element={<Layout />}>
-                  <Route index element={<Index />} />
+                <Route element={<Layout />}>
+                  <Route path="/" element={<Index />} />
                   <Route path="dashboard" element={<Dashboard />} />
                   <Route path="unified-dashboard" element={<UnifiedDashboard />} />
                   <Route path="fire-calculator" element={<FireCalculator />} />
@@ -45,8 +45,8 @@ function App() {
                   <Route path="*" element={<NotFound />} />
                 </Route>
               </Routes>
+              <Toaster position="bottom-right" />
             </BrowserRouter>
-            <Toaster position="bottom-right" />
           </FinancialSettingsProvider>
         </ThemeProvider>
       </TooltipProvider>
