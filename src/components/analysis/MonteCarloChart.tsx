@@ -72,6 +72,25 @@ export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
     return data;
   }, [initialAmount, monthlyContribution, years, meanReturn, stdDev]);
 
+  // Calculate success probability
+  const successProbability = useMemo(() => {
+    if (!simulationData || simulationData.length === 0) return 0;
+    
+    // Get the final year's data
+    const finalYearData = simulationData[simulationData.length - 1];
+    
+    // Count how many simulations exceeded the target amount
+    let successCount = 0;
+    for (let i = 1; i <= simulationCount; i++) {
+      if (finalYearData[`sim${i}`] >= targetAmount) {
+        successCount++;
+      }
+    }
+    
+    // Return as percentage
+    return (successCount / simulationCount) * 100;
+  }, [simulationData, targetAmount, simulationCount]);
+
   // Custom tooltip that shows only the key metrics
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
@@ -93,91 +112,108 @@ export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
   };
 
   return (
-    <ResponsiveContainer width="100%" height="100%">
-      <LineChart
-        data={simulationData}
-        margin={{ top: 20, right: 30, left: 20, bottom: 10 }}
-      >
-        <CartesianGrid strokeDasharray="3 3" opacity={0.4} />
-        <XAxis 
-          dataKey="year" 
-          label={{ 
-            value: "Years", 
-            position: "bottom", 
-            offset: -5,
-            fill: "hsl(var(--foreground))"
-          }}
-        />
-        <YAxis 
-          tickFormatter={(value) => `$${value/1000}k`}
-          label={{ 
-            value: "Portfolio Value ($)", 
-            angle: -90, 
-            position: "insideLeft",
-            fill: "hsl(var(--foreground))" 
-          }}
-        />
-        <Tooltip content={<CustomTooltip />} />
-        
-        {/* Draw simulation lines with low opacity */}
-        {Array.from({ length: simulationCount }, (_, i) => i + 1).map(i => (
-          <Line 
-            key={`sim${i}`}
-            type="monotone" 
-            dataKey={`sim${i}`} 
-            stroke="hsl(var(--primary))" 
-            dot={false}
-            strokeWidth={1}
-            strokeOpacity={0.1}
-            activeDot={false}
-          />
-        ))}
-        
-        {/* Draw 10th and 90th percentile lines */}
-        <Line 
-          type="monotone" 
-          dataKey="p10" 
-          name="10th Percentile"
-          stroke="hsl(var(--primary))" 
-          strokeDasharray="5 5"
-          strokeWidth={2}
-          dot={false}
-          strokeOpacity={0.6}
-        />
-        
-        <Line 
-          type="monotone" 
-          dataKey="p90" 
-          name="90th Percentile"
-          stroke="hsl(var(--primary))" 
-          strokeDasharray="5 5"
-          strokeWidth={2}
-          dot={false}
-          strokeOpacity={0.6}
-        />
-        
-        {/* Draw median line with full opacity */}
-        <Line 
-          type="monotone" 
-          dataKey="median" 
-          name="Median Outcome"
-          stroke="hsl(var(--primary))" 
-          strokeWidth={3}
-          dot={false}
-        />
-        
-        {/* Add reference line for FIRE target */}
-        <ReferenceLine 
-          y={targetAmount} 
-          stroke="hsl(var(--destructive))" 
-          strokeDasharray="3 3" 
-          label={{ 
-            value: "FIRE Target", 
-            position: "right", 
-            fill: "hsl(var(--destructive))"
-          }}
-        />
-      </LineChart>
-    </ResponsiveContainer>
+    <div className="space-y-4">
+      <div className="bg-muted/30 p-4 rounded-lg flex justify-between items-center">
+        <div>
+          <h3 className="text-sm font-medium">Success Probability</h3>
+          <p className="text-lg font-bold">
+            {successProbability.toFixed(1)}%
+          </p>
+        </div>
+        <div className="text-right">
+          <h3 className="text-sm font-medium">Target Amount</h3>
+          <p className="text-lg font-bold">${targetAmount.toLocaleString()}</p>
+        </div>
+      </div>
+      
+      <div className="h-[400px]">
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart
+            data={simulationData}
+            margin={{ top: 20, right: 30, left: 20, bottom: 10 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" opacity={0.4} />
+            <XAxis 
+              dataKey="year" 
+              label={{ 
+                value: "Years", 
+                position: "bottom", 
+                offset: -5,
+                fill: "hsl(var(--foreground))"
+              }}
+            />
+            <YAxis 
+              tickFormatter={(value) => `$${value/1000}k`}
+              label={{ 
+                value: "Portfolio Value ($)", 
+                angle: -90, 
+                position: "insideLeft",
+                fill: "hsl(var(--foreground))" 
+              }}
+            />
+            <Tooltip content={<CustomTooltip />} />
+            
+            {/* Draw simulation lines with low opacity */}
+            {Array.from({ length: simulationCount }, (_, i) => i + 1).map(i => (
+              <Line 
+                key={`sim${i}`}
+                type="monotone" 
+                dataKey={`sim${i}`} 
+                stroke="hsl(var(--primary))" 
+                dot={false}
+                strokeWidth={1}
+                strokeOpacity={0.1}
+                activeDot={false}
+              />
+            ))}
+            
+            {/* Draw 10th and 90th percentile lines */}
+            <Line 
+              type="monotone" 
+              dataKey="p10" 
+              name="10th Percentile"
+              stroke="hsl(var(--primary))" 
+              strokeDasharray="5 5"
+              strokeWidth={2}
+              dot={false}
+              strokeOpacity={0.6}
+            />
+            
+            <Line 
+              type="monotone" 
+              dataKey="p90" 
+              name="90th Percentile"
+              stroke="hsl(var(--primary))" 
+              strokeDasharray="5 5"
+              strokeWidth={2}
+              dot={false}
+              strokeOpacity={0.6}
+            />
+            
+            {/* Draw median line with full opacity */}
+            <Line 
+              type="monotone" 
+              dataKey="median" 
+              name="Median Outcome"
+              stroke="hsl(var(--primary))" 
+              strokeWidth={3}
+              dot={false}
+            />
+            
+            {/* Add reference line for FIRE target */}
+            <ReferenceLine 
+              y={targetAmount} 
+              stroke="hsl(var(--destructive))" 
+              strokeDasharray="3 3" 
+              label={{ 
+                value: "FIRE Target", 
+                position: "right", 
+                fill: "hsl(var(--destructive))"
+              }}
+            />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
   );
 };
