@@ -2,7 +2,7 @@
 import React, { useEffect } from "react";
 import { NavLink } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { useMobile } from "@/hooks/use-mobile";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { 
   LayoutDashboard, 
   LineChart, 
@@ -64,7 +64,7 @@ const links = [
 ];
 
 const Sidebar = ({ collapsed, setCollapsed }: { collapsed: boolean; setCollapsed: (collapsed: boolean) => void }) => {
-  const { isMobile } = useMobile();
+  const isMobile = useIsMobile();
 
   // Close sidebar on mobile when navigating
   useEffect(() => {
