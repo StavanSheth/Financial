@@ -111,6 +111,15 @@ export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
     return null;
   };
 
+  // Safely format numbers with toLocaleString
+  const formatNumber = (value: any): string => {
+    if (value === undefined || value === null) return '0';
+    if (typeof value === 'number') {
+      return value.toLocaleString();
+    }
+    return '0';
+  };
+
   return (
     <div className="space-y-4">
       <div className="bg-muted/30 p-4 rounded-lg flex justify-between items-center">
@@ -122,7 +131,7 @@ export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
         </div>
         <div className="text-right">
           <h3 className="text-sm font-medium">Target Amount</h3>
-          <p className="text-lg font-bold">${targetAmount.toLocaleString()}</p>
+          <p className="text-lg font-bold">${formatNumber(targetAmount)}</p>
         </div>
       </div>
       
