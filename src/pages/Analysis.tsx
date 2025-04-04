@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SelectValue, SelectTrigger, Select, SelectContent, SelectItem } from "@/components/ui/select";
@@ -8,26 +8,6 @@ import { Rule72Chart } from "@/components/analysis/Rule72Chart";
 import { SharpeRatioChart } from "@/components/analysis/SharpeRatioChart";
 
 const Analysis = () => {
-  const [riskProfile, setRiskProfile] = useState<string>("medium");
-  
-  // Define risk profile parameters based on selected risk
-  const riskProfiles = {
-    low: {
-      meanReturn: 5,
-      stdDev: 8,
-    },
-    medium: {
-      meanReturn: 7,
-      stdDev: 12,
-    },
-    high: {
-      meanReturn: 9,
-      stdDev: 18,
-    }
-  };
-  
-  const selectedRiskProfile = riskProfiles[riskProfile as keyof typeof riskProfiles];
-  
   return (
     <div className="container mx-auto space-y-8 py-6 animate-fade-in">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
@@ -38,11 +18,7 @@ const Analysis = () => {
           </p>
         </div>
         <div className="mt-4 md:mt-0">
-          <Select 
-            defaultValue="medium" 
-            value={riskProfile} 
-            onValueChange={setRiskProfile}
-          >
+          <Select defaultValue="medium">
             <SelectTrigger className="w-[180px]">
               <SelectValue placeholder="Risk Tolerance" />
             </SelectTrigger>
@@ -69,14 +45,7 @@ const Analysis = () => {
               <CardDescription>FIRE success probability under different scenarios</CardDescription>
             </CardHeader>
             <CardContent className="h-96">
-              <MonteCarloChart 
-                initialAmount={250000}
-                monthlyContribution={2000}
-                years={20}
-                targetAmount={1000000}
-                meanReturn={selectedRiskProfile.meanReturn}
-                stdDev={selectedRiskProfile.stdDev}
-              />
+              <MonteCarloChart />
             </CardContent>
           </Card>
           

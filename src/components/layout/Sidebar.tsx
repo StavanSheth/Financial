@@ -1,132 +1,92 @@
 
-import React, { useEffect } from "react";
+import React from "react";
 import { NavLink } from "react-router-dom";
-import { cn } from "@/lib/utils";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { 
-  LayoutDashboard, 
-  LineChart, 
+  Home, 
+  Calculator, 
   PieChart, 
-  Goal, 
-  BarChart4, 
-  BookOpen, 
-  Settings,
-  TrendingUp,
-  PiggyBank
+  BarChart3, 
+  Settings, 
+  FileText,
+  Lightbulb
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-const links = [
+interface SidebarProps {
+  isOpen: boolean;
+}
+
+const navItems = [
   {
-    title: "Dashboard",
-    href: "/dashboard",
-    icon: LayoutDashboard,
+    name: "Dashboard",
+    icon: Home,
+    path: "/dashboard"
   },
   {
-    title: "Unified Dashboard",
-    href: "/unified-dashboard",
-    icon: TrendingUp,
+    name: "FIRE Calculator",
+    icon: Calculator,
+    path: "/fire-calculator"
   },
   {
-    title: "FIRE Calculator",
-    href: "/fire-calculator",
-    icon: PiggyBank,
-  },
-  {
-    title: "Portfolio",
-    href: "/portfolio",
+    name: "Investment Portfolio",
     icon: PieChart,
+    path: "/portfolio"
   },
   {
-    title: "Financial Goals",
-    href: "/financial-goals",
-    icon: Goal,
+    name: "Reports",
+    icon: BarChart3,
+    path: "/reports"
   },
   {
-    title: "Reports",
-    href: "/reports",
-    icon: BarChart4,
+    name: "Analysis",
+    icon: FileText,
+    path: "/analysis"
   },
   {
-    title: "Analysis",
-    href: "/analysis",
-    icon: LineChart,
+    name: "Learning Hub",
+    icon: Lightbulb,
+    path: "/learning"
   },
   {
-    title: "Learning",
-    href: "/learning",
-    icon: BookOpen,
-  },
-  {
-    title: "Settings",
-    href: "/settings",
+    name: "Settings",
     icon: Settings,
-  },
+    path: "/settings"
+  }
 ];
 
-const Sidebar = ({ collapsed, setCollapsed }: { collapsed: boolean; setCollapsed: (collapsed: boolean) => void }) => {
-  const isMobile = useIsMobile();
-
-  // Close sidebar on mobile when navigating
-  useEffect(() => {
-    if (isMobile) {
-      setCollapsed(true);
-    }
-  }, [isMobile, setCollapsed]);
-
+const Sidebar: React.FC<SidebarProps> = ({ isOpen }) => {
   return (
-    <aside
-      className={cn(
-        "h-screen fixed top-0 left-0 z-20 flex flex-col border-r bg-card transition-all duration-300 ease-in-out",
-        collapsed ? "w-16" : "w-64"
-      )}
-    >
-      <div className="flex items-center justify-between px-4 py-2 h-14">
-        {!collapsed && (
-          <span className="text-lg font-bold tracking-tight">FIRE App</span>
-        )}
-        <button
-          onClick={() => setCollapsed(!collapsed)}
-          className="p-2 rounded-md hover:bg-accent"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className={cn("transition-transform", collapsed ? "rotate-180" : "")}
-          >
-            <path d="M15 6l-6 6l6 6" />
-          </svg>
-        </button>
-      </div>
-
-      <nav className="flex-1 py-3 overflow-y-auto">
-        <ul className="space-y-1 px-2">
-          {links.map((link) => (
-            <li key={link.href}>
-              <NavLink
-                to={link.href}
-                className={({ isActive }) =>
-                  cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-2 transition-colors",
-                    isActive
-                      ? "bg-accent text-accent-foreground font-medium"
-                      : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                  )
-                }
-              >
-                <link.icon className={cn("h-5 w-5 flex-shrink-0")} />
-                {!collapsed && <span>{link.title}</span>}
-              </NavLink>
-            </li>
+    <aside className={cn(
+      "fixed left-0 top-16 z-40 h-[calc(100vh-64px)] w-64 bg-sidebar text-sidebar-foreground transform transition-transform duration-300 ease-in-out overflow-y-auto border-r border-sidebar-border",
+      isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0 md:w-16"
+    )}>
+      <div className="py-4">
+        <div className="px-4 pb-4 mb-4 border-b border-sidebar-border">
+          {isOpen ? (
+            <h2 className="text-xl font-bold tracking-tight animate-fade-in">Financial Journey</h2>
+          ) : (
+            <h2 className="text-center text-xl font-bold">FJ</h2>
+          )}
+        </div>
+        <nav className="space-y-1 px-2">
+          {navItems.map((item) => (
+            <NavLink
+              key={item.name}
+              to={item.path}
+              className={({ isActive }) => cn(
+                "flex items-center px-4 py-3 text-sm rounded-md transition-colors",
+                isActive 
+                  ? "bg-sidebar-primary text-sidebar-primary-foreground" 
+                  : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                !isOpen && "justify-center"
+              )}
+            >
+              <item.icon className={cn("h-5 w-5", isOpen ? "mr-3" : "")} />
+              {isOpen && <span>{item.name}</span>}
+            </NavLink>
           ))}
-        </ul>
-      </nav>
+        </nav>
+      </div>
     </aside>
   );
 };

@@ -63,7 +63,7 @@ export default {
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
 				},
-				// Enhanced financial theme colors
+				// Financial theme colors
 				fire: {
 					50: '#e6f7ff',
 					100: '#b3e0ff',
@@ -100,43 +100,6 @@ export default {
 					800: '#4d3b00',
 					900: '#1a1400',
 				},
-				// New vibrant colors
-				electric: {
-					50: '#f0fbff',
-					100: '#d6f4ff',
-					200: '#ade9ff',
-					300: '#76d8ff',
-					400: '#33c3ff',
-					500: '#06a8f4',
-					600: '#0086d6',
-					700: '#006cad',
-					800: '#00588d',
-					900: '#004975',
-				},
-				sunset: {
-					50: '#fff8f0',
-					100: '#ffe8d6',
-					200: '#ffd3ad',
-					300: '#ffb876',
-					400: '#ff9233',
-					500: '#fd7006',
-					600: '#e55002',
-					700: '#bd3d05',
-					800: '#9c310c',
-					900: '#802b0e',
-				},
-				mint: {
-					50: '#f0fff4',
-					100: '#dcffe7',
-					200: '#b2ffd2',
-					300: '#7dffb8',
-					400: '#43f59a',
-					500: '#18db7c',
-					600: '#0cb865',
-					700: '#0d9251',
-					800: '#107545',
-					900: '#10613b',
-				},
 			},
 			borderRadius: {
 				lg: 'var(--radius)',
@@ -171,10 +134,6 @@ export default {
 				'slide-in': {
 					from: { transform: 'translateX(-100%)' },
 					to: { transform: 'translateX(0)' }
-				},
-				'shimmer': {
-					from: { backgroundPosition: '0 0' },
-					to: { backgroundPosition: '-200% 0' }
 				}
 			},
 			animation: {
@@ -182,12 +141,7 @@ export default {
 				'accordion-up': 'accordion-up 0.2s ease-out',
 				'fade-in': 'fade-in 0.3s ease-out',
 				'fade-out': 'fade-out 0.3s ease-out',
-				'slide-in': 'slide-in 0.3s ease-out',
-				'shimmer': 'shimmer 2s infinite linear'
-			},
-			backgroundImage: {
-				'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-				'shimmer': 'linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.2) 50%, transparent 100%)',
+				'slide-in': 'slide-in 0.3s ease-out'
 			}
 		}
 	},

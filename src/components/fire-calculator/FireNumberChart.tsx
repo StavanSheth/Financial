@@ -1,19 +1,13 @@
 
 import React from "react";
-import { BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer } from "recharts";
-import { formatCurrency } from "@/utils/currencyUtils";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer } from "recharts";
 
 interface FireNumberChartProps {
   currentExpenses: number;
   withdrawalRate: number;
-  currencyCode?: string;
 }
 
-export const FireNumberChart: React.FC<FireNumberChartProps> = ({ 
-  currentExpenses, 
-  withdrawalRate,
-  currencyCode = "USD"
-}) => {
+export const FireNumberChart: React.FC<FireNumberChartProps> = ({ currentExpenses, withdrawalRate }) => {
   // Generate data for different expense levels
   const generateData = () => {
     const data = [];
@@ -46,25 +40,25 @@ export const FireNumberChart: React.FC<FireNumberChartProps> = ({
         <XAxis 
           dataKey="expenses" 
           label={{ 
-            value: `Annual Expenses (${currencyCode})`, 
+            value: "Annual Expenses ($)", 
             position: "insideBottom", 
             offset: -5,
             fill: "hsl(var(--foreground))"
           }} 
-          tickFormatter={(value) => formatCurrency(value, currencyCode, { notation: 'compact' })}
+          tickFormatter={(value) => `$${value/1000}k`}
         />
         <YAxis 
           label={{ 
-            value: `FIRE Number (${currencyCode})`, 
+            value: "FIRE Number ($)", 
             angle: -90, 
             position: "insideLeft",
             fill: "hsl(var(--foreground))" 
           }}
-          tickFormatter={(value) => formatCurrency(value, currencyCode, { notation: 'compact' })}
+          tickFormatter={(value) => `$${value/1000}k`}
         />
         <Tooltip 
-          formatter={(value) => [formatCurrency(Number(value), currencyCode), "FIRE Number"]}
-          labelFormatter={(value) => `Annual Expenses: ${formatCurrency(Number(value), currencyCode)}`}
+          formatter={(value) => [`$${Number(value).toLocaleString()}`, "FIRE Number"]}
+          labelFormatter={(value) => `Annual Expenses: $${Number(value).toLocaleString()}`}
           contentStyle={{
             backgroundColor: "hsl(var(--card))",
             borderColor: "hsl(var(--border))",
@@ -75,16 +69,9 @@ export const FireNumberChart: React.FC<FireNumberChartProps> = ({
         <Bar 
           dataKey="fireNumber" 
           name="FIRE Number" 
-          fill="hsl(var(--muted))"
+          fill={(entry) => entry.isCurrent ? "hsl(var(--primary))" : "hsl(var(--muted))"} 
           radius={[4, 4, 0, 0]} 
-        >
-          {data.map((entry, index) => (
-            <Cell 
-              key={`cell-${index}`} 
-              fill={entry.isCurrent ? "hsl(var(--primary))" : "hsl(var(--muted))"}
-            />
-          ))}
-        </Bar>
+        />
       </BarChart>
     </ResponsiveContainer>
   );

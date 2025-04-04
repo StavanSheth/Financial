@@ -14,7 +14,7 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
 
-    --primary: 220 90% 56%;
+    --primary: 201 100% 45%;
     --primary-foreground: 210 40% 98%;
 
     --secondary: 160 84% 39%;
@@ -31,13 +31,13 @@
 
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 221 90% 56%;
+    --ring: 201 100% 45%;
 
     --radius: 0.75rem;
 
-    --sidebar-background: 222.2 47.4% 11.2%;
+    --sidebar-background: 222.2 84% 4.9%;
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 220 90% 56%;
+    --sidebar-primary: 201 100% 45%;
     --sidebar-primary-foreground: 210 40% 98%;
     --sidebar-accent: 217.2 32.6% 17.5%;
     --sidebar-accent-foreground: 210 40% 98%;
@@ -46,16 +46,16 @@
   }
 
   .dark {
-    --background: 222.2 47.4% 11.2%;
+    --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
 
-    --card: 222.2 47.4% 11.2%;
+    --card: 222.2 84% 4.9%;
     --card-foreground: 210 40% 98%;
 
-    --popover: 222.2 47.4% 11.2%;
+    --popover: 222.2 84% 4.9%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 217 91% 60%;
+    --primary: 201 100% 45%;
     --primary-foreground: 222.2 47.4% 11.2%;
 
     --secondary: 160 84% 39%;
@@ -76,7 +76,7 @@
 
     --sidebar-background: 222.2 47.4% 11.2%;
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 217 91% 60%;
+    --sidebar-primary: 201 100% 45%;
     --sidebar-primary-foreground: 210 40% 98%;
     --sidebar-accent: 217.2 32.6% 17.5%;
     --sidebar-accent-foreground: 210 40% 98%;
@@ -97,101 +97,18 @@
 
 @layer components {
   .stat-card {
-    @apply rounded-lg p-6 bg-gradient-to-tr from-card to-card/90 text-card-foreground shadow-md transition-all hover:shadow-lg hover:-translate-y-1 border;
+    @apply rounded-lg p-6 bg-card text-card-foreground shadow-sm transition-all hover:shadow-md border;
   }
   
   .financial-card {
-    @apply bg-gradient-to-br from-card to-card/95 border rounded-xl shadow-md p-6 transition-all duration-300 hover:shadow-lg;
+    @apply bg-card border rounded-xl shadow-sm p-6;
   }
   
   .input-field {
-    @apply flex h-10 rounded-md border-2 border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
   }
   
   .calculator-label {
     @apply text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 mb-2;
   }
-
-  /* Enhanced UI classes */
-  .glass-card {
-    @apply bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm border border-white/30 dark:border-slate-700/30 shadow-lg rounded-xl;
-  }
-  
-  .hover-card {
-    @apply transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
-  }
-  
-  .gradient-heading {
-    @apply bg-gradient-to-r from-primary via-primary/80 to-secondary bg-clip-text text-transparent font-bold;
-  }
-  
-  .settings-row {
-    @apply p-4 rounded-lg transition-colors duration-200 hover:bg-muted/50 flex items-center gap-3;
-  }
-  
-  /* New enhanced classes */
-  .gradient-border {
-    @apply border-2 border-transparent bg-gradient-to-r from-primary/50 to-secondary/50 bg-origin-border rounded-xl shadow-md;
-  }
-  
-  .gradient-bg {
-    @apply bg-gradient-to-br from-primary/10 to-secondary/10;
-  }
-  
-  .button-glow {
-    @apply relative after:absolute after:inset-0 after:rounded-md after:opacity-0 after:transition-opacity hover:after:opacity-100 after:shadow-[0_0_15px_3px] after:shadow-primary/40;
-  }
-  
-  .fancy-card {
-    @apply bg-gradient-to-b from-white to-muted/30 dark:from-slate-800 dark:to-slate-900/50 backdrop-blur-sm border-t border-white/20 dark:border-white/10 rounded-xl shadow-xl;
-  }
-  
-  .subtle-card {
-    @apply bg-white/40 dark:bg-slate-800/40 backdrop-blur-sm border border-white/30 dark:border-slate-700/30 rounded-lg shadow-sm hover:shadow-md transition-all;
-  }
-}
-
-@keyframes float {
-  0% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-  100% {
-    transform: translateY(0px);
-  }
-}
-
-.animate-float {
-  animation: float 4s ease-in-out infinite;
-}
-
-/* Additional Animations */
-@keyframes pulse-glow {
-  0%, 100% {
-    box-shadow: 0 0 5px 0 rgba(var(--primary-rgb), 0.5);
-  }
-  50% {
-    box-shadow: 0 0 20px 5px rgba(var(--primary-rgb), 0.3);
-  }
-}
-
-.animate-glow {
-  animation: pulse-glow 3s ease-in-out infinite;
-}
-
-@keyframes slide-up {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-slide-up {
-  animation: slide-up 0.5s ease-out forwards;
 }
