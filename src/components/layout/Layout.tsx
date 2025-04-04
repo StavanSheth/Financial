@@ -32,7 +32,11 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   };
 
   return (
-    <div className={cn("min-h-screen flex flex-col", isDarkMode ? "dark" : "")}>
+    <div className={cn(
+      "min-h-screen flex flex-col", 
+      isDarkMode ? "dark" : "",
+      "bg-gradient-to-br from-background via-background/95 to-muted/30"
+    )}>
       <TopBar 
         sidebarOpen={!sidebarCollapsed} 
         toggleSidebar={toggleSidebar}

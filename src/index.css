@@ -91,7 +91,7 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-gradient-to-b from-background via-background/95 to-background/90 text-foreground min-h-screen;
   }
 }
 
@@ -149,6 +149,27 @@
   .subtle-card {
     @apply bg-white/40 dark:bg-slate-800/40 backdrop-blur-sm border border-white/30 dark:border-slate-700/30 rounded-lg shadow-sm hover:shadow-md transition-all;
   }
+  
+  /* Enhanced gradient cards and elements */
+  .gradient-page-bg {
+    @apply bg-gradient-to-br from-background via-background/95 to-muted/40 min-h-screen;
+  }
+  
+  .gradient-card {
+    @apply bg-gradient-to-br from-white/90 to-muted/40 dark:from-slate-800/90 dark:to-slate-900/60 backdrop-blur-sm border border-white/20 dark:border-slate-700/20 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300;
+  }
+  
+  .gradient-section {
+    @apply bg-gradient-to-r from-primary/5 via-primary/10 to-secondary/5 backdrop-blur-sm border border-white/10 dark:border-slate-700/10 rounded-lg p-6;
+  }
+  
+  .gradient-tabs {
+    @apply bg-gradient-to-r from-muted/70 to-muted/50 backdrop-blur-sm p-1 rounded-xl;
+  }
+  
+  .gradient-header {
+    @apply bg-gradient-to-r from-muted/40 via-muted/20 to-transparent backdrop-blur-sm rounded-t-xl border-b border-white/10 dark:border-slate-700/10 p-4;
+  }
 }
 
 @keyframes float {
@@ -195,3 +216,4 @@
 .animate-slide-up {
   animation: slide-up 0.5s ease-out forwards;
 }
+
