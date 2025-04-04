@@ -22,20 +22,42 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     }
   }, [isMobile]);
 
+  useEffect(() => {
+    // Check if dark mode is already set in localStorage
+    const storedTheme = localStorage.getItem("theme");
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    
+    if (storedTheme === "dark" || (!storedTheme && prefersDark)) {
+      setIsDarkMode(true);
+      document.documentElement.classList.add("dark");
+    } else {
+      setIsDarkMode(false);
+      document.documentElement.classList.remove("dark");
+    }
+  }, []);
+
   const toggleSidebar = () => {
     setSidebarCollapsed(!sidebarCollapsed);
   };
 
   const toggleDarkMode = () => {
     setIsDarkMode(!isDarkMode);
-    document.documentElement.classList.toggle("dark");
+    if (isDarkMode) {
+      document.documentElement.classList.remove("dark");
+      localStorage.setItem("theme", "light");
+    } else {
+      document.documentElement.classList.add("dark");
+      localStorage.setItem("theme", "dark");
+    }
   };
 
   return (
     <div className={cn(
-      "min-h-screen flex flex-col", 
+      "min-h-screen flex flex-col transition-colors duration-300", 
       isDarkMode ? "dark" : "",
-      "bg-gradient-to-br from-background via-background/90 to-muted/40 dark:from-background dark:via-background/95 dark:to-background/90"
+      isDarkMode 
+        ? "bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900/90" 
+        : "bg-gradient-to-br from-background via-background/90 to-muted/40"
     )}>
       <TopBar 
         sidebarOpen={!sidebarCollapsed} 
@@ -46,8 +68,11 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       <div className="flex flex-1 overflow-hidden">
         <Sidebar collapsed={sidebarCollapsed} setCollapsed={setSidebarCollapsed} />
         <main className={cn(
-          "flex-1 overflow-y-auto p-4 transition-all duration-300 ease-in-out bg-gradient-to-br from-transparent via-muted/5 to-muted/10 dark:from-transparent dark:via-muted/5 dark:to-muted/10",
-          sidebarCollapsed ? "md:ml-16" : "md:ml-64"
+          "flex-1 overflow-y-auto p-4 transition-all duration-300 ease-in-out",
+          sidebarCollapsed ? "md:ml-16" : "md:ml-64",
+          isDarkMode 
+            ? "bg-gradient-to-br from-transparent via-slate-800/50 to-slate-700/20" 
+            : "bg-gradient-to-br from-transparent via-muted/5 to-muted/10"
         )}>
           {children || <Outlet />}
         </main>
@@ -57,4 +82,3 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 };
 
 export default Layout;
-

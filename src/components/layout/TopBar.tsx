@@ -26,7 +26,12 @@ const TopBar: React.FC<TopBarProps> = ({
   toggleDarkMode
 }) => {
   return (
-    <header className="sticky top-0 z-50 bg-gradient-to-r from-background via-background to-background/95 dark:from-background dark:via-background dark:to-background/95 backdrop-blur-sm border-b h-16 flex items-center justify-between px-4 shadow-sm">
+    <header className={cn(
+      "sticky top-0 z-50 backdrop-blur-sm border-b h-16 flex items-center justify-between px-4 shadow-sm transition-colors duration-300",
+      isDarkMode
+        ? "bg-gradient-to-r from-slate-900 via-slate-900/95 to-slate-800/90 border-slate-700/50"
+        : "bg-gradient-to-r from-background via-background to-background/95 border-slate-200/50"
+    )}>
       <div className="flex items-center">
         <Button 
           variant="ghost" 
@@ -37,7 +42,12 @@ const TopBar: React.FC<TopBarProps> = ({
         >
           <Menu className="h-5 w-5" />
         </Button>
-        <Link to="/dashboard" className="text-xl font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/80 dark:from-foreground dark:to-foreground/80 bg-clip-text text-transparent">
+        <Link to="/dashboard" className={cn(
+          "text-xl font-bold tracking-tight bg-clip-text text-transparent transition-colors duration-300",
+          isDarkMode
+            ? "bg-gradient-to-r from-electric-500 to-primary"
+            : "bg-gradient-to-r from-primary to-electric-500"
+        )}>
           FIRE Calculator
         </Link>
       </div>
@@ -48,9 +58,16 @@ const TopBar: React.FC<TopBarProps> = ({
           size="icon"
           onClick={toggleDarkMode}
           aria-label={isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
-          className="text-foreground"
+          className={cn(
+            "text-foreground transition-colors duration-300",
+            isDarkMode ? "hover:bg-slate-800" : "hover:bg-slate-100"
+          )}
         >
-          {isDarkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+          {isDarkMode ? (
+            <Sun className="h-5 w-5 text-yellow-400" />
+          ) : (
+            <Moon className="h-5 w-5 text-slate-700" />
+          )}
         </Button>
 
         <DropdownMenu>
@@ -77,5 +94,6 @@ const TopBar: React.FC<TopBarProps> = ({
   );
 };
 
-export default TopBar;
+const cn = (...classes: any[]) => classes.filter(Boolean).join(' ');
 
+export default TopBar;
