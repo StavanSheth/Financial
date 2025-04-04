@@ -170,6 +170,19 @@
   .gradient-header {
     @apply bg-gradient-to-r from-muted/40 via-muted/20 to-transparent backdrop-blur-sm rounded-t-xl border-b border-white/10 dark:border-slate-700/10 p-4;
   }
+
+  /* New enhanced gradient buttons */
+  .gradient-button-primary {
+    @apply bg-gradient-to-r from-primary to-electric-500 text-white shadow-lg hover:shadow-xl hover:shadow-primary/20 transition-all duration-300;
+  }
+  
+  .gradient-button-secondary {
+    @apply bg-gradient-to-r from-secondary to-mint-500 text-white shadow-lg hover:shadow-xl hover:shadow-secondary/20 transition-all duration-300;
+  }
+  
+  .gradient-button-fire {
+    @apply bg-gradient-to-r from-sunset-500 to-warning-500 text-white shadow-lg hover:shadow-xl hover:shadow-sunset-500/20 transition-all duration-300;
+  }
 }
 
 @keyframes float {

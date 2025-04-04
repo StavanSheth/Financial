@@ -26,18 +26,18 @@ const TopBar: React.FC<TopBarProps> = ({
   toggleDarkMode
 }) => {
   return (
-    <header className="sticky top-0 z-50 bg-background border-b h-16 flex items-center justify-between px-4 shadow-sm">
+    <header className="sticky top-0 z-50 bg-gradient-to-r from-background via-background to-background/95 dark:from-background dark:via-background dark:to-background/95 backdrop-blur-sm border-b h-16 flex items-center justify-between px-4 shadow-sm">
       <div className="flex items-center">
         <Button 
           variant="ghost" 
           size="icon" 
-          className="mr-4"
+          className="mr-4 text-foreground"
           onClick={toggleSidebar}
           aria-label="Toggle Sidebar"
         >
           <Menu className="h-5 w-5" />
         </Button>
-        <Link to="/dashboard" className="text-xl font-bold tracking-tight text-foreground">
+        <Link to="/dashboard" className="text-xl font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/80 dark:from-foreground dark:to-foreground/80 bg-clip-text text-transparent">
           FIRE Calculator
         </Link>
       </div>
@@ -48,13 +48,14 @@ const TopBar: React.FC<TopBarProps> = ({
           size="icon"
           onClick={toggleDarkMode}
           aria-label={isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+          className="text-foreground"
         >
           {isDarkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
         </Button>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="rounded-full">
+            <Button variant="ghost" size="icon" className="rounded-full text-foreground">
               <User className="h-5 w-5" />
             </Button>
           </DropdownMenuTrigger>
@@ -77,3 +78,4 @@ const TopBar: React.FC<TopBarProps> = ({
 };
 
 export default TopBar;
+

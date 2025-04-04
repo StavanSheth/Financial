@@ -10,7 +10,7 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "rounded-lg border bg-gradient-to-br from-card to-card/95 backdrop-blur-sm text-card-foreground shadow-sm transition-all duration-300 hover:shadow-md",
+      "rounded-lg border bg-gradient-to-br from-card via-card/95 to-card/90 backdrop-blur-sm text-card-foreground shadow-sm transition-all duration-300 hover:shadow-md dark:shadow-black/10",
       className
     )}
     {...props}
@@ -24,7 +24,7 @@ const CardHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex flex-col space-y-1.5 p-6 bg-muted/10 rounded-t-lg", className)}
+    className={cn("flex flex-col space-y-1.5 p-6 bg-gradient-to-b from-muted/30 to-transparent rounded-t-lg", className)}
     {...props}
   />
 ))
@@ -71,10 +71,11 @@ const CardFooter = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex items-center p-6 pt-0 bg-gradient-to-t from-muted/10 to-transparent rounded-b-lg", className)}
+    className={cn("flex items-center p-6 pt-0 bg-gradient-to-t from-muted/20 via-muted/10 to-transparent rounded-b-lg", className)}
     {...props}
   />
 ))
 CardFooter.displayName = "CardFooter"
 
 export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent }
+

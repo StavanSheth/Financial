@@ -35,7 +35,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     <div className={cn(
       "min-h-screen flex flex-col", 
       isDarkMode ? "dark" : "",
-      "bg-gradient-to-br from-background via-background/95 to-muted/30"
+      "bg-gradient-to-br from-background via-background/90 to-muted/40 dark:from-background dark:via-background/95 dark:to-background/90"
     )}>
       <TopBar 
         sidebarOpen={!sidebarCollapsed} 
@@ -46,7 +46,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       <div className="flex flex-1 overflow-hidden">
         <Sidebar collapsed={sidebarCollapsed} setCollapsed={setSidebarCollapsed} />
         <main className={cn(
-          "flex-1 overflow-y-auto p-4 transition-all duration-300 ease-in-out",
+          "flex-1 overflow-y-auto p-4 transition-all duration-300 ease-in-out bg-gradient-to-br from-transparent via-muted/5 to-muted/10 dark:from-transparent dark:via-muted/5 dark:to-muted/10",
           sidebarCollapsed ? "md:ml-16" : "md:ml-64"
         )}>
           {children || <Outlet />}
@@ -57,3 +57,4 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 };
 
 export default Layout;
+
