@@ -1,13 +1,19 @@
 
 import React from "react";
 import { BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer } from "recharts";
+import { formatCurrency } from "@/utils/currencyUtils";
 
 interface FireNumberChartProps {
   currentExpenses: number;
   withdrawalRate: number;
+  currencyCode?: string;
 }
 
-export const FireNumberChart: React.FC<FireNumberChartProps> = ({ currentExpenses, withdrawalRate }) => {
+export const FireNumberChart: React.FC<FireNumberChartProps> = ({ 
+  currentExpenses, 
+  withdrawalRate,
+  currencyCode = "USD"
+}) => {
   // Generate data for different expense levels
   const generateData = () => {
     const data = [];
@@ -40,25 +46,25 @@ export const FireNumberChart: React.FC<FireNumberChartProps> = ({ currentExpense
         <XAxis 
           dataKey="expenses" 
           label={{ 
-            value: "Annual Expenses ($)", 
+            value: `Annual Expenses (${currencyCode})`, 
             position: "insideBottom", 
             offset: -5,
             fill: "hsl(var(--foreground))"
           }} 
-          tickFormatter={(value) => `$${value/1000}k`}
+          tickFormatter={(value) => formatCurrency(value, currencyCode, { notation: 'compact' })}
         />
         <YAxis 
           label={{ 
-            value: "FIRE Number ($)", 
+            value: `FIRE Number (${currencyCode})`, 
             angle: -90, 
             position: "insideLeft",
             fill: "hsl(var(--foreground))" 
           }}
-          tickFormatter={(value) => `$${value/1000}k`}
+          tickFormatter={(value) => formatCurrency(value, currencyCode, { notation: 'compact' })}
         />
         <Tooltip 
-          formatter={(value) => [`$${Number(value).toLocaleString()}`, "FIRE Number"]}
-          labelFormatter={(value) => `Annual Expenses: $${Number(value).toLocaleString()}`}
+          formatter={(value) => [formatCurrency(Number(value), currencyCode), "FIRE Number"]}
+          labelFormatter={(value) => `Annual Expenses: ${formatCurrency(Number(value), currencyCode)}`}
           contentStyle={{
             backgroundColor: "hsl(var(--card))",
             borderColor: "hsl(var(--border))",

@@ -1,43 +1,57 @@
 
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import React from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import NotFound from "./pages/NotFound";
-import Layout from "./components/layout/Layout";
+import { ThemeProvider } from "next-themes";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { Toaster } from "sonner";
 
-// Pages
-import Dashboard from "./pages/Dashboard";
-import FireCalculator from "./pages/FireCalculator";
-import Portfolio from "./pages/Portfolio";
-import Reports from "./pages/Reports";
-import Analysis from "./pages/Analysis";
-import Learning from "./pages/Learning";
-import Settings from "./pages/Settings";
+import Layout from "@/components/layout/Layout";
+import Dashboard from "@/pages/Dashboard";
+import FireCalculator from "@/pages/FireCalculator";
+import Portfolio from "@/pages/Portfolio";
+import OtherFinancialGoals from "@/pages/OtherFinancialGoals";
+import UnifiedDashboard from "@/pages/UnifiedDashboard";
+import Reports from "@/pages/Reports";
+import Analysis from "@/pages/Analysis";
+import Learning from "@/pages/Learning";
+import Settings from "@/pages/Settings";
+import NotFound from "@/pages/NotFound";
+import Index from "@/pages/Index";
+import { FinancialSettingsProvider } from "@/context/FinancialSettingsContext";
 
+// Create a client
 const queryClient = new QueryClient();
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Layout><Dashboard /></Layout>} />
-          <Route path="/dashboard" element={<Layout><Dashboard /></Layout>} />
-          <Route path="/fire-calculator" element={<Layout><FireCalculator /></Layout>} />
-          <Route path="/portfolio" element={<Layout><Portfolio /></Layout>} />
-          <Route path="/reports" element={<Layout><Reports /></Layout>} />
-          <Route path="/analysis" element={<Layout><Analysis /></Layout>} />
-          <Route path="/learning" element={<Layout><Learning /></Layout>} />
-          <Route path="/settings" element={<Layout><Settings /></Layout>} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <ThemeProvider defaultTheme="system" attribute="class">
+          <FinancialSettingsProvider>
+            <BrowserRouter>
+              <Routes>
+                <Route element={<Layout />}>
+                  <Route path="/" element={<Index />} />
+                  <Route path="dashboard" element={<Dashboard />} />
+                  <Route path="unified-dashboard" element={<UnifiedDashboard />} />
+                  <Route path="fire-calculator" element={<FireCalculator />} />
+                  <Route path="portfolio" element={<Portfolio />} />
+                  <Route path="financial-goals" element={<OtherFinancialGoals />} />
+                  <Route path="reports" element={<Reports />} />
+                  <Route path="analysis" element={<Analysis />} />
+                  <Route path="learning" element={<Learning />} />
+                  <Route path="settings" element={<Settings />} />
+                  <Route path="*" element={<NotFound />} />
+                </Route>
+              </Routes>
+              <Toaster position="bottom-right" />
+            </BrowserRouter>
+          </FinancialSettingsProvider>
+        </ThemeProvider>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
 
 export default App;

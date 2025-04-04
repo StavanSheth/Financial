@@ -1,6 +1,7 @@
 
 import React, { useMemo } from "react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer } from "recharts";
+import { formatCurrency } from "@/utils/currencyUtils";
 
 interface YearsToFireChartProps {
   currentSavings: number;
@@ -8,6 +9,7 @@ interface YearsToFireChartProps {
   fireNumber: number;
   returnRate: number;
   yearsToFire: number;
+  currencyCode?: string;
 }
 
 export const YearsToFireChart: React.FC<YearsToFireChartProps> = ({
@@ -15,7 +17,8 @@ export const YearsToFireChart: React.FC<YearsToFireChartProps> = ({
   annualSavings,
   fireNumber,
   returnRate,
-  yearsToFire
+  yearsToFire,
+  currencyCode = "USD"
 }) => {
   const generateProjectionData = useMemo(() => {
     const data = [];
@@ -72,15 +75,15 @@ export const YearsToFireChart: React.FC<YearsToFireChartProps> = ({
         />
         <YAxis 
           label={{ 
-            value: "Amount ($)", 
+            value: `Amount (${currencyCode})`, 
             angle: -90, 
             position: "insideLeft",
             fill: "hsl(var(--foreground))" 
           }}
-          tickFormatter={(value) => `$${value/1000}k`}
+          tickFormatter={(value) => formatCurrency(value, currencyCode, { notation: 'compact' })}
         />
         <Tooltip 
-          formatter={(value) => [`$${Number(value).toLocaleString()}`, undefined]}
+          formatter={(value) => [formatCurrency(Number(value), currencyCode), undefined]}
           labelFormatter={(value) => `Year ${value}`}
           contentStyle={{
             backgroundColor: "hsl(var(--card))",

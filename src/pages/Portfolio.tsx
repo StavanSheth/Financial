@@ -5,14 +5,27 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AssetAllocationChart } from "@/components/portfolio/AssetAllocationChart";
 import { PortfolioTable } from "@/components/portfolio/PortfolioTable";
 import { RiskReturnChart } from "@/components/portfolio/RiskReturnChart";
+import { MonteCarloSimulation } from "@/components/analysis/MonteCarloSimulation";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
+import { HistoricalPerformanceChart } from "@/components/portfolio/HistoricalPerformanceChart";
+import { useToast } from "@/hooks/use-toast";
+import { AddInvestmentDialog } from "@/components/portfolio/AddInvestmentDialog";
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle,
+  DialogTrigger,
+  DialogDescription
+} from "@/components/ui/dialog";
 
 const Portfolio = () => {
-  const [isLoaded, setIsLoaded] = useState(true);
+  const { toast } = useToast();
+  const [performanceView, setPerformanceView] = useState<"monthly" | "cumulative">("monthly");
   
   // Sample portfolio data
-  const portfolioData = {
+  const [portfolioData, setPortfolioData] = useState({
     totalValue: 375000,
     returns: {
       overall: 8.2,
@@ -28,6 +41,64 @@ const Portfolio = () => {
       { name: "Real Estate", value: 10, amount: 37500, color: "#FF8042", risk: 6, return: 7 },
       { name: "Alternative", value: 5, amount: 18750, color: "#8884d8", risk: 9, return: 10 }
     ]
+  });
+
+  // Handle adding new investment
+  const handleAddInvestment = (newInvestment: any) => {
+    // Update total value
+    const newTotalValue = portfolioData.totalValue + newInvestment.amount;
+    
+    // Calculate new percentages for all investments
+    const updatedAllocation = portfolioData.allocation.map(item => ({
+      ...item,
+      value: (item.amount / newTotalValue) * 100
+    }));
+    
+    // Add the new investment with its percentage
+    newInvestment.value = (newInvestment.amount / newTotalValue) * 100;
+    
+    // Update state
+    setPortfolioData({
+      ...portfolioData,
+      totalValue: newTotalValue,
+      allocation: [...updatedAllocation, newInvestment]
+    });
+    
+    toast({
+      title: "Investment added",
+      description: `Added ${newInvestment.name} worth $${newInvestment.amount.toLocaleString()}`
+    });
+  };
+
+  // Handle removing an investment
+  const handleRemoveInvestment = (investmentName: string) => {
+    // Find the investment to remove
+    const investmentToRemove = portfolioData.allocation.find(item => item.name === investmentName);
+    
+    if (!investmentToRemove) return;
+    
+    // Calculate new total value
+    const newTotalValue = portfolioData.totalValue - investmentToRemove.amount;
+    
+    // Filter out the removed investment and recalculate percentages
+    const updatedAllocation = portfolioData.allocation
+      .filter(item => item.name !== investmentName)
+      .map(item => ({
+        ...item,
+        value: (item.amount / newTotalValue) * 100
+      }));
+    
+    // Update state
+    setPortfolioData({
+      ...portfolioData,
+      totalValue: newTotalValue,
+      allocation: updatedAllocation
+    });
+    
+    toast({
+      title: "Investment removed",
+      description: `Removed ${investmentName} from your portfolio`
+    });
   };
 
   return (
@@ -40,10 +111,7 @@ const Portfolio = () => {
           </p>
         </div>
         <div className="mt-4 md:mt-0">
-          <Button>
-            <Plus className="mr-2 h-4 w-4" />
-            Add Investment
-          </Button>
+          <AddInvestmentDialog onAddInvestment={handleAddInvestment} />
         </div>
       </div>
       
@@ -86,10 +154,11 @@ const Portfolio = () => {
       </div>
       
       <Tabs defaultValue="allocation" className="space-y-6">
-        <TabsList className="grid grid-cols-3 w-full max-w-md">
+        <TabsList className="grid grid-cols-1 md:grid-cols-4 w-full max-w-2xl">
           <TabsTrigger value="allocation">Allocation</TabsTrigger>
           <TabsTrigger value="performance">Performance</TabsTrigger>
           <TabsTrigger value="analysis">Risk Analysis</TabsTrigger>
+          <TabsTrigger value="simulation">Monte Carlo</TabsTrigger>
         </TabsList>
         
         <TabsContent value="allocation">
@@ -105,9 +174,46 @@ const Portfolio = () => {
             </Card>
             
             <Card>
-              <CardHeader>
-                <CardTitle>Portfolio Holdings</CardTitle>
-                <CardDescription>Detailed breakdown of investments</CardDescription>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <div>
+                  <CardTitle>Portfolio Holdings</CardTitle>
+                  <CardDescription>Detailed breakdown of investments</CardDescription>
+                </div>
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" size="sm">
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      Remove
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Remove Investment</DialogTitle>
+                      <DialogDescription>
+                        Select an investment to remove from your portfolio.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-2 py-4">
+                      {portfolioData.allocation.map((item) => (
+                        <Button
+                          key={item.name}
+                          variant="outline"
+                          className="justify-start"
+                          onClick={() => handleRemoveInvestment(item.name)}
+                        >
+                          <div className="flex items-center w-full">
+                            <div 
+                              className="w-3 h-3 rounded-full mr-2"
+                              style={{ backgroundColor: item.color }}
+                            />
+                            <span>{item.name}</span>
+                            <span className="ml-auto">${item.amount.toLocaleString()}</span>
+                          </div>
+                        </Button>
+                      ))}
+                    </div>
+                  </DialogContent>
+                </Dialog>
               </CardHeader>
               <CardContent>
                 <PortfolioTable data={portfolioData.allocation} />
@@ -137,8 +243,27 @@ const Portfolio = () => {
                 ))}
               </div>
               
-              <div className="bg-muted rounded-lg p-6 text-center">
-                <p>Historical performance chart will be available soon</p>
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <h3 className="text-lg font-semibold">Performance Chart</h3>
+                  <div className="flex space-x-2">
+                    <Button 
+                      variant={performanceView === "monthly" ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setPerformanceView("monthly")}
+                    >
+                      Monthly
+                    </Button>
+                    <Button 
+                      variant={performanceView === "cumulative" ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setPerformanceView("cumulative")}
+                    >
+                      Cumulative
+                    </Button>
+                  </div>
+                </div>
+                <HistoricalPerformanceChart viewMode={performanceView} />
               </div>
             </CardContent>
           </Card>
@@ -184,6 +309,16 @@ const Portfolio = () => {
               </CardContent>
             </Card>
           </div>
+        </TabsContent>
+        
+        <TabsContent value="simulation">
+          <MonteCarloSimulation 
+            initialPortfolioValue={portfolioData.totalValue}
+            monthlyContribution={2500}
+            yearsToProject={20}
+            targetAmount={1250000}
+            riskProfile="balanced"
+          />
         </TabsContent>
       </Tabs>
     </div>
