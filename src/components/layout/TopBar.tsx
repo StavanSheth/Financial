@@ -30,13 +30,13 @@ const TopBar: React.FC<TopBarProps> = ({
       "sticky top-0 z-50 backdrop-blur-sm border-b h-16 flex items-center justify-between px-4 shadow-sm transition-colors duration-300",
       isDarkMode
         ? "bg-gradient-to-r from-slate-900 via-slate-900/95 to-slate-800/90 border-slate-700/50"
-        : "bg-gradient-to-r from-background via-background to-background/95 border-slate-200/50"
+        : "bg-gradient-to-r from-white/90 via-blue-50/80 to-white/90 border-slate-200/50"
     )}>
       <div className="flex items-center">
         <Button 
           variant="ghost" 
           size="icon" 
-          className="mr-4 text-foreground"
+          className="mr-4 text-foreground hover:bg-primary/10"
           onClick={toggleSidebar}
           aria-label="Toggle Sidebar"
         >
@@ -45,10 +45,10 @@ const TopBar: React.FC<TopBarProps> = ({
         <Link to="/dashboard" className={cn(
           "text-xl font-bold tracking-tight bg-clip-text text-transparent transition-colors duration-300",
           isDarkMode
-            ? "bg-gradient-to-r from-electric-500 to-primary"
-            : "bg-gradient-to-r from-primary to-electric-500"
+            ? "bg-gradient-to-r from-blue-400 to-purple-400"
+            : "bg-gradient-to-r from-blue-600 to-purple-600"
         )}>
-          FIRE Calculator
+          Financial Dashboard
         </Link>
       </div>
 
@@ -59,7 +59,7 @@ const TopBar: React.FC<TopBarProps> = ({
           onClick={toggleDarkMode}
           aria-label={isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
           className={cn(
-            "text-foreground transition-colors duration-300",
+            "text-foreground transition-colors duration-300 hover:bg-primary/10",
             isDarkMode ? "hover:bg-slate-800" : "hover:bg-slate-100"
           )}
         >
@@ -72,11 +72,11 @@ const TopBar: React.FC<TopBarProps> = ({
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="rounded-full text-foreground">
+            <Button variant="ghost" size="icon" className="rounded-full text-foreground hover:bg-primary/10">
               <User className="h-5 w-5" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align="end" className={isDarkMode ? "bg-slate-800 border-slate-700" : "bg-white"}>
             <DropdownMenuLabel>My Account</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem>

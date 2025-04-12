@@ -57,7 +57,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       isDarkMode ? "dark" : "",
       isDarkMode 
         ? "bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900/90" 
-        : "bg-gradient-to-br from-background via-background/90 to-muted/40"
+        : "bg-gradient-to-br from-blue-50 via-slate-50 to-blue-50/50"
     )}>
       <TopBar 
         sidebarOpen={!sidebarCollapsed} 
@@ -72,7 +72,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           sidebarCollapsed ? "md:ml-16" : "md:ml-64",
           isDarkMode 
             ? "bg-gradient-to-br from-transparent via-slate-800/50 to-slate-700/20" 
-            : "bg-gradient-to-br from-transparent via-muted/5 to-muted/10"
+            : "bg-gradient-to-br from-transparent via-blue-50/30 to-slate-100/20"
         )}>
           {children || <Outlet />}
         </main>

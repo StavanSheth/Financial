@@ -20,6 +20,19 @@ import NotFound from "@/pages/NotFound";
 import Index from "@/pages/Index";
 import { FinancialSettingsProvider } from "@/context/FinancialSettingsContext";
 
+// Financial Tools pages (placeholders for now)
+import FinancialPlanner from "@/pages/tools/FinancialPlanner";
+import FinancialOrganizer from "@/pages/tools/FinancialOrganizer";
+import TaxPlanner from "@/pages/tools/TaxPlanner";
+import RentVsBuy from "@/pages/tools/RentVsBuy";
+import LoanAnalyzer from "@/pages/tools/LoanAnalyzer";
+import EquityFundSelector from "@/pages/tools/EquityFundSelector";
+import DebtFundSelector from "@/pages/tools/DebtFundSelector";
+import IndexFundSelector from "@/pages/tools/IndexFundSelector";
+import FdVsDebtComparator from "@/pages/tools/FdVsDebtComparator";
+import InsuranceComparison from "@/pages/tools/InsuranceComparison";
+import WillGenerator from "@/pages/tools/WillGenerator";
+
 // Create a client
 const queryClient = new QueryClient();
 
@@ -42,6 +55,20 @@ function App() {
                   <Route path="analysis" element={<Analysis />} />
                   <Route path="learning" element={<Learning />} />
                   <Route path="settings" element={<Settings />} />
+                  
+                  {/* Financial Tools routes */}
+                  <Route path="financial-planner" element={<FinancialPlanner />} />
+                  <Route path="financial-organizer" element={<FinancialOrganizer />} />
+                  <Route path="tax-planner" element={<TaxPlanner />} />
+                  <Route path="rent-vs-buy" element={<RentVsBuy />} />
+                  <Route path="loan-analyzer" element={<LoanAnalyzer />} />
+                  <Route path="equity-fund-selector" element={<EquityFundSelector />} />
+                  <Route path="debt-fund-selector" element={<DebtFundSelector />} />
+                  <Route path="index-fund-selector" element={<IndexFundSelector />} />
+                  <Route path="fd-vs-debt" element={<FdVsDebtComparator />} />
+                  <Route path="insurance-comparison" element={<InsuranceComparison />} />
+                  <Route path="will-generator" element={<WillGenerator />} />
+                  
                   <Route path="*" element={<NotFound />} />
                 </Route>
               </Routes>

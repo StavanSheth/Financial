@@ -12,7 +12,14 @@ import {
   BookOpen, 
   Settings,
   TrendingUp,
-  PiggyBank
+  PiggyBank,
+  Calculator,
+  CreditCard,
+  Home as HomeIcon,
+  Landmark,
+  Shield,
+  FileText,
+  Scale
 } from "lucide-react";
 
 const links = [
@@ -30,6 +37,51 @@ const links = [
     title: "FIRE Calculator",
     href: "/fire-calculator",
     icon: PiggyBank,
+  },
+  {
+    title: "Financial Planner",
+    href: "/financial-planner",
+    icon: LineChart,
+  },
+  {
+    title: "Financial Organizer",
+    href: "/financial-organizer",
+    icon: FileText,
+  },
+  {
+    title: "Tax Planning",
+    href: "/tax-planner",
+    icon: CreditCard,
+  },
+  {
+    title: "Rent vs Buy",
+    href: "/rent-vs-buy",
+    icon: HomeIcon,
+  },
+  {
+    title: "Loan Analyzer",
+    href: "/loan-analyzer",
+    icon: Landmark,
+  },
+  {
+    title: "Fund Selectors",
+    href: "/equity-fund-selector",
+    icon: BarChart4,
+  },
+  {
+    title: "FD vs Debt",
+    href: "/fd-vs-debt",
+    icon: Scale,
+  },
+  {
+    title: "Insurance",
+    href: "/insurance-comparison",
+    icon: Shield,
+  },
+  {
+    title: "Will Generator",
+    href: "/will-generator",
+    icon: FileText,
   },
   {
     title: "Portfolio",
@@ -82,7 +134,7 @@ const Sidebar = ({ collapsed, setCollapsed }: { collapsed: boolean; setCollapsed
     >
       <div className="flex items-center justify-between px-4 py-2 h-14">
         {!collapsed && (
-          <span className="text-lg font-bold tracking-tight">FIRE App</span>
+          <span className="text-lg font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-400">FIRE App</span>
         )}
         <button
           onClick={() => setCollapsed(!collapsed)}
