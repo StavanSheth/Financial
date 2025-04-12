@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Landmark, Calculator, CreditCard, ArrowRight, BarChart4 } from "lucide-react";
+import { Landmark, Calculator, CreditCard, ArrowRight, BarChart4, Home as HomeIcon } from "lucide-react";
 
 const LoanAnalyzer = () => {
   return (

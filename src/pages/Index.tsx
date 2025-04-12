@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Link } from "react-router-dom";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
@@ -154,22 +153,7 @@ const Index = () => {
                 <Button 
                   variant="outline" 
                   size="sm" 
-                  className="mt-2 w-full group-hover:bg-gradient-to-r group-hover:text-white transition-all duration-300 group-hover:border-transparent group-hover:shadow-md dark:group-hover:shadow-primary/20 group-hover:shadow-primary/10"
-                  style={{
-                    backgroundImage: `linear-gradient(to right, transparent, transparent)`,
-                    backgroundPosition: 'left',
-                    backgroundSize: '0% 100%',
-                    backgroundRepeat: 'no-repeat',
-                    '--hover-bg': `linear-gradient(to right, ${tool.color.replace('from-', '').replace('to-', '')})`,
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundImage = `linear-gradient(to right, var(--${tool.color.split('-')[1]}-500), var(--${tool.color.split('-')[3]}-500))`;
-                    e.currentTarget.style.backgroundSize = '100% 100%';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundImage = 'linear-gradient(to right, transparent, transparent)';
-                    e.currentTarget.style.backgroundSize = '0% 100%';
-                  }}
+                  className={`mt-2 w-full group-hover:bg-gradient-to-r group-hover:from-${tool.color.split('-')[1]}-500 group-hover:to-${tool.color.split('-')[3]}-500 group-hover:text-white transition-all duration-300 group-hover:border-transparent group-hover:shadow-md dark:group-hover:shadow-primary/20 group-hover:shadow-primary/10`}
                 >
                   <span className="mr-2">Open Tool</span>
                   <ArrowRight className="h-4 w-4" />
