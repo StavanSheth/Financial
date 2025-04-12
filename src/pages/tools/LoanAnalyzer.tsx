@@ -1,10 +1,9 @@
-
 import React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Landmark, Calculator, CreditCard, ArrowRight, BarChart4, Home as HomeIcon } from "lucide-react";
+import { Landmark, Calculator, CreditCard, ArrowRight, BarChart4, Home } from "lucide-react";
 
 const LoanAnalyzer = () => {
   return (
