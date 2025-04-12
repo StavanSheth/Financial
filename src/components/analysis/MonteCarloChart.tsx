@@ -100,7 +100,7 @@ export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
       const p90 = payload.find((p: any) => p.dataKey === 'p90');
       
       return (
-        <div className="bg-card p-3 border shadow-sm rounded-md">
+        <div className="bg-card p-3 border shadow-sm rounded-md max-w-xs z-50">
           <p className="font-medium mb-1">Year {label}</p>
           {median && <p className="text-sm">Median: ${Math.round(median.value).toLocaleString()}</p>}
           {p10 && <p className="text-xs text-muted-foreground">Lower Range: ${Math.round(p10.value).toLocaleString()}</p>}
@@ -118,6 +118,16 @@ export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
       return value.toLocaleString();
     }
     return '0';
+  };
+
+  // Format y-axis ticks to show in thousands/millions
+  const formatYAxis = (value: number) => {
+    if (value >= 1000000) {
+      return `$${(value / 1000000).toFixed(1)}M`;
+    } else if (value >= 1000) {
+      return `$${(value / 1000).toFixed(0)}k`;
+    }
+    return `$${value}`;
   };
 
   return (
@@ -152,15 +162,15 @@ export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
               }}
             />
             <YAxis 
-              tickFormatter={(value) => `$${value/1000}k`}
+              tickFormatter={formatYAxis}
               label={{ 
-                value: "Portfolio Value ($)", 
+                value: "Portfolio Value", 
                 angle: -90, 
                 position: "insideLeft",
                 fill: "hsl(var(--foreground))" 
               }}
             />
-            <Tooltip content={<CustomTooltip />} />
+            <Tooltip content={<CustomTooltip />} wrapperStyle={{ zIndex: 50 }} />
             
             {/* Draw simulation lines with low opacity */}
             {Array.from({ length: simulationCount }, (_, i) => i + 1).map(i => (

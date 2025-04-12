@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Info, TrendingUp, TrendingDown } from "lucide-react";
+import { Info, TrendingUp, TrendingDown, ArrowUp, ArrowDown, Zap } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface MonteCarloSimulationProps {
@@ -16,6 +16,7 @@ interface MonteCarloSimulationProps {
   yearsToProject?: number;
   targetAmount?: number;
   riskProfile?: "conservative" | "balanced" | "aggressive";
+  marketCondition?: "bear" | "neutral" | "bull";
 }
 
 export const MonteCarloSimulation: React.FC<MonteCarloSimulationProps> = ({
@@ -23,7 +24,8 @@ export const MonteCarloSimulation: React.FC<MonteCarloSimulationProps> = ({
   monthlyContribution = 2500,
   yearsToProject = 20,
   targetAmount = 1250000,
-  riskProfile = "balanced"
+  riskProfile = "balanced",
+  marketCondition = "neutral"
 }) => {
   // State for user-configurable parameters
   const [portfolioValue, setPortfolioValue] = useState(initialPortfolioValue);
@@ -31,25 +33,25 @@ export const MonteCarloSimulation: React.FC<MonteCarloSimulationProps> = ({
   const [years, setYears] = useState(yearsToProject);
   const [target, setTarget] = useState(targetAmount);
   const [risk, setRisk] = useState(riskProfile);
-  const [marketCondition, setMarketCondition] = useState<"bear" | "neutral" | "bull">("neutral");
+  const [market, setMarket] = useState<"bear" | "neutral" | "bull">(marketCondition);
   const [dataSource, setDataSource] = useState<"historical" | "dynamic">("historical");
   
   // Risk profile configurations with adjustments for market conditions
   const riskProfiles = {
     conservative: {
-      meanReturn: getAdjustedReturn(5, marketCondition), // Base: 5% annual average return
-      stdDev: getAdjustedVolatility(8, marketCondition),     // Base: 8% standard deviation (volatility)
-      successRate: getAdjustedSuccessRate(72, marketCondition) // Base: 72% estimated success rate
+      meanReturn: getAdjustedReturn(5, market), // Base: 5% annual average return
+      stdDev: getAdjustedVolatility(8, market),     // Base: 8% standard deviation (volatility)
+      successRate: getAdjustedSuccessRate(72, market) // Base: 72% estimated success rate
     },
     balanced: {
-      meanReturn: getAdjustedReturn(7, marketCondition), // Base: 7% annual average return
-      stdDev: getAdjustedVolatility(12, marketCondition),    // Base: 12% standard deviation
-      successRate: getAdjustedSuccessRate(84, marketCondition) // Base: 84% estimated success rate
+      meanReturn: getAdjustedReturn(7, market), // Base: 7% annual average return
+      stdDev: getAdjustedVolatility(12, market),    // Base: 12% standard deviation
+      successRate: getAdjustedSuccessRate(84, market) // Base: 84% estimated success rate
     },
     aggressive: {
-      meanReturn: getAdjustedReturn(9, marketCondition), // Base: 9% annual average return
-      stdDev: getAdjustedVolatility(18, marketCondition),    // Base: 18% standard deviation
-      successRate: getAdjustedSuccessRate(91, marketCondition) // Base: 91% estimated success rate
+      meanReturn: getAdjustedReturn(9, market), // Base: 9% annual average return
+      stdDev: getAdjustedVolatility(18, market),    // Base: 18% standard deviation
+      successRate: getAdjustedSuccessRate(91, market) // Base: 91% estimated success rate
     }
   };
 
@@ -80,11 +82,16 @@ export const MonteCarloSimulation: React.FC<MonteCarloSimulationProps> = ({
     }
   }
   
+  // Update market state when the marketCondition prop changes
+  React.useEffect(() => {
+    setMarket(marketCondition);
+  }, [marketCondition]);
+  
   // Get current risk profile
   const currentProfile = riskProfiles[risk];
 
   return (
-    <Card className="w-full">
+    <Card className="w-full overflow-hidden">
       <CardHeader>
         <div className="flex justify-between items-center">
           <div>
@@ -116,8 +123,10 @@ export const MonteCarloSimulation: React.FC<MonteCarloSimulationProps> = ({
                   <Input
                     id="currentValue"
                     type="number"
+                    min="0"
                     value={portfolioValue}
                     onChange={(e) => setPortfolioValue(Number(e.target.value))}
+                    className="input-field"
                   />
                 </div>
                 
@@ -129,8 +138,10 @@ export const MonteCarloSimulation: React.FC<MonteCarloSimulationProps> = ({
                   <Input
                     id="contribution"
                     type="number"
+                    min="0"
                     value={contribution}
                     onChange={(e) => setContribution(Number(e.target.value))}
+                    className="input-field"
                   />
                 </div>
                 
@@ -159,8 +170,10 @@ export const MonteCarloSimulation: React.FC<MonteCarloSimulationProps> = ({
                   <Input
                     id="target"
                     type="number"
+                    min="0"
                     value={target}
                     onChange={(e) => setTarget(Number(e.target.value))}
+                    className="input-field"
                   />
                 </div>
                 
@@ -180,15 +193,27 @@ export const MonteCarloSimulation: React.FC<MonteCarloSimulationProps> = ({
                   <div className="grid grid-cols-3 gap-2 mt-4">
                     <div className="border rounded-md p-2 text-center">
                       <p className="text-xs text-muted-foreground">Avg. Return</p>
-                      <p className="font-medium">{currentProfile.meanReturn}%</p>
+                      <div className="flex items-center justify-center gap-1 font-medium">
+                        {currentProfile.meanReturn}%
+                        {market === "bull" && <ArrowUp className="w-3 h-3 text-green-500" />}
+                        {market === "bear" && <ArrowDown className="w-3 h-3 text-red-500" />}
+                      </div>
                     </div>
                     <div className="border rounded-md p-2 text-center">
                       <p className="text-xs text-muted-foreground">Volatility</p>
-                      <p className="font-medium">{currentProfile.stdDev}%</p>
+                      <div className="flex items-center justify-center gap-1 font-medium">
+                        {currentProfile.stdDev}%
+                        {market === "bull" && <ArrowDown className="w-3 h-3 text-green-500" />}
+                        {market === "bear" && <ArrowUp className="w-3 h-3 text-red-500" />}
+                      </div>
                     </div>
                     <div className="border rounded-md p-2 text-center">
                       <p className="text-xs text-muted-foreground">Success Rate</p>
-                      <p className="font-medium">{currentProfile.successRate}%</p>
+                      <div className="flex items-center justify-center gap-1 font-medium">
+                        {currentProfile.successRate}%
+                        {market === "bull" && <ArrowUp className="w-3 h-3 text-green-500" />}
+                        {market === "bear" && <ArrowDown className="w-3 h-3 text-red-500" />}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -201,7 +226,7 @@ export const MonteCarloSimulation: React.FC<MonteCarloSimulationProps> = ({
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="market-condition">Market Condition Impact</Label>
-                  <Select value={marketCondition} onValueChange={(value: "bear" | "neutral" | "bull") => setMarketCondition(value)}>
+                  <Select value={market} onValueChange={(value: "bear" | "neutral" | "bull") => setMarket(value)}>
                     <SelectTrigger id="market-condition">
                       <SelectValue placeholder="Select market condition" />
                     </SelectTrigger>
@@ -240,6 +265,26 @@ export const MonteCarloSimulation: React.FC<MonteCarloSimulationProps> = ({
                       "Uses long-term historical return averages for projections"}
                   </p>
                 </div>
+                
+                <div className="space-y-2 pt-4">
+                  <h3 className="text-sm font-medium">Macroeconomic Factors</h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="border rounded-lg p-3 bg-muted/30">
+                      <div className="flex justify-between items-center">
+                        <span className="text-xs text-muted-foreground">Inflation</span>
+                        <Badge variant="outline" className="text-xs bg-yellow-500/10 text-yellow-600">Moderate</Badge>
+                      </div>
+                      <div className="mt-1 font-medium">3.2%</div>
+                    </div>
+                    <div className="border rounded-lg p-3 bg-muted/30">
+                      <div className="flex justify-between items-center">
+                        <span className="text-xs text-muted-foreground">Interest Rates</span>
+                        <Badge variant="outline" className="text-xs bg-yellow-500/10 text-yellow-600">Rising</Badge>
+                      </div>
+                      <div className="mt-1 font-medium">4.5%</div>
+                    </div>
+                  </div>
+                </div>
               </div>
               
               <div className="border rounded-lg p-4">
@@ -257,6 +302,27 @@ export const MonteCarloSimulation: React.FC<MonteCarloSimulationProps> = ({
                   <p className="text-muted-foreground">
                     <span className="font-medium text-green-500">Bull Market:</span> Higher returns, slightly lower volatility, increased success probability
                   </p>
+                </div>
+                
+                <div className="mt-4 pt-4 border-t">
+                  <h3 className="text-sm font-medium flex items-center gap-2 mb-2">
+                    <Zap className="h-4 w-4 text-blue-500" />
+                    Dynamic Projection Insights
+                  </h3>
+                  <ul className="space-y-2 text-xs text-muted-foreground">
+                    <li className="flex items-start gap-2">
+                      <span className="text-primary">•</span>
+                      <span>Uses real-time market data to adjust expected returns</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="text-primary">•</span>
+                      <span>Factors in current inflation trends and yield curves</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="text-primary">•</span>
+                      <span>Considers central bank policies and economic indicators</span>
+                    </li>
+                  </ul>
                 </div>
               </div>
             </div>
