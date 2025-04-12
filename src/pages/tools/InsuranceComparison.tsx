@@ -1,638 +1,1110 @@
 
 import React, { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Shield, Heart, Briefcase, Check, Info, AlertTriangle, BarChart, User } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Slider } from "@/components/ui/slider";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Separator } from "@/components/ui/separator";
+import { Shield, Download, Copy, Info, Check, X, BarChart, DollarSign, RefreshCw, ArrowUpDown, Filter, Heart, User } from "lucide-react";
+import { toast } from "sonner";
+import { Progress } from "@/components/ui/progress";
 
 const InsuranceComparison = () => {
-  const [insuranceType, setInsuranceType] = useState<"term" | "health">("term");
-  const [userProfile, setUserProfile] = useState({
-    age: 30,
+  const [selectedInsurance, setSelectedInsurance] = useState("term");
+  const [formData, setFormData] = useState({
+    age: 35,
     gender: "male",
-    smoker: "no",
-    annualIncome: 1200000,
-    city: "metro",
-    familySize: 3,
-    existingConditions: "none"
+    smoker: false,
+    coverageAmount: 1000000,
+    term: 20,
+    coverageFamily: true,
+    occupation: "office",
+    annualIncome: 75000,
+    preExistingConditions: false,
+    medicalHistory: "none",
+    healthCoverageAmount: 500000,
+    isFamily: true,
+    familyMembers: 3
   });
-
-  const termInsuranceData = [
+  
+  // Sample insurance plans
+  const termLifePlans = [
     {
-      provider: "LIC",
-      plan: "Tech Term Elite",
-      coverAmount: "1 Crore",
-      premium: 12500,
-      claimSettlementRatio: 98.4,
-      features: ["Terminal Illness Cover", "Accidental Death Benefit", "Premium Return Option"],
-      criticalIllnessRider: true,
-      riderCost: 3200,
-      exclusions: ["Suicide in first year", "Self-inflicted injuries"],
-      rating: 4.7
+      id: 1,
+      provider: "Protector Life",
+      name: "Essential Term",
+      coverageAmount: 1000000,
+      term: 20,
+      monthlyPremium: 25.50,
+      annualPremium: 306,
+      features: ["No medical exam option", "Convertible to permanent", "Level premiums"],
+      riderOptions: ["Accelerated death benefit", "Child rider", "Disability waiver"],
+      claimSettlement: 95,
+      customerRating: 4.3
     },
     {
-      provider: "HDFC Life",
-      plan: "Click 2 Protect",
-      coverAmount: "1 Crore",
-      premium: 11000,
-      claimSettlementRatio: 97.9,
-      features: ["Level Cover", "Increasing Cover Option", "Income Benefit"],
-      criticalIllnessRider: true,
-      riderCost: 2800,
-      exclusions: ["Pre-existing conditions", "Hazardous activities"],
-      rating: 4.5
+      id: 2,
+      provider: "SecureHealth",
+      name: "ValueProtect Term",
+      coverageAmount: 1000000,
+      term: 20,
+      monthlyPremium: 28.75,
+      annualPremium: 345,
+      features: ["Online application", "Quick approval", "Terminal illness coverage"],
+      riderOptions: ["Accidental death", "Return of premium", "Critical illness"],
+      claimSettlement: 92,
+      customerRating: 4.1
     },
     {
-      provider: "Max Life",
-      plan: "Smart Secure Plus",
-      coverAmount: "1 Crore",
-      premium: 12800,
-      claimSettlementRatio: 99.2,
-      features: ["Joint Life Option", "Waiver of Premium", "Special Exit Value"],
-      criticalIllnessRider: true,
-      riderCost: 3500,
-      exclusions: ["Undisclosed conditions", "War and civil commotion"],
-      rating: 4.8
+      id: 3,
+      provider: "Guardian Shield",
+      name: "Premium Term 20",
+      coverageAmount: 1000000,
+      term: 20,
+      monthlyPremium: 31.25,
+      annualPremium: 375,
+      features: ["Premium lock guarantee", "Physical required", "Higher coverage options"],
+      riderOptions: ["Long-term care", "Family income benefit", "Spouse rider"],
+      claimSettlement: 97,
+      customerRating: 4.7
+    },
+    {
+      id: 4,
+      provider: "Liberty Assurance",
+      name: "FlexTerm Basic",
+      coverageAmount: 1000000,
+      term: 20,
+      monthlyPremium: 22.92,
+      annualPremium: 275,
+      features: ["Simplified issue", "Renewable", "Fixed premium"],
+      riderOptions: ["Child protection", "Accelerated benefit", "Disability income"],
+      claimSettlement: 90,
+      customerRating: 3.9
+    }
+  ];
+  
+  const healthInsurancePlans = [
+    {
+      id: 1,
+      provider: "BlueStar Health",
+      name: "Comprehensive Plus",
+      type: "PPO",
+      monthlyPremium: 425,
+      annualPremium: 5100,
+      coverageAmount: 500000,
+      deductible: 1500,
+      copay: 25,
+      outOfPocketMax: 5000,
+      networkSize: "Large",
+      features: ["Nationwide coverage", "Prescription drug coverage", "Preventive care"],
+      customerRating: 4.2
+    },
+    {
+      id: 2,
+      provider: "HealthGuard",
+      name: "Value Care",
+      type: "HMO",
+      monthlyPremium: 350,
+      annualPremium: 4200,
+      coverageAmount: 500000,
+      deductible: 2500,
+      copay: 30,
+      outOfPocketMax: 6000,
+      networkSize: "Medium",
+      features: ["Low cost visits", "Wellness program", "Telemedicine"],
+      customerRating: 3.9
+    },
+    {
+      id: 3,
+      provider: "National Health",
+      name: "Premium Family Plan",
+      type: "PPO",
+      monthlyPremium: 625,
+      annualPremium: 7500,
+      coverageAmount: 750000,
+      deductible: 1000,
+      copay: 20,
+      outOfPocketMax: 4000,
+      networkSize: "Very Large",
+      features: ["Family coverage", "Dental & vision included", "Mental health"],
+      customerRating: 4.5
+    },
+    {
+      id: 4,
+      provider: "EssentialCare",
+      name: "Basic Health",
+      type: "EPO",
+      monthlyPremium: 295,
+      annualPremium: 3540,
+      coverageAmount: 400000,
+      deductible: 3000,
+      copay: 40,
+      outOfPocketMax: 7500,
+      networkSize: "Medium",
+      features: ["Preventive care", "Emergency services", "Limited specialists"],
+      customerRating: 3.7
     }
   ];
 
-  const healthInsuranceData = [
-    {
-      provider: "Star Health",
-      plan: "Comprehensive Health",
-      coverAmount: "5 Lakhs",
-      premium: 15800,
-      claimSettlementRatio: 92.4,
-      features: ["No-claim Bonus", "Free Health Check-up", "Daycare Procedures"],
-      roomRentLimit: "Single private room",
-      waitingPeriod: "3 years for pre-existing",
-      copay: "10% after age 65",
-      rating: 4.2
-    },
-    {
-      provider: "HDFC ERGO",
-      plan: "My Health Suraksha",
-      coverAmount: "5 Lakhs",
-      premium: 14200,
-      claimSettlementRatio: 94.8,
-      features: ["Restore Benefit", "Unlimited Tele-consultations", "Wellness Rewards"],
-      roomRentLimit: "1% of sum insured per day",
-      waitingPeriod: "2 years for pre-existing",
-      copay: "No co-pay",
-      rating: 4.5
-    },
-    {
-      provider: "Niva Bupa",
-      plan: "Health Companion",
-      coverAmount: "5 Lakhs",
-      premium: 13800,
-      claimSettlementRatio: 96.1,
-      features: ["Cumulative Bonus", "Alternative Treatments", "Domiciliary Hospitalization"],
-      roomRentLimit: "2% of sum insured per day",
-      waitingPeriod: "3 years for pre-existing",
-      copay: "No co-pay",
-      rating: 4.7
-    }
-  ];
-
-  const calculateRecommendedCover = () => {
-    // Simple calculation based on income
-    const termCover = userProfile.annualIncome * 15;
-    const formattedTermCover = termCover >= 10000000 ? 
-      `${(termCover / 10000000).toFixed(1)} Crore` : 
-      `${(termCover / 100000).toFixed(0)} Lakh`;
-    
-    const healthCover = userProfile.city === "metro" ? 
-      Math.max(500000, userProfile.familySize * 200000) : 
-      Math.max(300000, userProfile.familySize * 150000);
-    const formattedHealthCover = healthCover >= 10000000 ? 
-      `${(healthCover / 10000000).toFixed(1)} Crore` : 
-      `${(healthCover / 100000).toFixed(0)} Lakh`;
-    
-    return {
-      term: formattedTermCover,
-      health: formattedHealthCover
-    };
+  const handleInputChange = (field: string, value: any) => {
+    setFormData({
+      ...formData,
+      [field]: value
+    });
   };
+  
+  // Adjust premiums based on user inputs
+  const getAdjustedTermPlans = () => {
+    const ageFactor = formData.age < 30 ? 0.8 : formData.age < 40 ? 1.0 : formData.age < 50 ? 1.3 : formData.age < 60 ? 1.8 : 2.5;
+    const smokerFactor = formData.smoker ? 2.0 : 1.0;
+    const coverageFactor = formData.coverageAmount / 1000000;
+    const termFactor = formData.term === 10 ? 0.7 : formData.term === 20 ? 1.0 : 1.4;
+    
+    return termLifePlans.map(plan => ({
+      ...plan,
+      coverageAmount: formData.coverageAmount,
+      term: formData.term,
+      monthlyPremium: Math.round((plan.monthlyPremium * ageFactor * smokerFactor * coverageFactor * termFactor) * 100) / 100,
+      annualPremium: Math.round((plan.annualPremium * ageFactor * smokerFactor * coverageFactor * termFactor))
+    }));
+  };
+  
+  const getAdjustedHealthPlans = () => {
+    const ageFactor = formData.age < 30 ? 0.8 : formData.age < 40 ? 1.0 : formData.age < 50 ? 1.3 : formData.age < 60 ? 1.7 : 2.2;
+    const familyFactor = formData.isFamily ? formData.familyMembers * 0.7 : 1.0;
+    const coverageFactor = formData.healthCoverageAmount / 500000;
+    const conditionFactor = formData.preExistingConditions ? 1.4 : 1.0;
+    
+    return healthInsurancePlans.map(plan => ({
+      ...plan,
+      coverageAmount: formData.healthCoverageAmount,
+      monthlyPremium: Math.round((plan.monthlyPremium * ageFactor * familyFactor * coverageFactor * conditionFactor)),
+      annualPremium: Math.round((plan.annualPremium * ageFactor * familyFactor * coverageFactor * conditionFactor))
+    }));
+  };
+  
+  const adjustedTermPlans = getAdjustedTermPlans();
+  const adjustedHealthPlans = getAdjustedHealthPlans();
+  
+  // Sort plans by premium (low to high)
+  const sortedTermPlans = [...adjustedTermPlans].sort((a, b) => a.monthlyPremium - b.monthlyPremium);
+  const sortedHealthPlans = [...adjustedHealthPlans].sort((a, b) => a.monthlyPremium - b.monthlyPremium);
 
-  const recommendedCover = calculateRecommendedCover();
+  const downloadComparison = () => {
+    let content = "INSURANCE COMPARISON REPORT\n";
+    content += "==============================\n\n";
+    content += `Generated on: ${new Date().toLocaleDateString()}\n\n`;
+    
+    if (selectedInsurance === "term") {
+      content += "TERM LIFE INSURANCE COMPARISON\n";
+      content += "------------------------------\n\n";
+      content += `Coverage Amount: $${formData.coverageAmount.toLocaleString()}\n`;
+      content += `Term Length: ${formData.term} years\n`;
+      content += `Age: ${formData.age} | Gender: ${formData.gender} | Smoker: ${formData.smoker ? "Yes" : "No"}\n\n`;
+      
+      content += "PLAN COMPARISON:\n\n";
+      sortedTermPlans.forEach((plan, index) => {
+        content += `${index + 1}. ${plan.provider} - ${plan.name}\n`;
+        content += `   Monthly Premium: $${plan.monthlyPremium.toFixed(2)}\n`;
+        content += `   Annual Premium: $${plan.annualPremium.toFixed(2)}\n`;
+        content += `   Features: ${plan.features.join(", ")}\n`;
+        content += `   Customer Rating: ${plan.customerRating}/5.0\n`;
+        content += `   Claim Settlement: ${plan.claimSettlement}%\n\n`;
+      });
+    } else {
+      content += "HEALTH INSURANCE COMPARISON\n";
+      content += "----------------------------\n\n";
+      content += `Coverage Amount: $${formData.healthCoverageAmount.toLocaleString()}\n`;
+      content += `Family Coverage: ${formData.isFamily ? "Yes" : "No"}\n`;
+      content += `Age: ${formData.age} | Pre-existing Conditions: ${formData.preExistingConditions ? "Yes" : "No"}\n\n`;
+      
+      content += "PLAN COMPARISON:\n\n";
+      sortedHealthPlans.forEach((plan, index) => {
+        content += `${index + 1}. ${plan.provider} - ${plan.name} (${plan.type})\n`;
+        content += `   Monthly Premium: $${plan.monthlyPremium.toFixed(2)}\n`;
+        content += `   Annual Premium: $${plan.annualPremium.toFixed(2)}\n`;
+        content += `   Deductible: $${plan.deductible}\n`;
+        content += `   Co-pay: $${plan.copay}\n`;
+        content += `   Out-of-pocket Maximum: $${plan.outOfPocketMax}\n`;
+        content += `   Features: ${plan.features.join(", ")}\n`;
+        content += `   Customer Rating: ${plan.customerRating}/5.0\n\n`;
+      });
+    }
+    
+    content += "RECOMMENDATION:\n";
+    content += "Based on premium cost and coverage benefits, we recommend reviewing the top 2 plans in detail.\n\n";
+    content += "DISCLAIMER: This comparison is for informational purposes only. Actual premiums and coverage may vary.";
+    
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `insurance_comparison_${selectedInsurance}_${new Date().toISOString().slice(0,10)}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    toast.success("Insurance comparison downloaded successfully");
+  };
+  
+  const copyComparison = () => {
+    let content = "INSURANCE COMPARISON SUMMARY\n\n";
+    
+    if (selectedInsurance === "term") {
+      content += `Term Life Insurance - $${formData.coverageAmount.toLocaleString()} for ${formData.term} years\n\n`;
+      
+      sortedTermPlans.slice(0, 3).forEach((plan, index) => {
+        content += `${index + 1}. ${plan.provider} - ${plan.name}: $${plan.monthlyPremium.toFixed(2)}/month\n`;
+      });
+    } else {
+      content += `Health Insurance - $${formData.healthCoverageAmount.toLocaleString()} coverage\n\n`;
+      
+      sortedHealthPlans.slice(0, 3).forEach((plan, index) => {
+        content += `${index + 1}. ${plan.provider} - ${plan.name}: $${plan.monthlyPremium.toFixed(2)}/month\n`;
+      });
+    }
+    
+    navigator.clipboard.writeText(content)
+      .then(() => toast.success("Comparison copied to clipboard"))
+      .catch(() => toast.error("Failed to copy to clipboard"));
+  };
 
   return (
     <div className="container mx-auto py-8 space-y-8 animate-fade-in">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight mb-2">Insurance Comparison Tool</h1>
-        <p className="text-muted-foreground">
-          Compare term and health insurance plans to find the right coverage
-        </p>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight mb-2">Insurance Comparison Tool</h1>
+          <p className="text-muted-foreground">
+            Compare insurance plans to find the best coverage for your needs
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="gap-1"
+            onClick={copyComparison}
+          >
+            <Copy className="h-4 w-4" />
+            Copy
+          </Button>
+          <Button 
+            size="sm" 
+            className="gap-1"
+            onClick={downloadComparison}
+          >
+            <Download className="h-4 w-4" />
+            Download
+          </Button>
+        </div>
       </div>
       
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-1">
-          <CardHeader>
-            <CardTitle>Your Profile</CardTitle>
-            <CardDescription>Enter your details to get personalized recommendations</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-center gap-4 mb-4">
-              <Button 
-                variant={insuranceType === "term" ? "default" : "outline"} 
-                className="w-full"
-                onClick={() => setInsuranceType("term")}
-              >
-                <Briefcase className="mr-2 h-4 w-4" />
-                Term Insurance
-              </Button>
-              
-              <Button 
-                variant={insuranceType === "health" ? "default" : "outline"} 
-                className="w-full"
-                onClick={() => setInsuranceType("health")}
-              >
-                <Heart className="mr-2 h-4 w-4" />
-                Health Insurance
-              </Button>
-            </div>
-            
-            <div>
-              <Label htmlFor="age">Age</Label>
-              <Input 
-                id="age" 
-                type="number" 
-                value={userProfile.age}
-                onChange={(e) => setUserProfile({...userProfile, age: parseInt(e.target.value)})}
-              />
-            </div>
-            
-            <div>
-              <Label htmlFor="gender">Gender</Label>
-              <Select 
-                value={userProfile.gender}
-                onValueChange={(value) => setUserProfile({...userProfile, gender: value})}
-              >
-                <SelectTrigger id="gender">
-                  <SelectValue placeholder="Select gender" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="male">Male</SelectItem>
-                  <SelectItem value="female">Female</SelectItem>
-                  <SelectItem value="other">Other</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            
-            <div>
-              <Label htmlFor="smoker">Smoker</Label>
-              <Select 
-                value={userProfile.smoker}
-                onValueChange={(value) => setUserProfile({...userProfile, smoker: value})}
-              >
-                <SelectTrigger id="smoker">
-                  <SelectValue placeholder="Smoking status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="no">Non-smoker</SelectItem>
-                  <SelectItem value="yes">Smoker</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            
-            <div>
-              <Label htmlFor="annualIncome">Annual Income (₹)</Label>
-              <Input 
-                id="annualIncome" 
-                type="number" 
-                value={userProfile.annualIncome}
-                onChange={(e) => setUserProfile({...userProfile, annualIncome: parseInt(e.target.value)})}
-              />
-            </div>
-            
-            {insuranceType === "health" && (
-              <>
-                <div>
-                  <Label htmlFor="city">City Type</Label>
-                  <Select 
-                    value={userProfile.city}
-                    onValueChange={(value) => setUserProfile({...userProfile, city: value})}
-                  >
-                    <SelectTrigger id="city">
-                      <SelectValue placeholder="City type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="metro">Metro City</SelectItem>
-                      <SelectItem value="non-metro">Non-Metro City</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                
-                <div>
-                  <Label htmlFor="familySize">Family Size</Label>
-                  <Input 
-                    id="familySize" 
-                    type="number" 
-                    value={userProfile.familySize}
-                    onChange={(e) => setUserProfile({...userProfile, familySize: parseInt(e.target.value)})}
-                  />
-                </div>
-                
-                <div>
-                  <Label htmlFor="conditions">Existing Medical Conditions</Label>
-                  <Select 
-                    value={userProfile.existingConditions}
-                    onValueChange={(value) => setUserProfile({...userProfile, existingConditions: value})}
-                  >
-                    <SelectTrigger id="conditions">
-                      <SelectValue placeholder="Medical conditions" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">None</SelectItem>
-                      <SelectItem value="diabetes">Diabetes</SelectItem>
-                      <SelectItem value="hypertension">Hypertension</SelectItem>
-                      <SelectItem value="multiple">Multiple Conditions</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </>
-            )}
-            
-            <div className="bg-muted/50 p-4 rounded-md mt-4">
-              <h3 className="text-sm font-medium mb-2">Recommended Coverage</h3>
-              <div className="flex justify-between items-center">
-                <span className="text-sm">
-                  {insuranceType === "term" ? "Life Cover:" : "Health Cover:"}
-                </span>
-                <Badge variant="secondary" className="font-bold">
-                  ₹{insuranceType === "term" ? recommendedCover.term : recommendedCover.health}
-                </Badge>
-              </div>
-              <p className="text-xs text-muted-foreground mt-2">
-                {insuranceType === "term" 
-                  ? "Based on 15x annual income for financial security"
-                  : "Based on city type, family size, and healthcare costs"}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="flex items-center space-x-2 mb-2">
+        <div className="flex items-center p-1 px-2 bg-emerald-100 dark:bg-emerald-950 rounded text-xs text-emerald-700 dark:text-emerald-400">
+          <RefreshCw className="h-3 w-3 mr-1" />
+          <span>🔄 Auto Synced</span>
+        </div>
+        <span className="text-xs text-muted-foreground">Last updated: Today at {new Date().toLocaleTimeString()}</span>
+      </div>
+      
+      <Tabs defaultValue="term" onValueChange={setSelectedInsurance} className="space-y-6">
+        <TabsList className="grid w-full grid-cols-2 max-w-md">
+          <TabsTrigger value="term" className="flex items-center gap-2">
+            <Shield className="h-4 w-4" />
+            Term Life Insurance
+          </TabsTrigger>
+          <TabsTrigger value="health" className="flex items-center gap-2">
+            <Heart className="h-4 w-4" />
+            Health Insurance
+          </TabsTrigger>
+        </TabsList>
         
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Insurance Plans Comparison</CardTitle>
-            <CardDescription>Compare features and premiums across providers</CardDescription>
-            <Badge className="mt-1 bg-green-500/10 text-green-600 dark:text-green-400 flex w-fit items-center gap-1">
-              <span className="animate-pulse">🔄</span> Auto Synced
-            </Badge>
-          </CardHeader>
-          <CardContent>
-            {insuranceType === "term" ? (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b">
-                      <th className="text-left py-3 font-medium">Provider</th>
-                      <th className="text-left py-3 font-medium">Premium (Yearly)</th>
-                      <th className="text-left py-3 font-medium">Cover Amount</th>
-                      <th className="text-left py-3 font-medium">Claim Settlement</th>
-                      <th className="text-left py-3 font-medium">Key Features</th>
-                      <th className="text-left py-3 font-medium">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {termInsuranceData.map((plan, index) => (
-                      <tr key={index} className="border-b hover:bg-muted/30 transition-colors">
-                        <td className="py-4">
-                          <div className="font-medium">{plan.provider}</div>
-                          <div className="text-xs text-muted-foreground">{plan.plan}</div>
-                        </td>
-                        <td className="py-4">
-                          <div className="font-medium">₹{plan.premium.toLocaleString()}</div>
-                          {plan.criticalIllnessRider && (
-                            <div className="text-xs text-muted-foreground">
-                              +₹{plan.riderCost} with CI Rider
-                            </div>
-                          )}
-                        </td>
-                        <td className="py-4">₹{plan.coverAmount}</td>
-                        <td className="py-4">
-                          <div className="flex items-center">
-                            <span className={`font-medium ${plan.claimSettlementRatio > 98 ? "text-green-600" : ""}`}>
-                              {plan.claimSettlementRatio}%
-                            </span>
-                          </div>
-                        </td>
-                        <td className="py-4">
-                          <ul className="list-disc list-inside text-xs space-y-1">
-                            {plan.features.slice(0, 2).map((feature, i) => (
-                              <li key={i}>{feature}</li>
-                            ))}
-                          </ul>
-                        </td>
-                        <td className="py-4">
-                          <Button size="sm">Compare</Button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b">
-                      <th className="text-left py-3 font-medium">Provider</th>
-                      <th className="text-left py-3 font-medium">Premium (Yearly)</th>
-                      <th className="text-left py-3 font-medium">Cover Amount</th>
-                      <th className="text-left py-3 font-medium">Room Limit</th>
-                      <th className="text-left py-3 font-medium">Waiting Period</th>
-                      <th className="text-left py-3 font-medium">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {healthInsuranceData.map((plan, index) => (
-                      <tr key={index} className="border-b hover:bg-muted/30 transition-colors">
-                        <td className="py-4">
-                          <div className="font-medium">{plan.provider}</div>
-                          <div className="text-xs text-muted-foreground">{plan.plan}</div>
-                        </td>
-                        <td className="py-4">
-                          <div className="font-medium">₹{plan.premium.toLocaleString()}</div>
-                        </td>
-                        <td className="py-4">₹{plan.coverAmount}</td>
-                        <td className="py-4">{plan.roomRentLimit}</td>
-                        <td className="py-4">{plan.waitingPeriod}</td>
-                        <td className="py-4">
-                          <Button size="sm">Compare</Button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            
-            <div className="mt-8 space-y-4">
-              <h3 className="text-lg font-medium">Detailed Comparison</h3>
-              
-              <Tabs defaultValue="features" className="w-full">
-                <TabsList className="grid w-full grid-cols-3">
-                  <TabsTrigger value="features">Key Features</TabsTrigger>
-                  <TabsTrigger value="exclusions">Exclusions</TabsTrigger>
-                  <TabsTrigger value="analysis">Analysis</TabsTrigger>
-                </TabsList>
-                
-                <TabsContent value="features" className="space-y-4 p-4 border rounded-md mt-4">
-                  {insuranceType === "term" ? (
-                    <div className="space-y-4">
-                      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                        {termInsuranceData.map((plan, index) => (
-                          <Card key={index}>
-                            <CardHeader className="pb-2">
-                              <CardTitle className="text-base">{plan.provider}</CardTitle>
-                              <CardDescription>{plan.plan}</CardDescription>
-                            </CardHeader>
-                            <CardContent className="space-y-2">
-                              <h4 className="text-sm font-medium">Features</h4>
-                              <ul className="space-y-1">
-                                {plan.features.map((feature, i) => (
-                                  <li key={i} className="text-sm flex items-start gap-2">
-                                    <Check className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
-                                    <span>{feature}</span>
-                                  </li>
-                                ))}
-                              </ul>
-                              
-                              <div className="mt-2 pt-2 border-t">
-                                <h4 className="text-sm font-medium">Rider Options</h4>
-                                <p className="text-sm mt-1">
-                                  {plan.criticalIllnessRider ? 
-                                    `Critical Illness Cover available at ₹${plan.riderCost}/year` : 
-                                    "No Critical Illness Rider available"}
-                                </p>
-                              </div>
-                            </CardContent>
-                          </Card>
-                        ))}
-                      </div>
+        {/* Term Life Insurance Tab */}
+        <TabsContent value="term" className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="md:col-span-1 space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Your Information</CardTitle>
+                  <CardDescription>Provide details to get personalized quotes</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="age">Age</Label>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        id="age"
+                        type="number"
+                        min="18"
+                        max="75"
+                        value={formData.age}
+                        onChange={(e) => handleInputChange('age', parseInt(e.target.value))}
+                      />
+                      <span className="text-sm text-muted-foreground">years</span>
                     </div>
-                  ) : (
-                    <div className="space-y-4">
-                      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                        {healthInsuranceData.map((plan, index) => (
-                          <Card key={index}>
-                            <CardHeader className="pb-2">
-                              <CardTitle className="text-base">{plan.provider}</CardTitle>
-                              <CardDescription>{plan.plan}</CardDescription>
-                            </CardHeader>
-                            <CardContent className="space-y-2">
-                              <h4 className="text-sm font-medium">Features</h4>
-                              <ul className="space-y-1">
-                                {plan.features.map((feature, i) => (
-                                  <li key={i} className="text-sm flex items-start gap-2">
-                                    <Check className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
-                                    <span>{feature}</span>
-                                  </li>
-                                ))}
-                              </ul>
-                              
-                              <div className="mt-2 pt-2 border-t">
-                                <h4 className="text-sm font-medium">Co-Payment</h4>
-                                <p className="text-sm mt-1">{plan.copay}</p>
-                              </div>
-                            </CardContent>
-                          </Card>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </TabsContent>
-                
-                <TabsContent value="exclusions" className="space-y-4 p-4 border rounded-md mt-4">
-                  {insuranceType === "term" ? (
-                    <div className="space-y-4">
-                      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                        {termInsuranceData.map((plan, index) => (
-                          <Card key={index}>
-                            <CardHeader className="pb-2">
-                              <CardTitle className="text-base">{plan.provider}</CardTitle>
-                              <CardDescription>{plan.plan}</CardDescription>
-                            </CardHeader>
-                            <CardContent className="space-y-2">
-                              <h4 className="text-sm font-medium">Exclusions</h4>
-                              <ul className="space-y-1">
-                                {plan.exclusions.map((exclusion, i) => (
-                                  <li key={i} className="text-sm flex items-start gap-2">
-                                    <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
-                                    <span>{exclusion}</span>
-                                  </li>
-                                ))}
-                                <li className="text-sm flex items-start gap-2">
-                                  <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
-                                  <span>Standard industry exclusions also apply</span>
-                                </li>
-                              </ul>
-                            </CardContent>
-                          </Card>
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                        {healthInsuranceData.map((plan, index) => (
-                          <Card key={index}>
-                            <CardHeader className="pb-2">
-                              <CardTitle className="text-base">{plan.provider}</CardTitle>
-                              <CardDescription>{plan.plan}</CardDescription>
-                            </CardHeader>
-                            <CardContent className="space-y-2">
-                              <h4 className="text-sm font-medium">Waiting Periods</h4>
-                              <p className="text-sm">{plan.waitingPeriod}</p>
-                              
-                              <h4 className="text-sm font-medium mt-3">Common Exclusions</h4>
-                              <ul className="space-y-1">
-                                <li className="text-sm flex items-start gap-2">
-                                  <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
-                                  <span>Pre-existing diseases (as per waiting period)</span>
-                                </li>
-                                <li className="text-sm flex items-start gap-2">
-                                  <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
-                                  <span>Cosmetic treatments</span>
-                                </li>
-                                <li className="text-sm flex items-start gap-2">
-                                  <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
-                                  <span>Self-inflicted injuries</span>
-                                </li>
-                              </ul>
-                            </CardContent>
-                          </Card>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </TabsContent>
-                
-                <TabsContent value="analysis" className="space-y-4 p-4 border rounded-md mt-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="text-base">What's Right for You?</CardTitle>
-                        <CardDescription>Personalized recommendation based on your profile</CardDescription>
-                      </CardHeader>
-                      <CardContent>
-                        {insuranceType === "term" ? (
-                          <div className="space-y-4">
-                            <div className="flex justify-between items-center p-3 bg-green-50 dark:bg-green-950/30 rounded-md">
-                              <div className="flex items-center gap-2">
-                                <User className="h-5 w-5 text-green-600" />
-                                <div>
-                                  <p className="text-sm font-medium">Your Profile</p>
-                                  <p className="text-xs text-muted-foreground">Age: {userProfile.age}, Income: ₹{userProfile.annualIncome.toLocaleString()}</p>
-                                </div>
-                              </div>
-                              <Badge variant="outline" className="text-green-600 bg-green-100/50 dark:bg-green-900/30">Ideal: ₹{recommendedCover.term}</Badge>
-                            </div>
-                            
-                            <div className="space-y-2">
-                              <h4 className="text-sm font-medium">Recommended Features</h4>
-                              <ul className="space-y-1">
-                                <li className="text-sm flex items-start gap-2">
-                                  <Check className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
-                                  <span>Term + Critical Illness Rider (for comprehensive coverage)</span>
-                                </li>
-                                <li className="text-sm flex items-start gap-2">
-                                  <Check className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
-                                  <span>Accidental Death Benefit (important for breadwinners)</span>
-                                </li>
-                                <li className="text-sm flex items-start gap-2">
-                                  <Check className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
-                                  <span>Premium payment term equal to policy term</span>
-                                </li>
-                              </ul>
-                            </div>
-                            
-                            <div className="pt-2 border-t">
-                              <h4 className="text-sm font-medium">Best Option for You</h4>
-                              <p className="text-sm mt-1">Based on your profile and needs, <span className="font-medium">Max Life Smart Secure Plus</span> offers the best balance of coverage and value.</p>
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="space-y-4">
-                            <div className="flex justify-between items-center p-3 bg-green-50 dark:bg-green-950/30 rounded-md">
-                              <div className="flex items-center gap-2">
-                                <User className="h-5 w-5 text-green-600" />
-                                <div>
-                                  <p className="text-sm font-medium">Your Family Profile</p>
-                                  <p className="text-xs text-muted-foreground">City: {userProfile.city === "metro" ? "Metro" : "Non-Metro"}, Family Size: {userProfile.familySize}</p>
-                                </div>
-                              </div>
-                              <Badge variant="outline" className="text-green-600 bg-green-100/50 dark:bg-green-900/30">Ideal: ₹{recommendedCover.health}</Badge>
-                            </div>
-                            
-                            <div className="space-y-2">
-                              <h4 className="text-sm font-medium">Recommended Features</h4>
-                              <ul className="space-y-1">
-                                <li className="text-sm flex items-start gap-2">
-                                  <Check className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
-                                  <span>No room rent capping (for metro cities)</span>
-                                </li>
-                                <li className="text-sm flex items-start gap-2">
-                                  <Check className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
-                                  <span>No co-payment clause (especially if above 45)</span>
-                                </li>
-                                <li className="text-sm flex items-start gap-2">
-                                  <Check className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
-                                  <span>Restoration benefit for family floater plans</span>
-                                </li>
-                              </ul>
-                            </div>
-                            
-                            <div className="pt-2 border-t">
-                              <h4 className="text-sm font-medium">Best Option for You</h4>
-                              <p className="text-sm mt-1">Based on your profile and needs, <span className="font-medium">Niva Bupa Health Companion</span> offers the best balance of coverage and value.</p>
-                            </div>
-                          </div>
-                        )}
-                      </CardContent>
-                    </Card>
-                    
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="text-base">Comparison Chart</CardTitle>
-                        <CardDescription>Visual comparison of key metrics</CardDescription>
-                      </CardHeader>
-                      <CardContent className="flex items-center justify-center">
-                        <div className="text-center space-y-2">
-                          <BarChart className="h-16 w-16 mx-auto text-muted-foreground" />
-                          <p className="text-sm text-muted-foreground">
-                            Comparison chart would display here, showing {insuranceType === "term" ? "premiums, coverage, and claim ratios" : "premiums, coverage limits, and hospital networks"}
-                          </p>
-                        </div>
-                      </CardContent>
-                    </Card>
                   </div>
                   
-                  <div className="bg-amber-50 dark:bg-amber-950/30 p-4 rounded-md border border-amber-200 dark:border-amber-900 mt-4">
-                    <div className="flex items-start gap-2">
-                      <Info className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+                  <div className="space-y-2">
+                    <Label htmlFor="gender">Gender</Label>
+                    <Select
+                      value={formData.gender}
+                      onValueChange={(value) => handleInputChange('gender', value)}
+                    >
+                      <SelectTrigger id="gender">
+                        <SelectValue placeholder="Select gender" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="male">Male</SelectItem>
+                        <SelectItem value="female">Female</SelectItem>
+                        <SelectItem value="other">Other</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="smoker"
+                      checked={formData.smoker}
+                      onCheckedChange={(checked) => handleInputChange('smoker', checked)}
+                    />
+                    <Label htmlFor="smoker">I am a smoker</Label>
+                  </div>
+                  
+                  <Separator />
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="coverageAmount">Coverage Amount</Label>
+                    <div className="flex flex-col gap-2">
+                      <div className="flex justify-between text-sm">
+                        <span>$250,000</span>
+                        <span>$5,000,000</span>
+                      </div>
+                      <Slider
+                        id="coverageAmount"
+                        min={250000}
+                        max={5000000}
+                        step={50000}
+                        value={[formData.coverageAmount]}
+                        onValueChange={([value]) => handleInputChange('coverageAmount', value)}
+                      />
+                      <div className="text-center font-medium">
+                        ${formData.coverageAmount.toLocaleString()}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="term">Term Length</Label>
+                    <Select
+                      value={formData.term.toString()}
+                      onValueChange={(value) => handleInputChange('term', parseInt(value))}
+                    >
+                      <SelectTrigger id="term">
+                        <SelectValue placeholder="Select term length" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="10">10 Years</SelectItem>
+                        <SelectItem value="15">15 Years</SelectItem>
+                        <SelectItem value="20">20 Years</SelectItem>
+                        <SelectItem value="25">25 Years</SelectItem>
+                        <SelectItem value="30">30 Years</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="annualIncome">Annual Income</Label>
+                    <div className="relative">
+                      <DollarSign className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        id="annualIncome"
+                        type="number"
+                        placeholder="Enter your annual income"
+                        className="pl-9"
+                        value={formData.annualIncome}
+                        onChange={(e) => handleInputChange('annualIncome', parseInt(e.target.value))}
+                      />
+                    </div>
+                  </div>
+                  
+                  <div className="p-4 bg-blue-50 dark:bg-blue-950 rounded-lg">
+                    <div className="flex gap-2">
+                      <Info className="h-5 w-5 text-blue-500 flex-shrink-0" />
                       <div>
-                        <h3 className="text-sm font-medium text-amber-800 dark:text-amber-400">Important Considerations</h3>
-                        <p className="text-xs mt-1 text-amber-700 dark:text-amber-500">
-                          {insuranceType === "term" ? 
-                            "Ensure your term insurance coverage is at least 15-20 times your annual income to provide adequate financial security for your dependents." : 
-                            "For health insurance, consider medical inflation of 15-20% annually when deciding on coverage amount. A minimum of ₹5 lakh is recommended for metro cities."}
+                        <h4 className="text-sm font-medium text-blue-700 dark:text-blue-300">Coverage Recommendation</h4>
+                        <p className="text-xs text-blue-600 dark:text-blue-400">
+                          Based on your annual income of ${formData.annualIncome.toLocaleString()}, 
+                          experts recommend a coverage amount of ${(formData.annualIncome * 10).toLocaleString()} 
+                          to ${(formData.annualIncome * 15).toLocaleString()}.
                         </p>
                       </div>
                     </div>
                   </div>
-                </TabsContent>
-              </Tabs>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle>Insurance Tips</CardTitle>
+                  <CardDescription>Quick tips to choose the right policy</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex gap-2">
+                    <Shield className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                    <div>
+                      <h4 className="text-sm font-medium">Coverage Amount</h4>
+                      <p className="text-xs text-muted-foreground">
+                        Aim for 10-15x your annual income to provide adequate financial security for your family.
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex gap-2">
+                    <Shield className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                    <div>
+                      <h4 className="text-sm font-medium">Term Length</h4>
+                      <p className="text-xs text-muted-foreground">
+                        Choose a term that covers your longest financial obligation (e.g., mortgage, children's education).
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex gap-2">
+                    <Shield className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                    <div>
+                      <h4 className="text-sm font-medium">Riders</h4>
+                      <p className="text-xs text-muted-foreground">
+                        Consider additional features like critical illness or waiver of premium for enhanced protection.
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
-          </CardContent>
-        </Card>
-      </div>
+            
+            <div className="md:col-span-2 space-y-6">
+              <div className="p-4 bg-muted/20 rounded-lg border">
+                <h3 className="text-lg font-medium mb-2">Term Life Insurance Comparison</h3>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Comparing {sortedTermPlans.length} plans based on your profile: {formData.age} year old {formData.gender}, 
+                  {formData.smoker ? " smoker" : " non-smoker"}, seeking ${formData.coverageAmount.toLocaleString()} coverage for {formData.term} years.
+                </p>
+                
+                <div className="border rounded-md">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Insurance Provider</TableHead>
+                        <TableHead className="text-right">Monthly Premium</TableHead>
+                        <TableHead className="text-right">Coverage</TableHead>
+                        <TableHead>Features</TableHead>
+                        <TableHead className="text-right">Rating</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {sortedTermPlans.map((plan) => (
+                        <TableRow key={plan.id}>
+                          <TableCell>
+                            <div>
+                              <p className="font-medium">{plan.provider}</p>
+                              <p className="text-sm text-muted-foreground">{plan.name}</p>
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-right font-medium">
+                            ${plan.monthlyPremium.toFixed(2)}/mo
+                            <p className="text-xs text-muted-foreground">${plan.annualPremium}/yr</p>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div>
+                              <p>${plan.coverageAmount.toLocaleString()}</p>
+                              <p className="text-xs text-muted-foreground">{plan.term} years</p>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="text-xs space-y-1">
+                              {plan.features.slice(0, 2).map((feature, index) => (
+                                <div key={index} className="flex items-center gap-1">
+                                  <Check className="h-3 w-3 text-green-500" />
+                                  <span>{feature}</span>
+                                </div>
+                              ))}
+                              {plan.features.length > 2 && (
+                                <span className="text-xs text-muted-foreground pl-4">+ {plan.features.length - 2} more</span>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex flex-col items-end gap-1">
+                              <span className="font-medium">{plan.customerRating}/5.0</span>
+                              <div className="w-16">
+                                <Progress value={plan.customerRating * 20} className="h-1.5" />
+                              </div>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </div>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle>Featured Plan Details</CardTitle>
+                  <CardDescription>
+                    Detailed information about our recommended plan
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="flex flex-col sm:flex-row gap-6">
+                    <div className="flex-1">
+                      <h3 className="font-medium text-lg mb-2">{sortedTermPlans[0]?.provider} - {sortedTermPlans[0]?.name}</h3>
+                      <p className="text-sm text-muted-foreground mb-4">
+                        This plan offers a good balance of affordability and comprehensive coverage for your needs.
+                      </p>
+                      
+                      <div className="space-y-3">
+                        <div className="flex justify-between text-sm">
+                          <span>Monthly Premium:</span>
+                          <span className="font-medium">${sortedTermPlans[0]?.monthlyPremium.toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span>Annual Premium:</span>
+                          <span className="font-medium">${sortedTermPlans[0]?.annualPremium}</span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span>Coverage Amount:</span>
+                          <span className="font-medium">${sortedTermPlans[0]?.coverageAmount.toLocaleString()}</span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span>Term Length:</span>
+                          <span className="font-medium">{sortedTermPlans[0]?.term} years</span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span>Claim Settlement Ratio:</span>
+                          <span className="font-medium">{sortedTermPlans[0]?.claimSettlement}%</span>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="flex-1 space-y-4">
+                      <div>
+                        <h4 className="text-sm font-medium mb-2">Key Features</h4>
+                        <ul className="text-sm space-y-1">
+                          {sortedTermPlans[0]?.features.map((feature, index) => (
+                            <li key={index} className="flex items-start gap-2">
+                              <Check className="h-4 w-4 text-green-500 mt-0.5" />
+                              <span>{feature}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      
+                      <div>
+                        <h4 className="text-sm font-medium mb-2">Available Riders</h4>
+                        <ul className="text-sm space-y-1">
+                          {sortedTermPlans[0]?.riderOptions.map((rider, index) => (
+                            <li key={index} className="flex items-start gap-2">
+                              <Check className="h-4 w-4 text-primary mt-0.5" />
+                              <span>{rider}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+                <CardFooter className="flex justify-between">
+                  <Button variant="outline" size="sm" className="gap-1">
+                    <Info className="h-4 w-4" />
+                    Request More Info
+                  </Button>
+                  <Button size="sm" className="gap-1">
+                    <Shield className="h-4 w-4" />
+                    Apply Now
+                  </Button>
+                </CardFooter>
+              </Card>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle>Compare Plan Features</CardTitle>
+                  <CardDescription>Side-by-side comparison of top plans</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="border rounded-md">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Feature</TableHead>
+                          {sortedTermPlans.slice(0, 3).map((plan) => (
+                            <TableHead key={plan.id}>{plan.provider}</TableHead>
+                          ))}
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        <TableRow>
+                          <TableCell className="font-medium">Premium</TableCell>
+                          {sortedTermPlans.slice(0, 3).map((plan) => (
+                            <TableCell key={plan.id}>${plan.monthlyPremium.toFixed(2)}/mo</TableCell>
+                          ))}
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="font-medium">Medical Exam</TableCell>
+                          {sortedTermPlans.slice(0, 3).map((plan, index) => (
+                            <TableCell key={plan.id}>
+                              {index === 0 || index === 3 ? (
+                                <span className="flex items-center text-green-500">
+                                  <Check className="h-4 w-4 mr-1" /> No exam option
+                                </span>
+                              ) : (
+                                <span className="flex items-center text-amber-500">
+                                  <Check className="h-4 w-4 mr-1" /> Required
+                                </span>
+                              )}
+                            </TableCell>
+                          ))}
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="font-medium">Convertible</TableCell>
+                          {sortedTermPlans.slice(0, 3).map((plan, index) => (
+                            <TableCell key={plan.id}>
+                              {index === 0 || index === 2 ? (
+                                <span className="flex items-center text-green-500">
+                                  <Check className="h-4 w-4 mr-1" /> Yes
+                                </span>
+                              ) : (
+                                <span className="flex items-center text-red-500">
+                                  <X className="h-4 w-4 mr-1" /> No
+                                </span>
+                              )}
+                            </TableCell>
+                          ))}
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="font-medium">Claim Settlement</TableCell>
+                          {sortedTermPlans.slice(0, 3).map((plan) => (
+                            <TableCell key={plan.id}>{plan.claimSettlement}%</TableCell>
+                          ))}
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="font-medium">Customer Rating</TableCell>
+                          {sortedTermPlans.slice(0, 3).map((plan) => (
+                            <TableCell key={plan.id}>{plan.customerRating}/5.0</TableCell>
+                          ))}
+                        </TableRow>
+                      </TableBody>
+                    </Table>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </TabsContent>
+        
+        {/* Health Insurance Tab */}
+        <TabsContent value="health" className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="md:col-span-1 space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Your Health Profile</CardTitle>
+                  <CardDescription>Provide details to get personalized quotes</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="healthAge">Age</Label>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        id="healthAge"
+                        type="number"
+                        min="18"
+                        max="75"
+                        value={formData.age}
+                        onChange={(e) => handleInputChange('age', parseInt(e.target.value))}
+                      />
+                      <span className="text-sm text-muted-foreground">years</span>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="occupation">Occupation</Label>
+                    <Select
+                      value={formData.occupation}
+                      onValueChange={(value) => handleInputChange('occupation', value)}
+                    >
+                      <SelectTrigger id="occupation">
+                        <SelectValue placeholder="Select occupation type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="office">Office/Desk Job</SelectItem>
+                        <SelectItem value="light">Light Physical Work</SelectItem>
+                        <SelectItem value="heavy">Heavy Physical Work</SelectItem>
+                        <SelectItem value="hazardous">Hazardous Occupation</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="preExistingConditions"
+                      checked={formData.preExistingConditions}
+                      onCheckedChange={(checked) => handleInputChange('preExistingConditions', checked)}
+                    />
+                    <Label htmlFor="preExistingConditions">I have pre-existing conditions</Label>
+                  </div>
+                  
+                  {formData.preExistingConditions && (
+                    <div className="space-y-2">
+                      <Label htmlFor="medicalHistory">Medical History</Label>
+                      <Select
+                        value={formData.medicalHistory}
+                        onValueChange={(value) => handleInputChange('medicalHistory', value)}
+                      >
+                        <SelectTrigger id="medicalHistory">
+                          <SelectValue placeholder="Select condition type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">None</SelectItem>
+                          <SelectItem value="diabetes">Diabetes</SelectItem>
+                          <SelectItem value="hypertension">Hypertension</SelectItem>
+                          <SelectItem value="heart">Heart Condition</SelectItem>
+                          <SelectItem value="multiple">Multiple Conditions</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                  
+                  <Separator />
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="healthCoverageAmount">Coverage Amount</Label>
+                    <div className="flex flex-col gap-2">
+                      <div className="flex justify-between text-sm">
+                        <span>$200,000</span>
+                        <span>$1,000,000</span>
+                      </div>
+                      <Slider
+                        id="healthCoverageAmount"
+                        min={200000}
+                        max={1000000}
+                        step={50000}
+                        value={[formData.healthCoverageAmount]}
+                        onValueChange={([value]) => handleInputChange('healthCoverageAmount', value)}
+                      />
+                      <div className="text-center font-medium">
+                        ${formData.healthCoverageAmount.toLocaleString()}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="isFamily">Family Coverage</Label>
+                      <Switch
+                        id="isFamily"
+                        checked={formData.isFamily}
+                        onCheckedChange={(checked) => handleInputChange('isFamily', checked)}
+                      />
+                    </div>
+                    
+                    {formData.isFamily && (
+                      <div className="space-y-2 mt-2">
+                        <Label htmlFor="familyMembers">Number of Family Members</Label>
+                        <div className="flex items-center gap-2">
+                          <Select
+                            value={formData.familyMembers.toString()}
+                            onValueChange={(value) => handleInputChange('familyMembers', parseInt(value))}
+                          >
+                            <SelectTrigger id="familyMembers">
+                              <SelectValue placeholder="Select number" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="2">2 members</SelectItem>
+                              <SelectItem value="3">3 members</SelectItem>
+                              <SelectItem value="4">4 members</SelectItem>
+                              <SelectItem value="5">5 members</SelectItem>
+                              <SelectItem value="6">6+ members</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <User className="h-4 w-4 text-muted-foreground" />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  
+                  <div className="p-4 bg-blue-50 dark:bg-blue-950 rounded-lg">
+                    <div className="flex gap-2">
+                      <Info className="h-5 w-5 text-blue-500 flex-shrink-0" />
+                      <div>
+                        <h4 className="text-sm font-medium text-blue-700 dark:text-blue-300">Coverage Tips</h4>
+                        <p className="text-xs text-blue-600 dark:text-blue-400">
+                          {formData.isFamily 
+                            ? `For a family of ${formData.familyMembers}, we recommend minimum coverage of $500,000 with a deductible under $3,000.`
+                            : "For individual coverage, consider plans with lower deductibles if you have regular healthcare needs."}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle>Insurance Glossary</CardTitle>
+                  <CardDescription>Key health insurance terms explained</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4 text-sm">
+                  <div>
+                    <h4 className="font-medium">Premium</h4>
+                    <p className="text-muted-foreground">The amount you pay for your health insurance every month.</p>
+                  </div>
+                  
+                  <div>
+                    <h4 className="font-medium">Deductible</h4>
+                    <p className="text-muted-foreground">The amount you pay for covered healthcare services before your insurance plan starts to pay.</p>
+                  </div>
+                  
+                  <div>
+                    <h4 className="font-medium">Copay</h4>
+                    <p className="text-muted-foreground">A fixed amount you pay for a covered healthcare service, usually when you receive the service.</p>
+                  </div>
+                  
+                  <div>
+                    <h4 className="font-medium">Out-of-Pocket Maximum</h4>
+                    <p className="text-muted-foreground">The most you have to pay for covered services in a plan year.</p>
+                  </div>
+                  
+                  <div>
+                    <h4 className="font-medium">Network</h4>
+                    <p className="text-muted-foreground">The facilities, providers and suppliers your health insurer has contracted with to provide healthcare services.</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+            
+            <div className="md:col-span-2 space-y-6">
+              <div className="p-4 bg-muted/20 rounded-lg border">
+                <h3 className="text-lg font-medium mb-2">Health Insurance Plans</h3>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Comparing {sortedHealthPlans.length} plans based on your profile: 
+                  {formData.age} year old, {formData.isFamily ? `family of ${formData.familyMembers}` : "individual"}, 
+                  seeking coverage of ${formData.healthCoverageAmount.toLocaleString()}.
+                </p>
+                
+                <div className="border rounded-md">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Insurance Provider</TableHead>
+                        <TableHead className="text-right">Monthly Premium</TableHead>
+                        <TableHead className="text-right">Deductible</TableHead>
+                        <TableHead>Type & Features</TableHead>
+                        <TableHead className="text-right">Rating</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {sortedHealthPlans.map((plan) => (
+                        <TableRow key={plan.id}>
+                          <TableCell>
+                            <div>
+                              <p className="font-medium">{plan.provider}</p>
+                              <p className="text-sm text-muted-foreground">{plan.name}</p>
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-right font-medium">
+                            ${plan.monthlyPremium}/mo
+                            <p className="text-xs text-muted-foreground">${plan.annualPremium}/yr</p>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div>
+                              <p>${plan.deductible.toLocaleString()}</p>
+                              <p className="text-xs text-muted-foreground">
+                                ${plan.outOfPocketMax.toLocaleString()} max
+                              </p>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="text-xs space-y-1">
+                              <div className="px-2 py-0.5 bg-primary/10 text-primary rounded-full w-fit mb-1">
+                                {plan.type}
+                              </div>
+                              {plan.features.slice(0, 2).map((feature, index) => (
+                                <div key={index} className="flex items-center gap-1">
+                                  <Check className="h-3 w-3 text-green-500" />
+                                  <span>{feature}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex flex-col items-end gap-1">
+                              <span className="font-medium">{plan.customerRating}/5.0</span>
+                              <div className="w-16">
+                                <Progress value={plan.customerRating * 20} className="h-1.5" />
+                              </div>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </div>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle>Featured Health Plan</CardTitle>
+                  <CardDescription>
+                    Detailed information about our recommended health plan
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="flex flex-col sm:flex-row gap-6">
+                    <div className="flex-1">
+                      <h3 className="font-medium text-lg mb-2">{sortedHealthPlans[0]?.provider} - {sortedHealthPlans[0]?.name}</h3>
+                      <p className="text-sm text-muted-foreground mb-4">
+                        {sortedHealthPlans[0]?.type} plan with comprehensive coverage and a strong provider network.
+                      </p>
+                      
+                      <div className="space-y-3">
+                        <div className="flex justify-between text-sm">
+                          <span>Monthly Premium:</span>
+                          <span className="font-medium">${sortedHealthPlans[0]?.monthlyPremium}</span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span>Annual Premium:</span>
+                          <span className="font-medium">${sortedHealthPlans[0]?.annualPremium}</span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span>Deductible:</span>
+                          <span className="font-medium">${sortedHealthPlans[0]?.deductible}</span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span>Copay:</span>
+                          <span className="font-medium">${sortedHealthPlans[0]?.copay} per visit</span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span>Out-of-Pocket Maximum:</span>
+                          <span className="font-medium">${sortedHealthPlans[0]?.outOfPocketMax}</span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span>Network Size:</span>
+                          <span className="font-medium">{sortedHealthPlans[0]?.networkSize}</span>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="flex-1 space-y-4">
+                      <div>
+                        <h4 className="text-sm font-medium mb-2">Key Features</h4>
+                        <ul className="text-sm space-y-1">
+                          {sortedHealthPlans[0]?.features.map((feature, index) => (
+                            <li key={index} className="flex items-start gap-2">
+                              <Check className="h-4 w-4 text-green-500 mt-0.5" />
+                              <span>{feature}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      
+                      <div className="p-4 bg-blue-50 dark:bg-blue-950 rounded-lg">
+                        <h4 className="text-sm font-medium text-blue-700 dark:text-blue-300 mb-2">Why We Recommend This Plan</h4>
+                        <p className="text-xs text-blue-600 dark:text-blue-400">
+                          This plan offers an excellent balance of premium cost and coverage benefits. 
+                          {formData.isFamily
+                            ? ` The family coverage is comprehensive with a reasonable deductible for a family of ${formData.familyMembers}.`
+                            : " For individual coverage, it provides strong preventive care benefits with a robust provider network."}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+                <CardFooter className="flex justify-between">
+                  <Button variant="outline" size="sm" className="gap-1">
+                    <Info className="h-4 w-4" />
+                    View Network Providers
+                  </Button>
+                  <Button size="sm" className="gap-1">
+                    <Heart className="h-4 w-4" />
+                    Enroll Now
+                  </Button>
+                </CardFooter>
+              </Card>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle>Compare Plans</CardTitle>
+                  <CardDescription>Detailed comparison of top health plans</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="border rounded-md">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Feature</TableHead>
+                          {sortedHealthPlans.slice(0, 3).map((plan) => (
+                            <TableHead key={plan.id}>{plan.provider}</TableHead>
+                          ))}
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        <TableRow>
+                          <TableCell className="font-medium">Plan Type</TableCell>
+                          {sortedHealthPlans.slice(0, 3).map((plan) => (
+                            <TableCell key={plan.id}>{plan.type}</TableCell>
+                          ))}
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="font-medium">Monthly Premium</TableCell>
+                          {sortedHealthPlans.slice(0, 3).map((plan) => (
+                            <TableCell key={plan.id}>${plan.monthlyPremium}</TableCell>
+                          ))}
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="font-medium">Deductible</TableCell>
+                          {sortedHealthPlans.slice(0, 3).map((plan) => (
+                            <TableCell key={plan.id}>${plan.deductible}</TableCell>
+                          ))}
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="font-medium">Copay</TableCell>
+                          {sortedHealthPlans.slice(0, 3).map((plan) => (
+                            <TableCell key={plan.id}>${plan.copay}</TableCell>
+                          ))}
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="font-medium">Out-of-Pocket Max</TableCell>
+                          {sortedHealthPlans.slice(0, 3).map((plan) => (
+                            <TableCell key={plan.id}>${plan.outOfPocketMax}</TableCell>
+                          ))}
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="font-medium">Network Size</TableCell>
+                          {sortedHealthPlans.slice(0, 3).map((plan) => (
+                            <TableCell key={plan.id}>{plan.networkSize}</TableCell>
+                          ))}
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="font-medium">Rating</TableCell>
+                          {sortedHealthPlans.slice(0, 3).map((plan) => (
+                            <TableCell key={plan.id}>{plan.customerRating}/5.0</TableCell>
+                          ))}
+                        </TableRow>
+                      </TableBody>
+                    </Table>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };

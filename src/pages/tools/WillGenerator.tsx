@@ -1,451 +1,841 @@
 
 import React, { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { FileText, Download, Plus, Trash2, Info, Copy } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { Separator } from "@/components/ui/separator";
+import { FileText, Download, Copy, PlusCircle, MinusCircle, Info, RefreshCw } from "lucide-react";
+import { toast } from "sonner";
 
 const WillGenerator = () => {
+  const [activeTab, setActiveTab] = useState("personal");
   const [formData, setFormData] = useState({
     fullName: "",
     address: "",
-    relationship: "married-with-children",
-    assets: [{ name: "", description: "", beneficiary: "" }],
-    witnesses: [{ name: "", address: "" }, { name: "", address: "" }],
-    executor: { name: "", address: "" },
-    additionalInstructions: ""
+    birthDate: "",
+    maritalStatus: "single",
+    spouseName: "",
+    children: [{ name: "", age: "", share: "" }],
+    assets: [{ description: "", value: "", beneficiary: "" }],
+    executor: { name: "", relation: "", contact: "" },
+    alternateExecutor: { name: "", relation: "", contact: "" },
+    specialInstructions: "",
+    guardianName: "",
+    guardianRelation: "",
+    willDate: new Date().toISOString().split('T')[0]
   });
-
-  const handleAssetChange = (index: number, field: string, value: string) => {
-    const newAssets = [...formData.assets];
-    newAssets[index] = { ...newAssets[index], [field]: value };
-    setFormData({ ...formData, assets: newAssets });
+  
+  const handleChange = (field: string, value: string) => {
+    setFormData({
+      ...formData,
+      [field]: value
+    });
   };
-
+  
+  const handleChildChange = (index: number, field: string, value: string) => {
+    const updatedChildren = [...formData.children];
+    updatedChildren[index] = {
+      ...updatedChildren[index],
+      [field]: value
+    };
+    setFormData({
+      ...formData,
+      children: updatedChildren
+    });
+  };
+  
+  const handleAssetChange = (index: number, field: string, value: string) => {
+    const updatedAssets = [...formData.assets];
+    updatedAssets[index] = {
+      ...updatedAssets[index],
+      [field]: value
+    };
+    setFormData({
+      ...formData,
+      assets: updatedAssets
+    });
+  };
+  
+  const handleExecutorChange = (type: 'executor' | 'alternateExecutor', field: string, value: string) => {
+    setFormData({
+      ...formData,
+      [type]: {
+        ...formData[type],
+        [field]: value
+      }
+    });
+  };
+  
+  const addChild = () => {
+    setFormData({
+      ...formData,
+      children: [...formData.children, { name: "", age: "", share: "" }]
+    });
+  };
+  
+  const removeChild = (index: number) => {
+    const updatedChildren = [...formData.children];
+    updatedChildren.splice(index, 1);
+    setFormData({
+      ...formData,
+      children: updatedChildren
+    });
+  };
+  
   const addAsset = () => {
     setFormData({
       ...formData,
-      assets: [...formData.assets, { name: "", description: "", beneficiary: "" }]
+      assets: [...formData.assets, { description: "", value: "", beneficiary: "" }]
     });
   };
-
+  
   const removeAsset = (index: number) => {
-    const newAssets = [...formData.assets];
-    newAssets.splice(index, 1);
-    setFormData({ ...formData, assets: newAssets });
-  };
-
-  const handleWitnessChange = (index: number, field: string, value: string) => {
-    const newWitnesses = [...formData.witnesses];
-    newWitnesses[index] = { ...newWitnesses[index], [field]: value };
-    setFormData({ ...formData, witnesses: newWitnesses });
-  };
-
-  const handleExecutorChange = (field: string, value: string) => {
+    const updatedAssets = [...formData.assets];
+    updatedAssets.splice(index, 1);
     setFormData({
       ...formData,
-      executor: { ...formData.executor, [field]: value }
+      assets: updatedAssets
     });
   };
+  
+  const nextTab = () => {
+    if (activeTab === "personal") setActiveTab("beneficiaries");
+    else if (activeTab === "beneficiaries") setActiveTab("assets");
+    else if (activeTab === "assets") setActiveTab("executors");
+    else if (activeTab === "executors") setActiveTab("preview");
+  };
+  
+  const prevTab = () => {
+    if (activeTab === "beneficiaries") setActiveTab("personal");
+    else if (activeTab === "assets") setActiveTab("beneficiaries");
+    else if (activeTab === "executors") setActiveTab("assets");
+    else if (activeTab === "preview") setActiveTab("executors");
+  };
 
-  const generateWill = () => {
-    // In a real implementation, this would generate a formatted will
-    alert("Will template generated! (In a real implementation, this would create a downloadable document)");
+  const downloadWill = () => {
+    // Generate will content
+    let willContent = generateFormattedWill();
+    
+    // Create file for download
+    const blob = new Blob([willContent], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `last_will_and_testament_${formData.fullName.replace(/\s+/g, "_").toLowerCase()}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    toast.success("Will document downloaded successfully");
+  };
+  
+  const copyWill = () => {
+    const willContent = generateFormattedWill();
+    
+    navigator.clipboard.writeText(willContent)
+      .then(() => toast.success("Will document copied to clipboard"))
+      .catch(() => toast.error("Failed to copy to clipboard"));
+  };
+  
+  const generateFormattedWill = () => {
+    const dateOptions: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'long', day: 'numeric' };
+    const formattedDate = new Date(formData.willDate).toLocaleDateString('en-US', dateOptions);
+    
+    let willContent = `LAST WILL AND TESTAMENT OF ${formData.fullName.toUpperCase()}\n\n`;
+    
+    willContent += `I, ${formData.fullName}, residing at ${formData.address}, being of sound mind and memory, do hereby make, publish, and declare this to be my Last Will and Testament, hereby revoking all wills and codicils heretofore made by me.\n\n`;
+    
+    // Article I - Personal Declaration
+    willContent += `ARTICLE I - PERSONAL DECLARATION\n\n`;
+    willContent += `I declare that I am ${formData.maritalStatus === "married" ? `married to ${formData.spouseName}` : formData.maritalStatus}`;
+    
+    if (formData.children.length > 0 && formData.children[0].name) {
+      if (formData.children.length === 1) {
+        willContent += ` and I have one child, namely ${formData.children[0].name}`;
+      } else {
+        willContent += ` and I have ${formData.children.length} children, namely `;
+        formData.children.forEach((child, index) => {
+          if (index === formData.children.length - 1) {
+            willContent += `and ${child.name}`;
+          } else {
+            willContent += `${child.name}, `;
+          }
+        });
+      }
+    }
+    willContent += `.\n\n`;
+    
+    // Article II - Appointment of Executor
+    willContent += `ARTICLE II - APPOINTMENT OF EXECUTOR\n\n`;
+    willContent += `I hereby nominate, constitute and appoint ${formData.executor.name}, my ${formData.executor.relation}, as Executor of this, my Last Will and Testament. `;
+    
+    if (formData.alternateExecutor.name) {
+      willContent += `If ${formData.executor.name} is unable or unwilling to serve, then I appoint ${formData.alternateExecutor.name}, my ${formData.alternateExecutor.relation}, as alternate Executor.\n\n`;
+    } else {
+      willContent += `\n\n`;
+    }
+    
+    // Article III - Disposition of Property
+    willContent += `ARTICLE III - DISPOSITION OF PROPERTY\n\n`;
+    
+    if (formData.assets.length > 0 && formData.assets[0].description) {
+      willContent += `I make the following specific bequests:\n\n`;
+      
+      formData.assets.forEach((asset, index) => {
+        willContent += `${index + 1}. I give and bequeath my ${asset.description} to ${asset.beneficiary}.\n`;
+      });
+      
+      willContent += `\n`;
+    }
+    
+    willContent += `All the rest, residue and remainder of my property and estate, both real and personal, of whatever kind and wherever situated, of which I may die seized or possessed, or to which I may be entitled at the time of my death, I give, devise and bequeath `;
+    
+    if (formData.maritalStatus === "married" && formData.spouseName) {
+      willContent += `to my spouse, ${formData.spouseName}, if they survive me. `;
+      
+      if (formData.children.length > 0 && formData.children[0].name) {
+        willContent += `If my spouse does not survive me, then I give, devise and bequeath my residuary estate to my children in equal shares.\n\n`;
+      } else {
+        willContent += `\n\n`;
+      }
+    } else if (formData.children.length > 0 && formData.children[0].name) {
+      willContent += `to my children in the following proportions:\n\n`;
+      
+      formData.children.forEach((child) => {
+        const share = child.share ? child.share : "in equal shares with my other children";
+        willContent += `- ${child.name}: ${share}\n`;
+      });
+      
+      willContent += `\n`;
+    } else {
+      willContent += `as follows: [THIS SECTION REQUIRES COMPLETION]\n\n`;
+    }
+    
+    // Article IV - Guardian for Minor Children
+    if (formData.children.length > 0 && formData.children.some(child => child.age && parseInt(child.age) < 18)) {
+      willContent += `ARTICLE IV - GUARDIAN FOR MINOR CHILDREN\n\n`;
+      
+      if (formData.guardianName) {
+        willContent += `In the event that at the time of my death I have any minor children, I hereby nominate and appoint ${formData.guardianName}, my ${formData.guardianRelation}, as guardian of the person and property of such minor children.\n\n`;
+      } else {
+        willContent += `[GUARDIAN FOR MINOR CHILDREN SECTION REQUIRES COMPLETION]\n\n`;
+      }
+    }
+    
+    // Article V - Additional Instructions
+    if (formData.specialInstructions) {
+      willContent += `ARTICLE V - ADDITIONAL INSTRUCTIONS\n\n`;
+      willContent += `${formData.specialInstructions}\n\n`;
+    }
+    
+    // Testimonium Clause
+    willContent += `IN WITNESS WHEREOF, I have hereunto set my hand to this, my Last Will and Testament, on this ${formattedDate}.\n\n`;
+    
+    willContent += `_______________________________\n${formData.fullName}, Testator\n\n`;
+    
+    // Attestation Clause
+    willContent += `ATTESTATION CLAUSE\n\n`;
+    willContent += `The foregoing instrument was on the date thereof signed, published and declared by ${formData.fullName}, the Testator, as their Last Will and Testament, in our presence, and we, at their request and in their presence, and in the presence of each other, have subscribed our names as witnesses thereto, believing said ${formData.fullName} to be of sound mind and memory.\n\n`;
+    
+    willContent += `_______________________________\nWitness Signature\n\n`;
+    willContent += `_______________________________\nWitness Name\n\n`;
+    willContent += `_______________________________\nWitness Address\n\n`;
+    
+    willContent += `_______________________________\nWitness Signature\n\n`;
+    willContent += `_______________________________\nWitness Name\n\n`;
+    willContent += `_______________________________\nWitness Address\n\n`;
+    
+    willContent += `DISCLAIMER: This document is a simplified template and may not comply with all legal requirements in your jurisdiction. Consult with a qualified attorney before finalizing your will.`;
+    
+    return willContent;
+  };
+
+  const loadSampleData = (type: string) => {
+    if (type === "single") {
+      setFormData({
+        fullName: "John Smith",
+        address: "123 Main Street, Anytown, USA 12345",
+        birthDate: "1985-05-15",
+        maritalStatus: "single",
+        spouseName: "",
+        children: [],
+        assets: [
+          { description: "Primary Residence", value: "450000", beneficiary: "My brother, Michael Smith" },
+          { description: "Investment Account at Fidelity", value: "180000", beneficiary: "My sister, Jane Smith" },
+          { description: "Personal items and furniture", value: "15000", beneficiary: "My friend, Robert Johnson" }
+        ],
+        executor: { name: "Michael Smith", relation: "brother", contact: "555-123-4567" },
+        alternateExecutor: { name: "Jane Smith", relation: "sister", contact: "555-987-6543" },
+        specialInstructions: "I would like my pet dog Rex to be cared for by my friend Sarah Williams. I leave $5,000 to be used for Rex's care.",
+        guardianName: "",
+        guardianRelation: "",
+        willDate: new Date().toISOString().split('T')[0]
+      });
+      toast.success("Sample data for single person loaded");
+    } else if (type === "married") {
+      setFormData({
+        fullName: "Emily Johnson",
+        address: "456 Oak Avenue, Somewhere City, USA 54321",
+        birthDate: "1980-11-22",
+        maritalStatus: "married",
+        spouseName: "Thomas Johnson",
+        children: [
+          { name: "Jacob Johnson", age: "12", share: "25%" },
+          { name: "Sophie Johnson", age: "8", share: "25%" },
+          { name: "Olivia Johnson", age: "5", share: "25%" }
+        ],
+        assets: [
+          { description: "Family Home", value: "650000", beneficiary: "My spouse, Thomas Johnson" },
+          { description: "401(k) Retirement Account", value: "320000", beneficiary: "My spouse, Thomas Johnson" },
+          { description: "Vacation Property", value: "250000", beneficiary: "To be divided equally among my children" }
+        ],
+        executor: { name: "Thomas Johnson", relation: "spouse", contact: "555-333-2222" },
+        alternateExecutor: { name: "David Miller", relation: "brother-in-law", contact: "555-444-3333" },
+        specialInstructions: "I wish for my children's education to be prioritized. Each child should receive funds for college from my estate.",
+        guardianName: "Elizabeth Miller",
+        guardianRelation: "sister",
+        willDate: new Date().toISOString().split('T')[0]
+      });
+      toast.success("Sample data for married person with children loaded");
+    }
   };
 
   return (
     <div className="container mx-auto py-8 space-y-8 animate-fade-in">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight mb-2">Will Template Generator</h1>
-        <p className="text-muted-foreground">
-          Generate a simple will template based on your assets and dependents
-        </p>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight mb-2">Last Will and Testament Generator</h1>
+          <p className="text-muted-foreground">
+            Create a simple will document based on your personal information and wishes
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Select
+            defaultValue=""
+            onValueChange={loadSampleData}
+          >
+            <SelectTrigger className="w-[180px]">
+              <RefreshCw className="h-4 w-4 mr-2" />
+              <span>Load Sample</span>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">Select a template</SelectItem>
+              <SelectItem value="single">Single Person</SelectItem>
+              <SelectItem value="married">Married with Children</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
       
-      <Tabs defaultValue="editor" className="space-y-6">
-        <TabsList className="grid grid-cols-3 w-full">
-          <TabsTrigger value="editor">Will Editor</TabsTrigger>
+      <div className="bg-muted/20 p-4 rounded-lg border border-amber-200 dark:border-amber-900">
+        <div className="flex gap-3">
+          <Info className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
+          <div>
+            <h3 className="font-medium text-amber-700 dark:text-amber-400">Legal Disclaimer</h3>
+            <p className="text-sm text-muted-foreground">
+              This will generator creates a basic document and is not a substitute for professional legal advice. Laws vary by jurisdiction. 
+              We strongly recommend consulting with an attorney to ensure your will is legally valid in your location.
+            </p>
+          </div>
+        </div>
+      </div>
+      
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+        <TabsList className="grid w-full grid-cols-5">
+          <TabsTrigger value="personal">Personal Info</TabsTrigger>
+          <TabsTrigger value="beneficiaries">Beneficiaries</TabsTrigger>
+          <TabsTrigger value="assets">Assets</TabsTrigger>
+          <TabsTrigger value="executors">Executors</TabsTrigger>
           <TabsTrigger value="preview">Preview</TabsTrigger>
-          <TabsTrigger value="guide">Legal Guide</TabsTrigger>
         </TabsList>
         
-        <TabsContent value="editor" className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <Card className="lg:col-span-2">
-              <CardHeader>
-                <CardTitle>Personal Information</CardTitle>
-                <CardDescription>Enter your personal details to be included in the will</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
+        {/* Personal Info Tab */}
+        <TabsContent value="personal" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Personal Information</CardTitle>
+              <CardDescription>
+                Enter your basic personal information for the will
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
                   <Label htmlFor="fullName">Full Legal Name</Label>
-                  <Input 
-                    id="fullName" 
+                  <Input
+                    id="fullName"
+                    placeholder="Enter your full legal name"
                     value={formData.fullName}
-                    onChange={(e) => setFormData({...formData, fullName: e.target.value})}
-                    placeholder="As per government ID"
+                    onChange={(e) => handleChange('fullName', e.target.value)}
                   />
                 </div>
                 
-                <div>
-                  <Label htmlFor="address">Current Address</Label>
-                  <Textarea 
-                    id="address" 
-                    value={formData.address}
-                    onChange={(e) => setFormData({...formData, address: e.target.value})}
-                    placeholder="Your current permanent address"
-                    rows={2}
+                <div className="space-y-2">
+                  <Label htmlFor="birthDate">Date of Birth</Label>
+                  <Input
+                    id="birthDate"
+                    type="date"
+                    value={formData.birthDate}
+                    onChange={(e) => handleChange('birthDate', e.target.value)}
                   />
                 </div>
-                
-                <div>
-                  <Label htmlFor="relationship">Family Situation</Label>
-                  <Select 
-                    value={formData.relationship}
-                    onValueChange={(value) => setFormData({...formData, relationship: value})}
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="address">Current Address</Label>
+                <Textarea
+                  id="address"
+                  placeholder="Enter your current legal address"
+                  value={formData.address}
+                  onChange={(e) => handleChange('address', e.target.value)}
+                />
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label htmlFor="maritalStatus">Marital Status</Label>
+                  <Select
+                    value={formData.maritalStatus}
+                    onValueChange={(value) => handleChange('maritalStatus', value)}
                   >
-                    <SelectTrigger id="relationship">
-                      <SelectValue placeholder="Select your family status" />
+                    <SelectTrigger id="maritalStatus">
+                      <SelectValue placeholder="Select marital status" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="single">Single</SelectItem>
-                      <SelectItem value="married-no-children">Married without Children</SelectItem>
-                      <SelectItem value="married-with-children">Married with Children</SelectItem>
-                      <SelectItem value="single-with-children">Single with Children</SelectItem>
-                      <SelectItem value="other">Other Situation</SelectItem>
+                      <SelectItem value="married">Married</SelectItem>
+                      <SelectItem value="divorced">Divorced</SelectItem>
+                      <SelectItem value="widowed">Widowed</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
-              </CardContent>
-            </Card>
-            
-            <Card>
-              <CardHeader>
-                <CardTitle>Templates</CardTitle>
-                <CardDescription>Start from a pre-filled template</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <Button variant="outline" className="w-full justify-start" onClick={() => alert("This would load a template for a simple will")}>
-                  <FileText className="mr-2 h-4 w-4" />
-                  Simple Will
-                </Button>
-                <Button variant="outline" className="w-full justify-start" onClick={() => alert("This would load a template for family with children")}>
-                  <FileText className="mr-2 h-4 w-4" />
-                  Family with Children
-                </Button>
-                <Button variant="outline" className="w-full justify-start" onClick={() => alert("This would load a template for business assets")}>
-                  <FileText className="mr-2 h-4 w-4" />
-                  Business Owner
-                </Button>
-                <div className="pt-4 text-sm text-muted-foreground">
-                  <Info className="h-4 w-4 inline mr-2" />
-                  Templates provide a starting point but should be customized to your specific needs.
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-          
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <div>
-                <CardTitle>Assets and Beneficiaries</CardTitle>
-                <CardDescription>List your assets and who should receive them</CardDescription>
+                
+                {formData.maritalStatus === "married" && (
+                  <div className="space-y-2">
+                    <Label htmlFor="spouseName">Spouse's Full Name</Label>
+                    <Input
+                      id="spouseName"
+                      placeholder="Enter your spouse's full name"
+                      value={formData.spouseName}
+                      onChange={(e) => handleChange('spouseName', e.target.value)}
+                    />
+                  </div>
+                )}
               </div>
-              <Button size="sm" onClick={addAsset}>
-                <Plus className="h-4 w-4 mr-1" /> Add Asset
+              
+              <div className="space-y-2">
+                <Label htmlFor="willDate">Date of Will</Label>
+                <Input
+                  id="willDate"
+                  type="date"
+                  value={formData.willDate}
+                  onChange={(e) => handleChange('willDate', e.target.value)}
+                />
+              </div>
+            </CardContent>
+            <CardFooter className="flex justify-end space-x-2">
+              <Button onClick={nextTab}>
+                Continue to Beneficiaries
               </Button>
+            </CardFooter>
+          </Card>
+        </TabsContent>
+        
+        {/* Beneficiaries Tab */}
+        <TabsContent value="beneficiaries" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Beneficiaries</CardTitle>
+              <CardDescription>
+                Add information about your children or other primary beneficiaries
+              </CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="space-y-6">
-                {formData.assets.map((asset, index) => (
-                  <div key={index} className="grid grid-cols-1 md:grid-cols-3 gap-4 pb-4 border-b last:border-0">
-                    <div>
-                      <Label htmlFor={`asset-name-${index}`}>Asset Name</Label>
-                      <Input 
-                        id={`asset-name-${index}`}
-                        value={asset.name}
-                        onChange={(e) => handleAssetChange(index, "name", e.target.value)}
-                        placeholder="Property, Bank Account, etc."
-                      />
+            <CardContent className="space-y-6">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-medium">Children</h3>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={addChild}
+                    className="gap-1"
+                  >
+                    <PlusCircle className="h-4 w-4" />
+                    Add Child
+                  </Button>
+                </div>
+                
+                {formData.children.map((child, index) => (
+                  <div key={index} className="p-4 border rounded-lg space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-medium">Child {index + 1}</h4>
+                      {formData.children.length > 1 && (
+                        <Button 
+                          variant="ghost" 
+                          size="sm"
+                          onClick={() => removeChild(index)}
+                          className="text-destructive hover:text-destructive gap-1"
+                        >
+                          <MinusCircle className="h-4 w-4" />
+                          Remove
+                        </Button>
+                      )}
                     </div>
-                    <div>
-                      <Label htmlFor={`asset-desc-${index}`}>Description/Details</Label>
-                      <Input 
-                        id={`asset-desc-${index}`}
-                        value={asset.description}
-                        onChange={(e) => handleAssetChange(index, "description", e.target.value)}
-                        placeholder="Account number, address, etc."
-                      />
-                    </div>
-                    <div className="relative">
-                      <Label htmlFor={`asset-beneficiary-${index}`}>Beneficiary</Label>
-                      <div className="flex gap-2">
-                        <Input 
-                          id={`asset-beneficiary-${index}`}
-                          value={asset.beneficiary}
-                          onChange={(e) => handleAssetChange(index, "beneficiary", e.target.value)}
-                          placeholder="Full name of recipient"
-                          className="flex-1"
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor={`childName-${index}`}>Child's Full Name</Label>
+                        <Input
+                          id={`childName-${index}`}
+                          placeholder="Enter full name"
+                          value={child.name}
+                          onChange={(e) => handleChildChange(index, 'name', e.target.value)}
                         />
-                        {formData.assets.length > 1 && (
-                          <Button 
-                            variant="ghost" 
-                            size="icon"
-                            onClick={() => removeAsset(index)}
-                          >
-                            <Trash2 className="h-4 w-4 text-destructive" />
-                          </Button>
-                        )}
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <Label htmlFor={`childAge-${index}`}>Age</Label>
+                        <Input
+                          id={`childAge-${index}`}
+                          placeholder="Enter age"
+                          type="number"
+                          value={child.age}
+                          onChange={(e) => handleChildChange(index, 'age', e.target.value)}
+                        />
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <Label htmlFor={`childShare-${index}`}>Share of Estate (optional)</Label>
+                        <Input
+                          id={`childShare-${index}`}
+                          placeholder="e.g., 25% or equal share"
+                          value={child.share}
+                          onChange={(e) => handleChildChange(index, 'share', e.target.value)}
+                        />
                       </div>
                     </div>
                   </div>
                 ))}
               </div>
+              
+              {formData.children.some(child => child.age && parseInt(child.age) < 18) && (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-medium">Guardian for Minor Children</h3>
+                  <p className="text-sm text-muted-foreground">
+                    You have indicated you have minor children. You should designate a guardian to care for them if needed.
+                  </p>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="guardianName">Guardian's Full Name</Label>
+                      <Input
+                        id="guardianName"
+                        placeholder="Enter guardian's name"
+                        value={formData.guardianName}
+                        onChange={(e) => handleChange('guardianName', e.target.value)}
+                      />
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label htmlFor="guardianRelation">Relationship to You</Label>
+                      <Input
+                        id="guardianRelation"
+                        placeholder="e.g., sister, brother, friend"
+                        value={formData.guardianRelation}
+                        onChange={(e) => handleChange('guardianRelation', e.target.value)}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
             </CardContent>
+            <CardFooter className="flex justify-between">
+              <Button variant="outline" onClick={prevTab}>
+                Back
+              </Button>
+              <Button onClick={nextTab}>
+                Continue to Assets
+              </Button>
+            </CardFooter>
           </Card>
-          
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Executor</CardTitle>
-                <CardDescription>Person responsible for executing your will</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <Label htmlFor="executor-name">Executor Name</Label>
-                  <Input 
-                    id="executor-name"
-                    value={formData.executor.name}
-                    onChange={(e) => handleExecutorChange("name", e.target.value)}
-                    placeholder="Full name of executor"
-                  />
+        </TabsContent>
+        
+        {/* Assets Tab */}
+        <TabsContent value="assets" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Assets</CardTitle>
+              <CardDescription>
+                Add information about specific assets you wish to distribute
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-medium">Specific Bequests</h3>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={addAsset}
+                    className="gap-1"
+                  >
+                    <PlusCircle className="h-4 w-4" />
+                    Add Asset
+                  </Button>
                 </div>
-                <div>
-                  <Label htmlFor="executor-address">Executor Address</Label>
-                  <Textarea 
-                    id="executor-address"
-                    value={formData.executor.address}
-                    onChange={(e) => handleExecutorChange("address", e.target.value)}
-                    placeholder="Current address of executor"
-                    rows={2}
-                  />
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card>
-              <CardHeader>
-                <CardTitle>Witnesses</CardTitle>
-                <CardDescription>Two witnesses are required for a valid will</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {formData.witnesses.map((witness, index) => (
-                  <div key={index} className="space-y-2">
-                    <h3 className="text-sm font-medium">Witness {index + 1}</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <Input 
-                        value={witness.name}
-                        onChange={(e) => handleWitnessChange(index, "name", e.target.value)}
-                        placeholder="Full name"
-                      />
-                      <Input 
-                        value={witness.address}
-                        onChange={(e) => handleWitnessChange(index, "address", e.target.value)}
-                        placeholder="Current address"
-                      />
+                
+                <p className="text-sm text-muted-foreground">
+                  List any specific items or assets you want to leave to particular people. All remaining assets will be distributed according to your general wishes.
+                </p>
+                
+                {formData.assets.map((asset, index) => (
+                  <div key={index} className="p-4 border rounded-lg space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-medium">Asset {index + 1}</h4>
+                      {formData.assets.length > 1 && (
+                        <Button 
+                          variant="ghost" 
+                          size="sm"
+                          onClick={() => removeAsset(index)}
+                          className="text-destructive hover:text-destructive gap-1"
+                        >
+                          <MinusCircle className="h-4 w-4" />
+                          Remove
+                        </Button>
+                      )}
+                    </div>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor={`assetDescription-${index}`}>Asset Description</Label>
+                        <Input
+                          id={`assetDescription-${index}`}
+                          placeholder="e.g., House, Car, Jewelry"
+                          value={asset.description}
+                          onChange={(e) => handleAssetChange(index, 'description', e.target.value)}
+                        />
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <Label htmlFor={`assetValue-${index}`}>Estimated Value</Label>
+                        <Input
+                          id={`assetValue-${index}`}
+                          placeholder="Enter estimated value"
+                          value={asset.value}
+                          onChange={(e) => handleAssetChange(index, 'value', e.target.value)}
+                        />
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <Label htmlFor={`assetBeneficiary-${index}`}>Beneficiary</Label>
+                        <Input
+                          id={`assetBeneficiary-${index}`}
+                          placeholder="Who should receive this asset"
+                          value={asset.beneficiary}
+                          onChange={(e) => handleAssetChange(index, 'beneficiary', e.target.value)}
+                        />
+                      </div>
                     </div>
                   </div>
                 ))}
-              </CardContent>
-            </Card>
-          </div>
-          
-          <Card>
-            <CardHeader>
-              <CardTitle>Additional Instructions</CardTitle>
-              <CardDescription>Any other wishes or instructions</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Textarea 
-                value={formData.additionalInstructions}
-                onChange={(e) => setFormData({...formData, additionalInstructions: e.target.value})}
-                placeholder="E.g., funeral preferences, specific instructions about personal possessions, etc."
-                rows={4}
-              />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="specialInstructions">Special Instructions (Optional)</Label>
+                <Textarea
+                  id="specialInstructions"
+                  placeholder="Enter any special instructions or additional wishes"
+                  className="min-h-32"
+                  value={formData.specialInstructions}
+                  onChange={(e) => handleChange('specialInstructions', e.target.value)}
+                />
+              </div>
             </CardContent>
+            <CardFooter className="flex justify-between">
+              <Button variant="outline" onClick={prevTab}>
+                Back
+              </Button>
+              <Button onClick={nextTab}>
+                Continue to Executors
+              </Button>
+            </CardFooter>
           </Card>
-          
-          <div className="flex justify-end gap-4">
-            <Button variant="outline">Save Draft</Button>
-            <Button onClick={generateWill}>Generate Will</Button>
-          </div>
         </TabsContent>
         
-        <TabsContent value="preview" className="space-y-6">
+        {/* Executors Tab */}
+        <TabsContent value="executors" className="space-y-6">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <div>
-                <CardTitle>Will Preview</CardTitle>
-                <CardDescription>Preview of your generated will document</CardDescription>
-              </div>
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm">
-                  <Copy className="h-4 w-4 mr-1" /> Copy
-                </Button>
-                <Button size="sm">
-                  <Download className="h-4 w-4 mr-1" /> Download
-                </Button>
-              </div>
+            <CardHeader>
+              <CardTitle>Executors</CardTitle>
+              <CardDescription>
+                Select who will be responsible for executing your will
+              </CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="border rounded-md p-6 space-y-4 font-serif">
-                <h2 className="text-xl font-bold text-center mb-4">LAST WILL AND TESTAMENT</h2>
-                
-                <p className="text-sm">
-                  I, {formData.fullName || "[YOUR FULL NAME]"}, residing at {formData.address || "[YOUR ADDRESS]"}, being of sound mind and memory, do hereby make, publish, and declare this to be my Last Will and Testament, hereby revoking all wills and codicils previously made by me.
+            <CardContent className="space-y-6">
+              <div className="p-4 bg-muted/20 rounded-lg">
+                <h3 className="font-medium mb-2">What is an Executor?</h3>
+                <p className="text-sm text-muted-foreground">
+                  An executor is the person responsible for carrying out the instructions in your will, paying any debts or taxes, 
+                  and distributing your assets according to your wishes. Choose someone you trust who is organized and responsible.
                 </p>
+              </div>
+              
+              <div className="space-y-4">
+                <h3 className="text-lg font-medium">Primary Executor</h3>
                 
-                <h3 className="text-lg font-bold mt-6">ARTICLE I - EXECUTOR</h3>
-                <p className="text-sm">
-                  I appoint {formData.executor.name || "[EXECUTOR NAME]"}, residing at {formData.executor.address || "[EXECUTOR ADDRESS]"}, as Executor of this, my Last Will and Testament.
-                </p>
-                
-                <h3 className="text-lg font-bold mt-6">ARTICLE II - SPECIFIC BEQUESTS</h3>
-                {formData.assets.length > 0 ? (
-                  <div className="text-sm space-y-2">
-                    {formData.assets.map((asset, index) => (
-                      <p key={index}>
-                        I give and bequeath my {asset.name || "[ASSET NAME]"} {asset.description ? `(${asset.description})` : ""} to {asset.beneficiary || "[BENEFICIARY NAME]"}.
-                      </p>
-                    ))}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="executorName">Executor's Full Name</Label>
+                    <Input
+                      id="executorName"
+                      placeholder="Enter executor's name"
+                      value={formData.executor.name}
+                      onChange={(e) => handleExecutorChange('executor', 'name', e.target.value)}
+                    />
                   </div>
-                ) : (
-                  <p className="text-sm">[SPECIFIC BEQUESTS WILL APPEAR HERE]</p>
-                )}
-                
-                {formData.additionalInstructions && (
-                  <>
-                    <h3 className="text-lg font-bold mt-6">ARTICLE III - ADDITIONAL INSTRUCTIONS</h3>
-                    <p className="text-sm">{formData.additionalInstructions}</p>
-                  </>
-                )}
-                
-                <h3 className="text-lg font-bold mt-6">ARTICLE IV - WITNESSES</h3>
-                <p className="text-sm">
-                  The foregoing instrument was signed, published, and declared by the Testator as the Last Will, in our presence, and we, at the Testator's request and in the Testator's presence and in the presence of each other, have subscribed our names as witnesses.
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="executorRelation">Relationship to You</Label>
+                    <Input
+                      id="executorRelation"
+                      placeholder="e.g., spouse, sibling, friend"
+                      value={formData.executor.relation}
+                      onChange={(e) => handleExecutorChange('executor', 'relation', e.target.value)}
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="executorContact">Contact Information</Label>
+                    <Input
+                      id="executorContact"
+                      placeholder="Phone number or email"
+                      value={formData.executor.contact}
+                      onChange={(e) => handleExecutorChange('executor', 'contact', e.target.value)}
+                    />
+                  </div>
+                </div>
+              </div>
+              
+              <Separator />
+              
+              <div className="space-y-4">
+                <h3 className="text-lg font-medium">Alternate Executor (Optional)</h3>
+                <p className="text-sm text-muted-foreground">
+                  In case your primary executor is unable or unwilling to serve, you should name an alternate.
                 </p>
                 
-                <div className="grid grid-cols-2 gap-6 mt-8 text-sm">
-                  <div className="space-y-6">
-                    <div>
-                      <p className="border-b border-dashed pb-1">Witness 1 Signature</p>
-                      <p>{formData.witnesses[0]?.name || "[WITNESS 1 NAME]"}</p>
-                      <p>{formData.witnesses[0]?.address || "[WITNESS 1 ADDRESS]"}</p>
-                    </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="altExecutorName">Alternate Executor's Name</Label>
+                    <Input
+                      id="altExecutorName"
+                      placeholder="Enter alternate executor's name"
+                      value={formData.alternateExecutor.name}
+                      onChange={(e) => handleExecutorChange('alternateExecutor', 'name', e.target.value)}
+                    />
                   </div>
-                  <div className="space-y-6">
-                    <div>
-                      <p className="border-b border-dashed pb-1">Witness 2 Signature</p>
-                      <p>{formData.witnesses[1]?.name || "[WITNESS 2 NAME]"}</p>
-                      <p>{formData.witnesses[1]?.address || "[WITNESS 2 ADDRESS]"}</p>
-                    </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="altExecutorRelation">Relationship to You</Label>
+                    <Input
+                      id="altExecutorRelation"
+                      placeholder="e.g., sibling, friend, child"
+                      value={formData.alternateExecutor.relation}
+                      onChange={(e) => handleExecutorChange('alternateExecutor', 'relation', e.target.value)}
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="altExecutorContact">Contact Information</Label>
+                    <Input
+                      id="altExecutorContact"
+                      placeholder="Phone number or email"
+                      value={formData.alternateExecutor.contact}
+                      onChange={(e) => handleExecutorChange('alternateExecutor', 'contact', e.target.value)}
+                    />
                   </div>
                 </div>
               </div>
             </CardContent>
+            <CardFooter className="flex justify-between">
+              <Button variant="outline" onClick={prevTab}>
+                Back
+              </Button>
+              <Button onClick={nextTab}>
+                Preview Will
+              </Button>
+            </CardFooter>
           </Card>
         </TabsContent>
         
-        <TabsContent value="guide" className="space-y-6">
+        {/* Preview Tab */}
+        <TabsContent value="preview" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Legal Guide</CardTitle>
-              <CardDescription>Important information about creating a legally valid will</CardDescription>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5 text-primary" />
+                Will Preview
+              </CardTitle>
+              <CardDescription>
+                Review your will and make any necessary changes
+              </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="bg-yellow-50 dark:bg-yellow-950/30 border border-yellow-200 dark:border-yellow-900 p-4 rounded-md mb-4">
-                <h3 className="text-sm font-medium flex items-center text-yellow-800 dark:text-yellow-400">
-                  <Info className="h-4 w-4 mr-2" />
-                  Legal Disclaimer
-                </h3>
-                <p className="text-sm mt-1 text-yellow-700 dark:text-yellow-500">
-                  This tool generates informal will formats. It is not a substitute for professional legal drafting. 
-                  For a legally binding document, please consult with a legal professional in your jurisdiction.
-                </p>
+            <CardContent>
+              <div className="border rounded-lg p-6 font-mono text-sm whitespace-pre-wrap">
+                {generateFormattedWill()}
               </div>
-              
-              <h3 className="font-medium">What Makes a Will Valid?</h3>
-              <ul className="space-y-2 text-sm">
-                <li className="flex gap-2">
-                  <Badge className="h-5 shrink-0">1</Badge>
-                  <span><span className="font-medium">Legal Age:</span> You must be at least 18 years old (or as required by your jurisdiction).</span>
+            </CardContent>
+            <CardFooter className="flex justify-between">
+              <Button variant="outline" onClick={prevTab}>
+                Go Back & Edit
+              </Button>
+              <div className="flex gap-2">
+                <Button 
+                  variant="outline" 
+                  onClick={copyWill}
+                  className="gap-1"
+                >
+                  <Copy className="h-4 w-4" />
+                  Copy to Clipboard
+                </Button>
+                <Button 
+                  onClick={downloadWill}
+                  className="gap-1"
+                >
+                  <Download className="h-4 w-4" />
+                  Download Will
+                </Button>
+              </div>
+            </CardFooter>
+          </Card>
+          
+          <Card>
+            <CardHeader>
+              <CardTitle>Next Steps</CardTitle>
+              <CardDescription>Important steps to take after creating your will</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ol className="list-decimal pl-5 space-y-3">
+                <li className="text-sm">
+                  <span className="font-medium">Legal Review:</span> Have your will reviewed by an attorney in your jurisdiction to ensure it meets all legal requirements.
                 </li>
-                <li className="flex gap-2">
-                  <Badge className="h-5 shrink-0">2</Badge>
-                  <span><span className="font-medium">Sound Mind:</span> You must be of sound mind and memory at the time of signing.</span>
+                <li className="text-sm">
+                  <span className="font-medium">Proper Signing:</span> Sign your will in the presence of at least two witnesses who are not beneficiaries in the will. Some states may require notarization.
                 </li>
-                <li className="flex gap-2">
-                  <Badge className="h-5 shrink-0">3</Badge>
-                  <span><span className="font-medium">Witnesses:</span> Generally requires two witnesses who are not beneficiaries.</span>
+                <li className="text-sm">
+                  <span className="font-medium">Safe Storage:</span> Keep the original in a safe place such as a fireproof box or safe deposit box. Inform your executor of its location.
                 </li>
-                <li className="flex gap-2">
-                  <Badge className="h-5 shrink-0">4</Badge>
-                  <span><span className="font-medium">Signature:</span> Must be signed by you and dated.</span>
+                <li className="text-sm">
+                  <span className="font-medium">Provide Copies:</span> Give copies to your executor and alternate executor.
                 </li>
-                <li className="flex gap-2">
-                  <Badge className="h-5 shrink-0">5</Badge>
-                  <span><span className="font-medium">Free Will:</span> Must be created voluntarily, without undue influence.</span>
+                <li className="text-sm">
+                  <span className="font-medium">Regular Review:</span> Review your will every 3-5 years or after major life events (marriage, divorce, birth of children, etc.).
                 </li>
-              </ul>
-              
-              <h3 className="font-medium mt-4">What to Include in a Basic Will</h3>
-              <ul className="space-y-2 text-sm">
-                <li className="flex gap-2">
-                  <span className="text-primary">•</span>
-                  <span><span className="font-medium">Executor:</span> Person who will carry out your wishes.</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-primary">•</span>
-                  <span><span className="font-medium">Guardian:</span> For minor children (if applicable).</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-primary">•</span>
-                  <span><span className="font-medium">Assets:</span> List of important properties and who should receive them.</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-primary">•</span>
-                  <span><span className="font-medium">Residual Clause:</span> Who receives anything not specifically mentioned.</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-primary">•</span>
-                  <span><span className="font-medium">Special Instructions:</span> Funeral arrangements, digital assets, etc.</span>
-                </li>
-              </ul>
-              
-              <h3 className="font-medium mt-4">After Creating Your Will</h3>
-              <ul className="space-y-2 text-sm">
-                <li className="flex gap-2">
-                  <span className="text-primary">•</span>
-                  <span>Store the original in a safe place (fireproof box, bank safe deposit).</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-primary">•</span>
-                  <span>Inform your executor where to find your will.</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-primary">•</span>
-                  <span>Review and update your will after major life events (marriage, children, divorce).</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-primary">•</span>
-                  <span>Consider having your will reviewed by a lawyer in your jurisdiction.</span>
-                </li>
-              </ul>
+              </ol>
             </CardContent>
           </Card>
         </TabsContent>

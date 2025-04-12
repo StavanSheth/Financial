@@ -1,6 +1,9 @@
 
-import React, { useMemo } from "react";
+import React, { useMemo, useRef } from "react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from "recharts";
+import { Button } from "@/components/ui/button";
+import { Download, Copy } from "lucide-react";
+import { toast } from "sonner";
 
 interface MonteCarloChartProps {
   initialAmount: number;
@@ -19,6 +22,7 @@ export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
   meanReturn,
   stdDev,
 }) => {
+  const chartRef = useRef<HTMLDivElement>(null);
   const simulationCount = 50; // Number of simulations to run
   
   const simulationData = useMemo(() => {
@@ -130,8 +134,53 @@ export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
     return `$${value}`;
   };
 
+  // Function to download chart data as CSV
+  const downloadChartData = () => {
+    let csvContent = "Year,Median,10th Percentile,90th Percentile\n";
+    
+    simulationData.forEach(data => {
+      csvContent += `${data.year},${Math.round(data.median)},${Math.round(data.p10)},${Math.round(data.p90)}\n`;
+    });
+    
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', 'monte_carlo_simulation.csv');
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    toast.success("Downloaded Monte Carlo simulation data");
+  };
+
+  // Function to copy chart data to clipboard
+  const copyChartData = () => {
+    let textContent = "Monte Carlo Simulation Results\n\n";
+    textContent += `Initial Amount: $${formatNumber(initialAmount)}\n`;
+    textContent += `Monthly Contribution: $${formatNumber(monthlyContribution)}\n`;
+    textContent += `Years: ${years}\n`;
+    textContent += `Target Amount: $${formatNumber(targetAmount)}\n`;
+    textContent += `Expected Return: ${meanReturn}%\n`;
+    textContent += `Standard Deviation: ${stdDev}%\n\n`;
+    textContent += `Success Probability: ${successProbability.toFixed(1)}%\n\n`;
+    
+    textContent += "Year-by-Year Projection:\n";
+    textContent += "Year | Median | Lower Range | Upper Range\n";
+    textContent += "------|--------|------------|------------\n";
+    
+    simulationData.forEach(data => {
+      textContent += `${data.year} | $${formatNumber(Math.round(data.median))} | $${formatNumber(Math.round(data.p10))} | $${formatNumber(Math.round(data.p90))}\n`;
+    });
+    
+    navigator.clipboard.writeText(textContent)
+      .then(() => toast.success("Copied Monte Carlo simulation data to clipboard"))
+      .catch(() => toast.error("Failed to copy data"));
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" ref={chartRef}>
       <div className="bg-muted/30 p-4 rounded-lg flex justify-between items-center">
         <div>
           <h3 className="text-sm font-medium">Success Probability</h3>
@@ -232,6 +281,27 @@ export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
             />
           </LineChart>
         </ResponsiveContainer>
+      </div>
+
+      <div className="flex justify-end space-x-2">
+        <Button
+          variant="outline" 
+          size="sm" 
+          onClick={copyChartData}
+          className="flex items-center gap-1"
+        >
+          <Copy className="h-4 w-4" />
+          Copy Data
+        </Button>
+        <Button
+          variant="outline" 
+          size="sm" 
+          onClick={downloadChartData}
+          className="flex items-center gap-1"
+        >
+          <Download className="h-4 w-4" />
+          Download CSV
+        </Button>
       </div>
     </div>
   );
