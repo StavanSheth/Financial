@@ -2,10 +2,11 @@
 import React, { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { SelectValue, SelectTrigger, Select, SelectContent, SelectItem } from "@/components/ui/select";
-import { MonteCarloChart } from "@/components/analysis/MonteCarloChart";
+import { Select, SelectValue, SelectTrigger, SelectContent, SelectItem } from "@/components/ui/select";
+import { MonteCarloSimulation } from "@/components/analysis/MonteCarloSimulation";
 import { Rule72Chart } from "@/components/analysis/Rule72Chart";
 import { SharpeRatioChart } from "@/components/analysis/SharpeRatioChart";
+import { Badge } from "@/components/ui/badge";
 
 const Analysis = () => {
   const [riskProfile, setRiskProfile] = useState<string>("medium");
@@ -37,7 +38,10 @@ const Analysis = () => {
             Advanced projections and financial metrics
           </p>
         </div>
-        <div className="mt-4 md:mt-0">
+        <div className="mt-4 md:mt-0 flex items-center gap-3">
+          <Badge variant="outline" className="flex items-center gap-1 bg-green-500/10 text-green-600 dark:text-green-400">
+            <span className="animate-pulse">🔄</span> Live Data
+          </Badge>
           <Select 
             defaultValue="medium" 
             value={riskProfile} 
@@ -62,64 +66,14 @@ const Analysis = () => {
           <TabsTrigger value="sharpe">Sharpe Ratio</TabsTrigger>
         </TabsList>
         
-        <TabsContent value="montecarlo">
-          <Card>
-            <CardHeader>
-              <CardTitle>Monte Carlo Simulation</CardTitle>
-              <CardDescription>FIRE success probability under different scenarios</CardDescription>
-            </CardHeader>
-            <CardContent className="h-96">
-              <MonteCarloChart 
-                initialAmount={250000}
-                monthlyContribution={2000}
-                years={20}
-                targetAmount={1000000}
-                meanReturn={selectedRiskProfile.meanReturn}
-                stdDev={selectedRiskProfile.stdDev}
-              />
-            </CardContent>
-          </Card>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg font-medium">Success Rate</CardTitle>
-                <CardDescription>Probability of financial independence</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold">86%</div>
-                <p className="text-sm text-muted-foreground mt-2">
-                  Based on 10,000 simulations
-                </p>
-              </CardContent>
-            </Card>
-            
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg font-medium">Best Outcome</CardTitle>
-                <CardDescription>Top 95th percentile</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold">$2.1M</div>
-                <p className="text-sm text-success-500 mt-2">
-                  +68% above target
-                </p>
-              </CardContent>
-            </Card>
-            
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg font-medium">Worst Outcome</CardTitle>
-                <CardDescription>Bottom 5th percentile</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold">$0.8M</div>
-                <p className="text-sm text-destructive mt-2">
-                  -36% below target
-                </p>
-              </CardContent>
-            </Card>
-          </div>
+        <TabsContent value="montecarlo" className="space-y-6">
+          <MonteCarloSimulation 
+            initialPortfolioValue={250000}
+            monthlyContribution={2000}
+            yearsToProject={20}
+            targetAmount={1000000}
+            riskProfile={riskProfile === "low" ? "conservative" : riskProfile === "high" ? "aggressive" : "balanced"}
+          />
         </TabsContent>
         
         <TabsContent value="rule72">
