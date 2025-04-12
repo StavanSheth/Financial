@@ -131,7 +131,7 @@ export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <div className="bg-muted/30 p-4 rounded-lg flex justify-between items-center">
         <div>
           <h3 className="text-sm font-medium">Success Probability</h3>
