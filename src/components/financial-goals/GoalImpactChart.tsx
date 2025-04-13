@@ -2,13 +2,15 @@
 import React from "react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { GoalType } from "@/types/goals";
+import { formatCurrency } from "@/utils/currencyUtils";
 
 interface GoalImpactChartProps {
   baselineFIRE: number;
   goals: GoalType[];
+  currency: string;
 }
 
-export const GoalImpactChart: React.FC<GoalImpactChartProps> = ({ baselineFIRE, goals }) => {
+export const GoalImpactChart: React.FC<GoalImpactChartProps> = ({ baselineFIRE, goals, currency }) => {
   // Prepare data for chart
   const prepareChartData = () => {
     // Start with baseline FIRE
@@ -53,10 +55,10 @@ export const GoalImpactChart: React.FC<GoalImpactChartProps> = ({ baselineFIRE, 
         <CartesianGrid strokeDasharray="3 3" opacity={0.4} />
         <XAxis dataKey="name" />
         <YAxis 
-          tickFormatter={(value) => `$${value/1000}k`}
+          tickFormatter={(value) => formatCurrency(value, currency, { notation: 'compact', maximumFractionDigits: 1 })}
         />
         <Tooltip 
-          formatter={(value) => [`$${Number(value).toLocaleString()}`, "Amount"]}
+          formatter={(value) => [formatCurrency(Number(value), currency), "Amount"]}
           contentStyle={{
             backgroundColor: "hsl(var(--card))",
             borderColor: "hsl(var(--border))",

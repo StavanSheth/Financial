@@ -8,8 +8,12 @@ import { MonthlyReportChart } from "@/components/reports/MonthlyReportChart";
 import { SavingsRateChart } from "@/components/reports/SavingsRateChart";
 import { ExpenseBreakdownChart } from "@/components/reports/ExpenseBreakdownChart";
 import { NetWorthChart } from "@/components/reports/NetWorthChart";
+import { useFinancialSettings } from "@/context/FinancialSettingsContext";
+import { formatCurrency } from "@/utils/currencyUtils";
 
 const Reports = () => {
+  const { settings } = useFinancialSettings();
+  
   return (
     <div className="container mx-auto space-y-8 py-6 animate-fade-in">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
@@ -57,7 +61,7 @@ const Reports = () => {
             <CardTitle className="text-lg font-medium">Monthly Income</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">$6,500</div>
+            <div className="text-2xl font-bold">{formatCurrency(6500, settings.currency)}</div>
             <div className="flex items-center mt-2 text-success-500">
               <span className="text-xs">After tax</span>
             </div>
@@ -69,9 +73,9 @@ const Reports = () => {
             <CardTitle className="text-lg font-medium">Monthly Expenses</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">$4,030</div>
+            <div className="text-2xl font-bold">{formatCurrency(4030, settings.currency)}</div>
             <div className="flex items-center mt-2 text-destructive">
-              <span className="text-xs">+$230 from last month</span>
+              <span className="text-xs">+{formatCurrency(230, settings.currency)} from last month</span>
             </div>
           </CardContent>
         </Card>
@@ -81,9 +85,9 @@ const Reports = () => {
             <CardTitle className="text-lg font-medium">Monthly Savings</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">$2,470</div>
+            <div className="text-2xl font-bold">{formatCurrency(2470, settings.currency)}</div>
             <div className="flex items-center mt-2 text-success-500">
-              <span className="text-xs">$29,640 annualized</span>
+              <span className="text-xs">{formatCurrency(29640, settings.currency)} annualized</span>
             </div>
           </CardContent>
         </Card>
@@ -104,7 +108,7 @@ const Reports = () => {
               <CardDescription>Last 12 months tracking</CardDescription>
             </CardHeader>
             <CardContent className="h-80">
-              <MonthlyReportChart />
+              <MonthlyReportChart currency={settings.currency} />
             </CardContent>
           </Card>
           
@@ -125,7 +129,7 @@ const Reports = () => {
                 <CardDescription>Current month by category</CardDescription>
               </CardHeader>
               <CardContent className="h-80">
-                <ExpenseBreakdownChart />
+                <ExpenseBreakdownChart currency={settings.currency} />
               </CardContent>
             </Card>
           </div>
@@ -162,7 +166,7 @@ const Reports = () => {
               <CardDescription>Assets minus liabilities over time</CardDescription>
             </CardHeader>
             <CardContent className="h-80">
-              <NetWorthChart />
+              <NetWorthChart currency={settings.currency} />
             </CardContent>
           </Card>
           
@@ -170,14 +174,14 @@ const Reports = () => {
             <Card>
               <CardHeader>
                 <CardTitle>Assets</CardTitle>
-                <CardDescription>Current total: $425,000</CardDescription>
+                <CardDescription>Current total: {formatCurrency(425000, settings.currency)}</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   <div>
                     <div className="flex justify-between text-sm mb-1">
                       <span>Investments</span>
-                      <span>$375,000</span>
+                      <span>{formatCurrency(375000, settings.currency)}</span>
                     </div>
                     <Progress value={88} className="h-2" />
                   </div>
@@ -185,7 +189,7 @@ const Reports = () => {
                   <div>
                     <div className="flex justify-between text-sm mb-1">
                       <span>Cash</span>
-                      <span>$35,000</span>
+                      <span>{formatCurrency(35000, settings.currency)}</span>
                     </div>
                     <Progress value={8} className="h-2" />
                   </div>
@@ -193,7 +197,7 @@ const Reports = () => {
                   <div>
                     <div className="flex justify-between text-sm mb-1">
                       <span>Other Assets</span>
-                      <span>$15,000</span>
+                      <span>{formatCurrency(15000, settings.currency)}</span>
                     </div>
                     <Progress value={4} className="h-2" />
                   </div>
@@ -204,14 +208,14 @@ const Reports = () => {
             <Card>
               <CardHeader>
                 <CardTitle>Liabilities</CardTitle>
-                <CardDescription>Current total: $25,000</CardDescription>
+                <CardDescription>Current total: {formatCurrency(25000, settings.currency)}</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   <div>
                     <div className="flex justify-between text-sm mb-1">
                       <span>Student Loans</span>
-                      <span>$15,000</span>
+                      <span>{formatCurrency(15000, settings.currency)}</span>
                     </div>
                     <Progress value={60} className="h-2" />
                   </div>
@@ -219,7 +223,7 @@ const Reports = () => {
                   <div>
                     <div className="flex justify-between text-sm mb-1">
                       <span>Car Loan</span>
-                      <span>$10,000</span>
+                      <span>{formatCurrency(10000, settings.currency)}</span>
                     </div>
                     <Progress value={40} className="h-2" />
                   </div>

@@ -11,8 +11,11 @@ import { GoalTimelineChart } from "@/components/financial-goals/GoalTimelineChar
 import { GoalsList } from "@/components/financial-goals/GoalsList";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { GoalType } from "@/types/goals";
+import { useFinancialSettings } from "@/context/FinancialSettingsContext";
+import { formatCurrency } from "@/utils/currencyUtils";
 
 const FinancialGoals = () => {
+  const { settings } = useFinancialSettings();
   // State for financial goals
   const [goals, setGoals] = useState<GoalType[]>([
     {
@@ -171,12 +174,12 @@ const FinancialGoals = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               <div className="border rounded-lg p-4">
                 <h3 className="text-sm text-muted-foreground mb-1">Baseline FIRE Number</h3>
-                <p className="text-2xl font-bold">${fireImpact.baseline.toLocaleString()}</p>
+                <p className="text-2xl font-bold">{formatCurrency(fireImpact.baseline, settings.currency)}</p>
               </div>
               
               <div className="border rounded-lg p-4">
                 <h3 className="text-sm text-muted-foreground mb-1">Adjusted FIRE Number</h3>
-                <p className="text-2xl font-bold">${fireImpact.adjusted.toLocaleString()}</p>
+                <p className="text-2xl font-bold">{formatCurrency(fireImpact.adjusted, settings.currency)}</p>
                 <p className="text-xs text-muted-foreground mt-1">
                   +{fireImpact.percentageIncrease.toFixed(1)}% increase due to financial goals
                 </p>
@@ -187,6 +190,7 @@ const FinancialGoals = () => {
               <GoalImpactChart 
                 baselineFIRE={fireImpact.baseline} 
                 goals={goals} 
+                currency={settings.currency}
               />
             </div>
           </CardContent>
@@ -225,12 +229,12 @@ const FinancialGoals = () => {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="border rounded-lg p-4">
                       <h3 className="text-sm text-muted-foreground mb-1">Target Amount</h3>
-                      <p className="text-2xl font-bold">${currentGoal.targetAmount.toLocaleString()}</p>
+                      <p className="text-2xl font-bold">{formatCurrency(currentGoal.targetAmount, settings.currency)}</p>
                     </div>
                     
                     <div className="border rounded-lg p-4">
                       <h3 className="text-sm text-muted-foreground mb-1">Current Savings</h3>
-                      <p className="text-2xl font-bold">${currentGoal.currentAmount.toLocaleString()}</p>
+                      <p className="text-2xl font-bold">{formatCurrency(currentGoal.currentAmount, settings.currency)}</p>
                       <p className="text-xs text-muted-foreground mt-1">
                         {((currentGoal.currentAmount / currentGoal.targetAmount) * 100).toFixed(1)}% of target
                       </p>
@@ -238,7 +242,7 @@ const FinancialGoals = () => {
                     
                     <div className="border rounded-lg p-4">
                       <h3 className="text-sm text-muted-foreground mb-1">Monthly Contribution</h3>
-                      <p className="text-2xl font-bold">${currentGoal.monthlyContribution.toLocaleString()}</p>
+                      <p className="text-2xl font-bold">{formatCurrency(currentGoal.monthlyContribution, settings.currency)}</p>
                     </div>
                   </div>
                   
@@ -255,7 +259,7 @@ const FinancialGoals = () => {
                   </div>
                   
                   <div className="h-[300px]">
-                    <GoalTimelineChart goal={currentGoal} />
+                    <GoalTimelineChart goal={currentGoal} currency={settings.currency} />
                   </div>
                 </CardContent>
               </Card>
@@ -268,7 +272,7 @@ const FinancialGoals = () => {
                   <CardDescription>Projected completion timeline for all goals</CardDescription>
                 </CardHeader>
                 <CardContent className="h-[400px]">
-                  <GoalTimelineChart goal={currentGoal} showAllGoals goals={goals} />
+                  <GoalTimelineChart goal={currentGoal} showAllGoals goals={goals} currency={settings.currency} />
                 </CardContent>
               </Card>
             </TabsContent>
@@ -280,7 +284,7 @@ const FinancialGoals = () => {
                   <CardDescription>How your savings are allocated across different goals</CardDescription>
                 </CardHeader>
                 <CardContent className="h-[400px]">
-                  <GoalBreakdownChart goals={goals} />
+                  <GoalBreakdownChart goals={goals} currency={settings.currency} />
                 </CardContent>
               </Card>
             </TabsContent>

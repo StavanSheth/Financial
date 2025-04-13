@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { ArrowUpRight, ArrowDownRight, TrendingUp, PiggyBank, LineChart, Goal } from "lucide-react";
 import { formatCurrency } from "@/utils/currencyUtils";
+import { useFinancialSettings } from "@/context/FinancialSettingsContext";
 
 interface FinancialDashboardProps {
   portfolioValue: number;
@@ -12,7 +13,7 @@ interface FinancialDashboardProps {
   yearsToFire: number;
   currentReturn: number;
   savingsRate: number;
-  currency: string;
+  currency?: string;
 }
 
 export function FinancialDashboard({
@@ -22,8 +23,11 @@ export function FinancialDashboard({
   yearsToFire,
   currentReturn,
   savingsRate,
-  currency
+  currency: propCurrency
 }: FinancialDashboardProps) {
+  const { settings } = useFinancialSettings();
+  const currency = propCurrency || settings.currency;
+  
   // Calculate fire progress percentage
   const fireProgress = Math.min(Math.round((portfolioValue / fireNumber) * 100), 100);
   

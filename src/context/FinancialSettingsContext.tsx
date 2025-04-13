@@ -14,7 +14,7 @@ type FinancialSettingsContextType = {
 };
 
 const defaultSettings: FinancialSettings = {
-  currency: 'USD',
+  currency: 'INR',
   inflationRate: 3.0,
   taxRate: 25.0,
 };

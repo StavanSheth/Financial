@@ -2,17 +2,20 @@
 import React from "react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell } from "recharts";
 import { GoalType, FireImpactType } from "@/types/goals";
+import { formatCurrency } from "@/utils/currencyUtils";
 
 interface GoalImpactAnalysisProps {
   fireImpact: FireImpactType;
   goals: GoalType[];
   baselineExpenses: number;
+  currency: string;
 }
 
 export const GoalImpactAnalysis: React.FC<GoalImpactAnalysisProps> = ({ 
   fireImpact, 
   goals,
-  baselineExpenses
+  baselineExpenses,
+  currency
 }) => {
   // Prepare data for FIRE impact chart
   const prepareFireImpactData = () => {
@@ -48,26 +51,21 @@ export const GoalImpactAnalysis: React.FC<GoalImpactAnalysisProps> = ({
   
   const fireData = prepareFireImpactData();
   const monthlyData = prepareMonthlyImpactData();
-  
-  // Format currency for tooltips
-  const formatCurrency = (value: number) => {
-    return `$${value.toLocaleString()}`;
-  };
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         <div className="border rounded-lg p-4">
           <h3 className="text-sm text-muted-foreground mb-1">Baseline FIRE Number</h3>
-          <p className="text-2xl font-bold">${fireImpact.baseline.toLocaleString()}</p>
+          <p className="text-2xl font-bold">{formatCurrency(fireImpact.baseline, currency)}</p>
           <p className="text-xs text-muted-foreground mt-1">
-            Based on annual expenses of ${baselineExpenses.toLocaleString()}
+            Based on annual expenses of {formatCurrency(baselineExpenses, currency)}
           </p>
         </div>
         
         <div className="border rounded-lg p-4">
           <h3 className="text-sm text-muted-foreground mb-1">Adjusted FIRE Number</h3>
-          <p className="text-2xl font-bold">${fireImpact.adjusted.toLocaleString()}</p>
+          <p className="text-2xl font-bold">{formatCurrency(fireImpact.adjusted, currency)}</p>
           <p className="text-xs text-muted-foreground mt-1">
             +{fireImpact.percentageIncrease.toFixed(1)}% increase due to financial goals
           </p>
@@ -91,9 +89,9 @@ export const GoalImpactAnalysis: React.FC<GoalImpactAnalysisProps> = ({
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="name" />
               <YAxis 
-                tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`} 
+                tickFormatter={(value) => formatCurrency(value, currency, { notation: 'compact' })} 
               />
-              <Tooltip formatter={(value: number) => [`$${value.toLocaleString()}`, "Amount"]} />
+              <Tooltip formatter={(value: number) => [formatCurrency(value, currency), "Amount"]} />
               <Legend />
               <Bar dataKey="value" name="FIRE Amount">
                 {fireData.map((entry, index) => (
@@ -118,9 +116,9 @@ export const GoalImpactAnalysis: React.FC<GoalImpactAnalysisProps> = ({
               layout="vertical"
             >
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis type="number" tickFormatter={(value) => `$${value.toLocaleString()}`} />
+              <XAxis type="number" tickFormatter={(value) => formatCurrency(value, currency)} />
               <YAxis type="category" dataKey="name" />
-              <Tooltip formatter={(value: number) => [`$${value.toLocaleString()}`, "Amount"]} />
+              <Tooltip formatter={(value: number) => [formatCurrency(value, currency), "Amount"]} />
               <Legend />
               <Bar dataKey="baseline" name="Regular Expenses" stackId="a" fill="hsl(var(--muted))" />
               <Bar dataKey="goals" name="Goal Contributions" stackId="a" fill="hsl(var(--primary))" />
@@ -151,10 +149,10 @@ export const GoalImpactAnalysis: React.FC<GoalImpactAnalysisProps> = ({
                   </span>
                 </div>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Monthly: ${monthlyImpact.toLocaleString()}
+                  Monthly: {formatCurrency(monthlyImpact, currency)}
                 </p>
                 <p className="text-sm mt-1">
-                  FIRE Impact: <span className="font-medium">${fireImpactValue.toLocaleString()}</span>
+                  FIRE Impact: <span className="font-medium">{formatCurrency(fireImpactValue, currency)}</span>
                 </p>
               </div>
             );

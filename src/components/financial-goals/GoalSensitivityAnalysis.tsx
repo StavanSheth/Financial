@@ -4,12 +4,21 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsi
 import { GoalType } from "@/types/goals";
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
+import { formatCurrency } from "@/utils/currencyUtils";
+import { useFinancialSettings } from "@/context/FinancialSettingsContext";
 
 interface GoalSensitivityAnalysisProps {
   goal: GoalType;
+  currency?: string;
 }
 
-export const GoalSensitivityAnalysis: React.FC<GoalSensitivityAnalysisProps> = ({ goal }) => {
+export const GoalSensitivityAnalysis: React.FC<GoalSensitivityAnalysisProps> = ({ 
+  goal, 
+  currency: propCurrency 
+}) => {
+  const { settings } = useFinancialSettings();
+  const currency = propCurrency || settings.currency;
+  
   // State for sensitivity variables
   const [returnRate, setReturnRate] = useState(goal.expectedReturn);
   const [monthlyContribution, setMonthlyContribution] = useState(goal.monthlyContribution);
@@ -85,11 +94,6 @@ export const GoalSensitivityAnalysis: React.FC<GoalSensitivityAnalysisProps> = (
   };
   
   const targetReachedYear = getYearWhenTargetReached(sensitivityData);
-  
-  // Format currency for tooltips
-  const formatCurrency = (value: number) => {
-    return `$${value.toLocaleString()}`;
-  };
 
   return (
     <div className="space-y-6">
@@ -109,7 +113,7 @@ export const GoalSensitivityAnalysis: React.FC<GoalSensitivityAnalysisProps> = (
         
         <div>
           <div className="flex justify-between items-center mb-2">
-            <Label>Monthly Contribution: ${monthlyContribution}</Label>
+            <Label>Monthly Contribution: {formatCurrency(monthlyContribution, currency)}</Label>
           </div>
           <Slider 
             defaultValue={[monthlyContribution]} 
@@ -165,8 +169,8 @@ export const GoalSensitivityAnalysis: React.FC<GoalSensitivityAnalysisProps> = (
           >
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="year" label={{ value: 'Years', position: 'insideBottomRight', offset: -10 }} />
-            <YAxis tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`} />
-            <Tooltip formatter={(value: any) => [`$${Math.round(value).toLocaleString()}`, "Value"]} />
+            <YAxis tickFormatter={(value) => formatCurrency(value, currency, { notation: 'compact' })} />
+            <Tooltip formatter={(value: any) => [formatCurrency(Math.round(value), currency), "Value"]} />
             <Legend />
             <Line type="monotone" dataKey="baseline" name={`${returnRate}% Return`} stroke="hsl(var(--primary))" activeDot={{ r: 8 }} />
             <Line type="monotone" dataKey="withInflation" name="Inflation Adjusted" stroke="hsl(var(--destructive))" />

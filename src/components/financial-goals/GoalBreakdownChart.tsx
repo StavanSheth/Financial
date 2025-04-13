@@ -2,9 +2,11 @@
 import React from "react";
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { GoalType } from "@/types/goals";
+import { formatCurrency } from "@/utils/currencyUtils";
 
 interface GoalBreakdownChartProps {
   goals: GoalType[];
+  currency: string;
 }
 
 // Define a type for our chart data to help TypeScript understand the structure
@@ -14,7 +16,7 @@ interface ChartDataItem {
   percentage: string;
 }
 
-export const GoalBreakdownChart: React.FC<GoalBreakdownChartProps> = ({ goals }) => {
+export const GoalBreakdownChart: React.FC<GoalBreakdownChartProps> = ({ goals, currency }) => {
   // Prepare data for chart
   const prepareChartData = (): ChartDataItem[] => {
     // Calculate total monthly contributions
@@ -52,7 +54,7 @@ export const GoalBreakdownChart: React.FC<GoalBreakdownChartProps> = ({ goals })
       return (
         <div className="bg-card p-3 border shadow-sm rounded-md">
           <p className="font-medium">{`${payload[0].name}`}</p>
-          <p className="text-muted-foreground">{`Monthly: $${payload[0].value.toLocaleString()}`}</p>
+          <p className="text-muted-foreground">{`Monthly: ${formatCurrency(payload[0].value, currency)}`}</p>
           <p className="text-primary">{`${payload[0].payload.percentage}% of total`}</p>
         </div>
       );
@@ -78,7 +80,7 @@ export const GoalBreakdownChart: React.FC<GoalBreakdownChartProps> = ({ goals })
           outerRadius={120}
           fill="#8884d8"
           dataKey="value"
-          label={(entry) => `${entry.name}: $${entry.value}`}
+          label={(entry) => `${entry.name}: ${formatCurrency(entry.value, currency)}`}
         >
           {data.map((entry, index) => (
             <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
