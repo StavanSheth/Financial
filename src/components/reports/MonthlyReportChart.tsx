@@ -1,6 +1,7 @@
 
 import React from "react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { formatCurrency } from "@/utils/currencyUtils";
 
 // Sample data - would come from user's actual data in a real app
 const data = [
@@ -18,7 +19,11 @@ const data = [
   { month: "Dec", income: 6500, expenses: 4030, savings: 2470 },
 ];
 
-export const MonthlyReportChart: React.FC = () => {
+interface MonthlyReportChartProps {
+  currency: string;
+}
+
+export const MonthlyReportChart: React.FC<MonthlyReportChartProps> = ({ currency }) => {
   return (
     <ResponsiveContainer width="100%" height="100%">
       <BarChart
@@ -27,9 +32,9 @@ export const MonthlyReportChart: React.FC = () => {
       >
         <CartesianGrid strokeDasharray="3 3" opacity={0.4} />
         <XAxis dataKey="month" />
-        <YAxis tickFormatter={(value) => `$${value/1000}k`} />
+        <YAxis tickFormatter={(value) => formatCurrency(value, currency, { notation: 'compact' })} />
         <Tooltip 
-          formatter={(value) => [`$${Number(value).toLocaleString()}`, undefined]}
+          formatter={(value: number) => [formatCurrency(value, currency), undefined]}
           contentStyle={{
             backgroundColor: "hsl(var(--card))",
             borderColor: "hsl(var(--border))",

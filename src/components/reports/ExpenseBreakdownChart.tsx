@@ -1,6 +1,7 @@
 
 import React from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
+import { formatCurrency } from "@/utils/currencyUtils";
 
 // Sample data - would come from user's actual data in a real app
 const data = [
@@ -12,7 +13,11 @@ const data = [
   { name: "Other", value: 530, color: "#82ca9d" },
 ];
 
-export const ExpenseBreakdownChart: React.FC = () => {
+interface ExpenseBreakdownChartProps {
+  currency: string;
+}
+
+export const ExpenseBreakdownChart: React.FC<ExpenseBreakdownChartProps> = ({ currency }) => {
   return (
     <ResponsiveContainer width="100%" height="100%">
       <PieChart>
@@ -31,7 +36,7 @@ export const ExpenseBreakdownChart: React.FC = () => {
           ))}
         </Pie>
         <Tooltip 
-          formatter={(value) => [`$${value}`, undefined]}
+          formatter={(value: number) => [formatCurrency(value, currency), "Amount"]}
           contentStyle={{
             backgroundColor: "hsl(var(--card))",
             borderColor: "hsl(var(--border))",

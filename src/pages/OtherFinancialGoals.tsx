@@ -12,9 +12,11 @@ import { GoalTimelineChart } from "@/components/financial-goals/GoalTimelineChar
 import { GoalImpactAnalysis } from "@/components/financial-goals/GoalImpactAnalysis";
 import { GoalSensitivityAnalysis } from "@/components/financial-goals/GoalSensitivityAnalysis";
 import { useToast } from "@/components/ui/use-toast";
+import { useFinancialSettings } from "@/context/FinancialSettingsContext";
 
 const OtherFinancialGoals = () => {
   const { toast } = useToast();
+  const { settings } = useFinancialSettings();
   
   // Sample financial goals
   const [goals, setGoals] = useState<GoalType[]>([
@@ -229,6 +231,7 @@ const OtherFinancialGoals = () => {
               fireImpact={fireImpact} 
               goals={goals}
               baselineExpenses={40000}
+              currency={settings.currency}
             />
           </CardContent>
         </Card>
@@ -304,7 +307,7 @@ const OtherFinancialGoals = () => {
                 </div>
                 
                 <div className="h-[300px]">
-                  <GoalTimelineChart goal={currentGoal} />
+                  <GoalTimelineChart goal={currentGoal} currency={settings.currency} />
                 </div>
               </CardContent>
             </Card>
@@ -317,7 +320,7 @@ const OtherFinancialGoals = () => {
                 <CardDescription>Projected completion timeline for all goals</CardDescription>
               </CardHeader>
               <CardContent className="h-[400px]">
-                <GoalTimelineChart goal={currentGoal} showAllGoals goals={goals} />
+                <GoalTimelineChart goal={currentGoal} showAllGoals goals={goals} currency={settings.currency} />
               </CardContent>
             </Card>
           </TabsContent>
@@ -329,7 +332,7 @@ const OtherFinancialGoals = () => {
                 <CardDescription>How your savings are allocated across different goals</CardDescription>
               </CardHeader>
               <CardContent className="h-[400px]">
-                <GoalBreakdownChart goals={goals} />
+                <GoalBreakdownChart goals={goals} currency={settings.currency} />
               </CardContent>
             </Card>
           </TabsContent>

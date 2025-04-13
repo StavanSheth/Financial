@@ -18,7 +18,11 @@ const data = [
   { month: "Dec", rate: 38 },
 ];
 
-export const SavingsRateChart: React.FC = () => {
+interface SavingsRateChartProps {
+  currency?: string;
+}
+
+export const SavingsRateChart: React.FC<SavingsRateChartProps> = ({ currency }) => {
   // Calculate average savings rate
   const averageRate = data.reduce((sum, item) => sum + item.rate, 0) / data.length;
 

@@ -1,6 +1,7 @@
 
 import React from "react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
+import { formatCurrency } from "@/utils/currencyUtils";
 
 // Sample data - would come from user's actual data in a real app
 const data = [
@@ -18,7 +19,11 @@ const data = [
   { month: "Dec 2023", assets: 425000, liabilities: 25000, netWorth: 400000 },
 ];
 
-export const NetWorthChart: React.FC = () => {
+interface NetWorthChartProps {
+  currency: string;
+}
+
+export const NetWorthChart: React.FC<NetWorthChartProps> = ({ currency }) => {
   return (
     <ResponsiveContainer width="100%" height="100%">
       <AreaChart
@@ -27,9 +32,9 @@ export const NetWorthChart: React.FC = () => {
       >
         <CartesianGrid strokeDasharray="3 3" opacity={0.4} />
         <XAxis dataKey="month" />
-        <YAxis tickFormatter={(value) => `$${value/1000}k`} />
+        <YAxis tickFormatter={(value) => formatCurrency(value, currency, { notation: 'compact' })} />
         <Tooltip 
-          formatter={(value) => [`$${Number(value).toLocaleString()}`, undefined]}
+          formatter={(value: number) => [formatCurrency(value, currency), undefined]}
           contentStyle={{
             backgroundColor: "hsl(var(--card))",
             borderColor: "hsl(var(--border))",

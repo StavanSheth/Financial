@@ -3,14 +3,21 @@ import React from "react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ReferenceLine } from "recharts";
 import { GoalType } from "@/types/goals";
 import { differenceInMonths, addMonths, format } from "date-fns";
+import { formatCurrency } from "@/utils/currencyUtils";
 
 interface GoalTimelineChartProps {
   goal: GoalType;
   showAllGoals?: boolean;
   goals?: GoalType[];
+  currency?: string;
 }
 
-export const GoalTimelineChart: React.FC<GoalTimelineChartProps> = ({ goal, showAllGoals = false, goals = [] }) => {
+export const GoalTimelineChart: React.FC<GoalTimelineChartProps> = ({ 
+  goal, 
+  showAllGoals = false, 
+  goals = [],
+  currency = "USD"
+}) => {
   // Prepare data for chart
   const prepareChartData = (selectedGoal: GoalType) => {
     const today = new Date();
@@ -90,10 +97,10 @@ export const GoalTimelineChart: React.FC<GoalTimelineChartProps> = ({ goal, show
           interval={Math.floor(data.length / 6) > 0 ? Math.floor(data.length / 6) : 0}
         />
         <YAxis 
-          tickFormatter={(value) => `$${value/1000}k`}
+          tickFormatter={(value) => formatCurrency(value, currency, { notation: 'compact' })}
         />
         <Tooltip 
-          formatter={(value) => [`$${Number(value).toLocaleString()}`, "Amount"]}
+          formatter={(value: number) => [formatCurrency(value, currency), "Amount"]}
           contentStyle={{
             backgroundColor: "hsl(var(--card))",
             borderColor: "hsl(var(--border))",
