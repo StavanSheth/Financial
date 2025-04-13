@@ -10,7 +10,7 @@ import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { User, CreditCard, Bell, Lock, Globe, Wallet, Sliders, Shield, Download, Upload, Mail, Smartphone, Link, UserPlus, Save, Monitor, Fingerprint, LogOut, HelpCircle, Heart } from "lucide-react";
+import { Navigation, User, CreditCard, Bell, Lock, Globe, Wallet, Sliders, Shield, Download, Upload, Mail, Smartphone, Link, UserPlus, Save, Monitor, Fingerprint, LogOut, HelpCircle, Heart } from "lucide-react";
 import { Link as RouterLink } from "react-router-dom";
 
 const Settings = () => {
@@ -105,7 +105,6 @@ const Settings = () => {
       </div>
       
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* Left sidebar with profile overview */}
         <div className="space-y-6">
           <Card>
             <CardContent className="pt-6">
@@ -151,7 +150,7 @@ const Settings = () => {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium flex items-center gap-2">
-                <TabsIcon className="h-4 w-4 text-primary" />
+                <Navigation className="h-4 w-4 text-primary" />
                 Navigation
               </CardTitle>
             </CardHeader>
@@ -209,7 +208,6 @@ const Settings = () => {
           </Card>
         </div>
         
-        {/* Main settings area */}
         <div className="lg:col-span-3">
           <Tabs defaultValue="profile" className="space-y-6">
             <TabsList className="grid grid-cols-5 w-full bg-muted/50 p-1 rounded-xl">
@@ -235,9 +233,7 @@ const Settings = () => {
               </TabsTrigger>
             </TabsList>
             
-            {/* Profile Tab */}
             <TabsContent value="profile" className="space-y-6">
-              {/* Sub-tabs for profile section */}
               <Tabs value={profileTab} onValueChange={setProfileTab}>
                 <div className="flex items-center border-b pb-2 mb-6">
                   <TabsList className="bg-transparent p-0 h-auto">
@@ -473,7 +469,6 @@ const Settings = () => {
               </Tabs>
             </TabsContent>
             
-            {/* Financial Tab */}
             <TabsContent value="financial" className="space-y-6">
               <Card className="overflow-hidden border-none shadow-md bg-gradient-to-br from-card to-card/95">
                 <CardHeader className="bg-muted/30 pb-4">
@@ -623,7 +618,6 @@ const Settings = () => {
               </Card>
             </TabsContent>
             
-            {/* Notifications Tab */}
             <TabsContent value="notifications" className="space-y-6">
               <Card className="overflow-hidden border-none shadow-md bg-gradient-to-br from-card to-card/95">
                 <CardHeader className="bg-muted/30 pb-4">
@@ -735,7 +729,6 @@ const Settings = () => {
               </Card>
             </TabsContent>
             
-            {/* Security Tab */}
             <TabsContent value="security" className="space-y-6">
               <Card className="overflow-hidden border-none shadow-md bg-gradient-to-br from-card to-card/95">
                 <CardHeader className="bg-muted/30 pb-4">
@@ -862,7 +855,6 @@ const Settings = () => {
               </Card>
             </TabsContent>
             
-            {/* Connections Tab */}
             <TabsContent value="connections" className="space-y-6">
               <Card className="overflow-hidden border-none shadow-md bg-gradient-to-br from-card to-card/95">
                 <CardHeader className="bg-muted/30 pb-4">
