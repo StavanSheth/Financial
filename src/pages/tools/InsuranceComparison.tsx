@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Slider } from "@/components/ui/slider";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
 import { Shield, Download, Copy, Info, Check, X, BarChart, DollarSign, RefreshCw, ArrowUpDown, Filter, Heart, User } from "lucide-react";
 import { toast } from "sonner";
 import { Progress } from "@/components/ui/progress";

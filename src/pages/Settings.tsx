@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -11,7 +10,7 @@ import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Tabs as TabsIcon, User, CreditCard, Bell, Lock, Globe, Wallet, Sliders, Shield, Download, Upload, Mail, Smartphone, Link, UserPlus, Save, Monitor, Fingerprint, LogOut, HelpCircle, Heart } from "lucide-react";
+import { User, CreditCard, Bell, Lock, Globe, Wallet, Sliders, Shield, Download, Upload, Mail, Smartphone, Link, UserPlus, Save, Monitor, Fingerprint, LogOut, HelpCircle, Heart } from "lucide-react";
 import { Link as RouterLink } from "react-router-dom";
 
 const Settings = () => {
