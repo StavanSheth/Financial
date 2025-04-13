@@ -8,10 +8,10 @@ type CurrencyInfo = {
 
 // Sample exchange rates (in a real application, these would be fetched from an API)
 export const currencies: Record<string, CurrencyInfo> = {
+  INR: { code: "INR", name: "Indian Rupee", symbol: "₹", exchangeRate: 83.12 },
   USD: { code: "USD", name: "US Dollar", symbol: "$", exchangeRate: 1 },
   EUR: { code: "EUR", name: "Euro", symbol: "€", exchangeRate: 0.93 },
   GBP: { code: "GBP", name: "British Pound", symbol: "£", exchangeRate: 0.79 },
-  INR: { code: "INR", name: "Indian Rupee", symbol: "₹", exchangeRate: 83.12 },
   JPY: { code: "JPY", name: "Japanese Yen", symbol: "¥", exchangeRate: 153.72 },
   CAD: { code: "CAD", name: "Canadian Dollar", symbol: "C$", exchangeRate: 1.37 },
   AUD: { code: "AUD", name: "Australian Dollar", symbol: "A$", exchangeRate: 1.52 },
@@ -43,12 +43,21 @@ export const convertCurrency = (
 
 export const formatCurrency = (
   amount: number,
-  currencyCode: string,
+  currencyCode: string = "INR",
   options: Intl.NumberFormatOptions = {}
 ): string => {
-  const currency = currencies[currencyCode] || currencies.USD;
+  const currency = currencies[currencyCode] || currencies.INR;
   
-  return new Intl.NumberFormat('en-US', {
+  // Special handling for INR to show lakhs and crores
+  if (currencyCode === "INR" && !options.notation) {
+    if (amount >= 10000000) { // 1 crore
+      return `${currency.symbol}${(amount / 10000000).toFixed(2)} Cr`;
+    } else if (amount >= 100000) { // 1 lakh
+      return `${currency.symbol}${(amount / 100000).toFixed(2)} L`;
+    }
+  }
+  
+  return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: currencyCode,
     maximumFractionDigits: 0,
@@ -57,5 +66,5 @@ export const formatCurrency = (
 };
 
 export const getCurrencySymbol = (currencyCode: string): string => {
-  return currencies[currencyCode]?.symbol || currencies.USD.symbol;
+  return currencies[currencyCode]?.symbol || currencies.INR.symbol;
 };
