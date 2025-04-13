@@ -315,7 +315,7 @@ const WillGenerator = () => {
         </div>
         <div className="flex items-center gap-2">
           <Select
-            defaultValue=""
+            defaultValue="placeholder"
             onValueChange={loadSampleData}
           >
             <SelectTrigger className="w-[180px]">
@@ -323,7 +323,7 @@ const WillGenerator = () => {
               <span>Load Sample</span>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">Select a template</SelectItem>
+              <SelectItem value="placeholder" disabled>Select a template</SelectItem>
               <SelectItem value="single">Single Person</SelectItem>
               <SelectItem value="married">Married with Children</SelectItem>
             </SelectContent>
