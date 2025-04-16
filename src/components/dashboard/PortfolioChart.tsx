@@ -1,6 +1,7 @@
 
 import React from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
+import { useFinancialSettings } from "@/context/FinancialSettingsContext";
 
 // Sample data - would come from user's actual portfolio in a real app
 const data = [
@@ -12,6 +13,8 @@ const data = [
 ];
 
 export const PortfolioChart: React.FC = () => {
+  const { settings } = useFinancialSettings();
+
   return (
     <ResponsiveContainer width="100%" height="100%">
       <PieChart>

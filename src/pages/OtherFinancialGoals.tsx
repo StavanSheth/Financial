@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -17,8 +16,8 @@ import { useFinancialSettings } from "@/context/FinancialSettingsContext";
 const OtherFinancialGoals = () => {
   const { toast } = useToast();
   const { settings } = useFinancialSettings();
+  const { currency } = settings;
   
-  // Sample financial goals
   const [goals, setGoals] = useState<GoalType[]>([
     {
       id: "1",
@@ -84,7 +83,6 @@ const OtherFinancialGoals = () => {
   const [selectedGoal, setSelectedGoal] = useState<string>(goals[0]?.id || "");
   const [activeTab, setActiveTab] = useState("overview");
 
-  // Calculate years to achieve target for a goal
   const calculateYearsToTarget = (goal: GoalType) => {
     const { targetAmount, currentAmount, monthlyContribution, expectedReturn } = goal;
     const annualContribution = monthlyContribution * 12;
@@ -102,28 +100,22 @@ const OtherFinancialGoals = () => {
     return isNaN(yearsToTarget) || !isFinite(yearsToTarget) ? 0 : yearsToTarget;
   };
 
-  // Calculate impact on FIRE number
   const calculateFIREImpact = (): FireImpactType => {
-    // Baseline FIRE number (annual expenses * 25, assuming 4% withdrawal rate)
-    const annualExpenses = 40000; // Example value
+    const annualExpenses = 40000;
     const baselineFIRE = annualExpenses * 25;
     
-    // Additional expenses for goals
     const additionalMonthlyExpenses = goals.reduce((sum, goal) => sum + goal.monthlyContribution, 0);
     const additionalAnnualExpenses = additionalMonthlyExpenses * 12;
     
-    // Adjusted FIRE number
     const adjustedFIRE = (annualExpenses + additionalAnnualExpenses) * 25;
     
-    // Calculate delay in years based on savings rate impact
-    const monthlySavings = 3000; // Example value 
+    const monthlySavings = 3000;
     const originalSavingsRate = monthlySavings / (monthlySavings + annualExpenses/12);
     const newSavingsRate = (monthlySavings - additionalMonthlyExpenses) / 
                           (monthlySavings - additionalMonthlyExpenses + annualExpenses/12);
     
-    // Simplified calculation of delay years (based on savings rate change)
     const delayYears = originalSavingsRate > 0 && newSavingsRate > 0 
-      ? (1/newSavingsRate - 1/originalSavingsRate) * 10 // Approximation 
+      ? (1/newSavingsRate - 1/originalSavingsRate) * 10
       : 0;
     
     return {
@@ -135,7 +127,6 @@ const OtherFinancialGoals = () => {
     };
   };
 
-  // Function to add a new goal
   const addGoal = (goal: GoalType) => {
     setGoals([...goals, goal]);
     toast({
@@ -144,7 +135,6 @@ const OtherFinancialGoals = () => {
     });
   };
 
-  // Function to update an existing goal
   const updateGoal = (updatedGoal: GoalType) => {
     setGoals(goals.map(goal => goal.id === updatedGoal.id ? updatedGoal : goal));
     toast({
@@ -153,7 +143,6 @@ const OtherFinancialGoals = () => {
     });
   };
 
-  // Function to delete a goal
   const deleteGoal = (id: string) => {
     const goalToDelete = goals.find(g => g.id === id);
     setGoals(goals.filter(goal => goal.id !== id));
@@ -168,15 +157,16 @@ const OtherFinancialGoals = () => {
     });
   };
 
-  // Find the selected goal
   const currentGoal = goals.find(g => g.id === selectedGoal) || goals[0];
   
-  // Calculate FIRE impact
   const fireImpact = calculateFIREImpact();
 
-  // Handle tab changes
   const handleTabChange = (value: string) => {
     setActiveTab(value);
+  };
+
+  const formatCurrency = (amount: number, currency: string) => {
+    return amount.toLocaleString(undefined, { style: 'currency', currency });
   };
 
   return (
@@ -204,7 +194,6 @@ const OtherFinancialGoals = () => {
       </div>
       
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Goals List */}
         <Card className="lg:col-span-1">
           <CardHeader>
             <CardTitle>Your Financial Goals</CardTitle>
@@ -220,7 +209,6 @@ const OtherFinancialGoals = () => {
           </CardContent>
         </Card>
         
-        {/* FIRE Impact Analysis */}
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>FIRE Impact Analysis</CardTitle>
@@ -231,7 +219,7 @@ const OtherFinancialGoals = () => {
               fireImpact={fireImpact} 
               goals={goals}
               baselineExpenses={40000}
-              currency={settings.currency}
+              currency={currency}
             />
           </CardContent>
         </Card>
@@ -269,12 +257,12 @@ const OtherFinancialGoals = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="border rounded-lg p-4">
                     <h3 className="text-sm text-muted-foreground mb-1">Target Amount</h3>
-                    <p className="text-2xl font-bold">${currentGoal.targetAmount.toLocaleString()}</p>
+                    <p className="text-2xl font-bold">{formatCurrency(currentGoal.targetAmount, currency)}</p>
                   </div>
                   
                   <div className="border rounded-lg p-4">
                     <h3 className="text-sm text-muted-foreground mb-1">Current Savings</h3>
-                    <p className="text-2xl font-bold">${currentGoal.currentAmount.toLocaleString()}</p>
+                    <p className="text-2xl font-bold">{formatCurrency(currentGoal.currentAmount, currency)}</p>
                     <p className="text-xs text-muted-foreground mt-1">
                       {((currentGoal.currentAmount / currentGoal.targetAmount) * 100).toFixed(1)}% of target
                     </p>
@@ -282,7 +270,7 @@ const OtherFinancialGoals = () => {
                   
                   <div className="border rounded-lg p-4">
                     <h3 className="text-sm text-muted-foreground mb-1">Monthly Contribution</h3>
-                    <p className="text-2xl font-bold">${currentGoal.monthlyContribution.toLocaleString()}</p>
+                    <p className="text-2xl font-bold">{formatCurrency(currentGoal.monthlyContribution, currency)}</p>
                   </div>
                 </div>
                 
@@ -307,7 +295,7 @@ const OtherFinancialGoals = () => {
                 </div>
                 
                 <div className="h-[300px]">
-                  <GoalTimelineChart goal={currentGoal} currency={settings.currency} />
+                  <GoalTimelineChart goal={currentGoal} currency={currency} />
                 </div>
               </CardContent>
             </Card>
@@ -320,7 +308,7 @@ const OtherFinancialGoals = () => {
                 <CardDescription>Projected completion timeline for all goals</CardDescription>
               </CardHeader>
               <CardContent className="h-[400px]">
-                <GoalTimelineChart goal={currentGoal} showAllGoals goals={goals} currency={settings.currency} />
+                <GoalTimelineChart goal={currentGoal} showAllGoals goals={goals} currency={currency} />
               </CardContent>
             </Card>
           </TabsContent>
@@ -332,7 +320,7 @@ const OtherFinancialGoals = () => {
                 <CardDescription>How your savings are allocated across different goals</CardDescription>
               </CardHeader>
               <CardContent className="h-[400px]">
-                <GoalBreakdownChart goals={goals} currency={settings.currency} />
+                <GoalBreakdownChart goals={goals} currency={currency} />
               </CardContent>
             </Card>
           </TabsContent>

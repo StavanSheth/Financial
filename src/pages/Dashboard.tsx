@@ -5,6 +5,8 @@ import { Circle, ArrowUp, ArrowDown, TrendingUp, Calendar, Target, Calculator, L
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import { useFinancialSettings } from "@/context/FinancialSettingsContext";
+import { formatCurrency } from "@/utils/currencyUtils";
 
 const Dashboard = () => {
   // Sample data - in a real app, this would come from user's saved data
@@ -16,6 +18,9 @@ const Dashboard = () => {
     passiveIncomeRatio: 30,
     progress: 30
   };
+
+  const { settings } = useFinancialSettings();
+  const { currency } = settings;
 
   const tools = [
     {
@@ -128,7 +133,7 @@ const Dashboard = () => {
             <CardDescription>Your target retirement amount</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${userData.fireNumber.toLocaleString()}</div>
+            <div className="text-2xl font-bold">{formatCurrency(userData.fireNumber, currency)}</div>
             <Progress 
               value={userData.progress} 
               className="h-2 mt-2" 
@@ -148,7 +153,7 @@ const Dashboard = () => {
             <CardDescription>Total savings & investments</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${userData.currentSavings.toLocaleString()}</div>
+            <div className="text-2xl font-bold">{formatCurrency(userData.currentSavings, currency)}</div>
             <div className="flex items-center mt-2 text-green-500">
               <ArrowUp className="h-4 w-4 mr-1" />
               <span className="text-sm">+8.5% from last month</span>

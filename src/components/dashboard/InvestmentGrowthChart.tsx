@@ -1,6 +1,8 @@
 
 import React from "react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { useFinancialSettings } from "@/context/FinancialSettingsContext";
+import { formatCurrency } from "@/utils/currencyUtils";
 
 // Sample data - would come from user's actual data in a real app
 const data = [
@@ -15,6 +17,9 @@ const data = [
 ];
 
 export const InvestmentGrowthChart: React.FC = () => {
+  const { settings } = useFinancialSettings();
+  const { currency } = settings;
+
   return (
     <ResponsiveContainer width="100%" height="100%">
       <LineChart
@@ -23,14 +28,14 @@ export const InvestmentGrowthChart: React.FC = () => {
       >
         <CartesianGrid strokeDasharray="3 3" opacity={0.4} />
         <XAxis dataKey="year" />
-        <YAxis tickFormatter={(value) => `$${value/1000}k`} />
+        <YAxis tickFormatter={(value) => formatCurrency(value, currency, { notation: 'compact' })} />
         <Tooltip 
           contentStyle={{
             backgroundColor: "hsl(var(--card))",
             borderColor: "hsl(var(--border))",
             borderRadius: "var(--radius)",
           }}
-          formatter={(value) => [`$${value.toLocaleString()}`, undefined]}
+          formatter={(value) => [formatCurrency(Number(value), currency), undefined]}
         />
         <Legend />
         <Line 

@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -6,8 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LineChart, PieChart } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import { useFinancialSettings } from "@/context/FinancialSettingsContext";
+import { formatCurrency } from "@/utils/currencyUtils";
 
 const FinancialPlanner = () => {
+  const { settings } = useFinancialSettings();
+  const { currency } = settings;
+
   return (
     <div className="container mx-auto py-8 space-y-8 animate-fade-in">
       <div>
@@ -33,7 +37,7 @@ const FinancialPlanner = () => {
                 <CardDescription>Total after-tax income</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">$8,500</div>
+                <div className="text-2xl font-bold">{formatCurrency(8500, currency)}</div>
               </CardContent>
             </Card>
             
@@ -43,7 +47,7 @@ const FinancialPlanner = () => {
                 <CardDescription>Fixed & variable spending</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">$5,525</div>
+                <div className="text-2xl font-bold">{formatCurrency(5525, currency)}</div>
               </CardContent>
             </Card>
             
@@ -53,7 +57,7 @@ const FinancialPlanner = () => {
                 <CardDescription>Available for goals & investments</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">$2,975</div>
+                <div className="text-2xl font-bold">{formatCurrency(2975, currency)}</div>
                 <div className="text-sm text-green-500 mt-1">35% savings rate</div>
               </CardContent>
             </Card>
@@ -98,19 +102,19 @@ const FinancialPlanner = () => {
               <div className="space-y-4">
                 <div>
                   <label className="text-sm font-medium mb-1 block">Primary Job</label>
-                  <Input type="number" placeholder="Primary job (after tax)" defaultValue="6500" />
+                  <Input type="number" placeholder={`Primary job (after tax) in ${currency}`} defaultValue="6500" />
                 </div>
                 <div>
                   <label className="text-sm font-medium mb-1 block">Side Income</label>
-                  <Input type="number" placeholder="Side hustle or gig work" defaultValue="1200" />
+                  <Input type="number" placeholder={`Side hustle or gig work in ${currency}`} defaultValue="1200" />
                 </div>
                 <div>
                   <label className="text-sm font-medium mb-1 block">Investments</label>
-                  <Input type="number" placeholder="Dividends, interest, etc." defaultValue="800" />
+                  <Input type="number" placeholder={`Dividends, interest, etc. in ${currency}`} defaultValue="800" />
                 </div>
                 <div>
                   <label className="text-sm font-medium mb-1 block">Other Income</label>
-                  <Input type="number" placeholder="Rental, gifts, etc." defaultValue="0" />
+                  <Input type="number" placeholder={`Rental, gifts, etc. in ${currency}`} defaultValue="0" />
                 </div>
                 <Button className="w-full mt-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700">
                   Update Income
@@ -128,31 +132,31 @@ const FinancialPlanner = () => {
               <div className="space-y-4">
                 <div>
                   <label className="text-sm font-medium mb-1 block">Housing</label>
-                  <Input type="number" placeholder="Rent/mortgage, utilities, etc." defaultValue="2200" />
+                  <Input type="number" placeholder={`Rent/mortgage, utilities, etc. in ${currency}`} defaultValue="2200" />
                 </div>
                 <div>
                   <label className="text-sm font-medium mb-1 block">Transportation</label>
-                  <Input type="number" placeholder="Car payment, gas, transit, etc." defaultValue="450" />
+                  <Input type="number" placeholder={`Car payment, gas, transit, etc. in ${currency}`} defaultValue="450" />
                 </div>
                 <div>
                   <label className="text-sm font-medium mb-1 block">Food & Groceries</label>
-                  <Input type="number" placeholder="Groceries, dining out, etc." defaultValue="800" />
+                  <Input type="number" placeholder={`Groceries, dining out, etc. in ${currency}`} defaultValue="800" />
                 </div>
                 <div>
                   <label className="text-sm font-medium mb-1 block">Insurance</label>
-                  <Input type="number" placeholder="Health, auto, etc." defaultValue="350" />
+                  <Input type="number" placeholder={`Health, auto, etc. in ${currency}`} defaultValue="350" />
                 </div>
                 <div>
                   <label className="text-sm font-medium mb-1 block">Entertainment</label>
-                  <Input type="number" placeholder="Streaming, hobbies, etc." defaultValue="250" />
+                  <Input type="number" placeholder={`Streaming, hobbies, etc. in ${currency}`} defaultValue="250" />
                 </div>
                 <div>
                   <label className="text-sm font-medium mb-1 block">Debt Payments</label>
-                  <Input type="number" placeholder="Student loans, credit cards, etc." defaultValue="600" />
+                  <Input type="number" placeholder={`Student loans, credit cards, etc. in ${currency}`} defaultValue="600" />
                 </div>
                 <div>
                   <label className="text-sm font-medium mb-1 block">Miscellaneous</label>
-                  <Input type="number" placeholder="Other expenses" defaultValue="875" />
+                  <Input type="number" placeholder={`Other expenses in ${currency}`} defaultValue="875" />
                 </div>
                 <Button className="w-full mt-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700">
                   Update Expenses
@@ -173,49 +177,49 @@ const FinancialPlanner = () => {
                 <div>
                   <div className="flex justify-between mb-1">
                     <span className="text-sm font-medium">Housing</span>
-                    <span className="text-sm">$2,200 / $2,500</span>
+                    <span className="text-sm">{formatCurrency(2200, currency)} / {formatCurrency(2500, currency)}</span>
                   </div>
                   <Progress value={88} />
                 </div>
                 <div>
                   <div className="flex justify-between mb-1">
                     <span className="text-sm font-medium">Transportation</span>
-                    <span className="text-sm">$450 / $500</span>
+                    <span className="text-sm">{formatCurrency(450, currency)} / {formatCurrency(500, currency)}</span>
                   </div>
                   <Progress value={90} />
                 </div>
                 <div>
                   <div className="flex justify-between mb-1">
                     <span className="text-sm font-medium">Food & Groceries</span>
-                    <span className="text-sm">$800 / $700</span>
+                    <span className="text-sm">{formatCurrency(800, currency)} / {formatCurrency(700, currency)}</span>
                   </div>
                   <Progress value={114} className="bg-rose-200 dark:bg-rose-800/30" />
                 </div>
                 <div>
                   <div className="flex justify-between mb-1">
                     <span className="text-sm font-medium">Insurance</span>
-                    <span className="text-sm">$350 / $350</span>
+                    <span className="text-sm">{formatCurrency(350, currency)} / {formatCurrency(350, currency)}</span>
                   </div>
                   <Progress value={100} />
                 </div>
                 <div>
                   <div className="flex justify-between mb-1">
                     <span className="text-sm font-medium">Entertainment</span>
-                    <span className="text-sm">$250 / $300</span>
+                    <span className="text-sm">{formatCurrency(250, currency)} / {formatCurrency(300, currency)}</span>
                   </div>
                   <Progress value={83} />
                 </div>
                 <div>
                   <div className="flex justify-between mb-1">
                     <span className="text-sm font-medium">Debt Payments</span>
-                    <span className="text-sm">$600 / $600</span>
+                    <span className="text-sm">{formatCurrency(600, currency)} / {formatCurrency(600, currency)}</span>
                   </div>
                   <Progress value={100} />
                 </div>
                 <div>
                   <div className="flex justify-between mb-1">
                     <span className="text-sm font-medium">Miscellaneous</span>
-                    <span className="text-sm">$875 / $700</span>
+                    <span className="text-sm">{formatCurrency(875, currency)} / {formatCurrency(700, currency)}</span>
                   </div>
                   <Progress value={125} className="bg-rose-200 dark:bg-rose-800/30" />
                 </div>
@@ -235,7 +239,7 @@ const FinancialPlanner = () => {
                 <div>
                   <div className="flex justify-between mb-1">
                     <span className="text-sm font-medium">Emergency Fund</span>
-                    <span className="text-sm">$15,000 / $25,000</span>
+                    <span className="text-sm">{formatCurrency(15000, currency)} / {formatCurrency(25000, currency)}</span>
                   </div>
                   <Progress value={60} />
                   <p className="text-xs text-muted-foreground mt-1">Target date: August 2025</p>
@@ -243,7 +247,7 @@ const FinancialPlanner = () => {
                 <div>
                   <div className="flex justify-between mb-1">
                     <span className="text-sm font-medium">Pay Off Car Loan</span>
-                    <span className="text-sm">$12,000 / $30,000</span>
+                    <span className="text-sm">{formatCurrency(12000, currency)} / {formatCurrency(30000, currency)}</span>
                   </div>
                   <Progress value={40} />
                   <p className="text-xs text-muted-foreground mt-1">Target date: December 2025</p>
@@ -251,7 +255,7 @@ const FinancialPlanner = () => {
                 <div>
                   <div className="flex justify-between mb-1">
                     <span className="text-sm font-medium">Down Payment</span>
-                    <span className="text-sm">$40,000 / $100,000</span>
+                    <span className="text-sm">{formatCurrency(40000, currency)} / {formatCurrency(100000, currency)}</span>
                   </div>
                   <Progress value={40} />
                   <p className="text-xs text-muted-foreground mt-1">Target date: June 2027</p>
@@ -259,7 +263,7 @@ const FinancialPlanner = () => {
                 <div>
                   <div className="flex justify-between mb-1">
                     <span className="text-sm font-medium">Vacation Fund</span>
-                    <span className="text-sm">$3,500 / $5,000</span>
+                    <span className="text-sm">{formatCurrency(3500, currency)} / {formatCurrency(5000, currency)}</span>
                   </div>
                   <Progress value={70} />
                   <p className="text-xs text-muted-foreground mt-1">Target date: December 2024</p>

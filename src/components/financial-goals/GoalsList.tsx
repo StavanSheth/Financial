@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -9,6 +8,8 @@ import {
   Home, GraduationCap, Plane, Building, Shield, 
   CircleDollarSign, FileQuestion
 } from "lucide-react";
+import { useFinancialSettings } from "@/context/FinancialSettingsContext";
+import { formatCurrency } from "@/utils/currencyUtils";
 
 interface GoalsListProps {
   goals: GoalType[];
@@ -23,6 +24,9 @@ export const GoalsList: React.FC<GoalsListProps> = ({
   onSelectGoal,
   onDeleteGoal
 }) => {
+  const { settings } = useFinancialSettings();
+  const { currency } = settings;
+
   const getGoalIcon = (type: string) => {
     switch (type) {
       case "home":
@@ -81,7 +85,7 @@ export const GoalsList: React.FC<GoalsListProps> = ({
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">
-                    ${goal.currentAmount.toLocaleString()} of ${goal.targetAmount.toLocaleString()}
+                    {formatCurrency(goal.currentAmount, currency)} of {formatCurrency(goal.targetAmount, currency)}
                   </span>
                   <span className="font-medium">{progress.toFixed(0)}%</span>
                 </div>
@@ -89,13 +93,8 @@ export const GoalsList: React.FC<GoalsListProps> = ({
                 <Progress value={progress} className="h-2" />
                 
                 <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>Target: {format(goal.targetDate, "MMM yyyy")}</span>
-                  <span className={`
-                    ${goal.priority === "high" ? "text-destructive" : 
-                      goal.priority === "medium" ? "text-amber-500" : "text-green-500"}
-                  `}>
-                    {goal.priority.charAt(0).toUpperCase() + goal.priority.slice(1)} Priority
-                  </span>
+                  <span>Monthly: {formatCurrency(goal.monthlyContribution, currency)}</span>
+                  <span>Target: {format(new Date(goal.targetDate), "MMM yyyy")}</span>
                 </div>
               </div>
             </div>

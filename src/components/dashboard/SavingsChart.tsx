@@ -1,6 +1,8 @@
 
 import React from "react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { useFinancialSettings } from "@/context/FinancialSettingsContext";
+import { formatCurrency } from "@/utils/currencyUtils";
 
 // Sample data - would come from user's actual data in a real app
 const data = [
@@ -19,6 +21,9 @@ const data = [
 ];
 
 export const SavingsChart: React.FC = () => {
+  const { settings } = useFinancialSettings();
+  const { currency } = settings;
+
   return (
     <ResponsiveContainer width="100%" height="100%">
       <BarChart
@@ -27,14 +32,14 @@ export const SavingsChart: React.FC = () => {
       >
         <CartesianGrid strokeDasharray="3 3" opacity={0.4} />
         <XAxis dataKey="month" />
-        <YAxis />
+        <YAxis tickFormatter={(value) => formatCurrency(value, currency, { notation: 'compact' })} />
         <Tooltip
           contentStyle={{
             backgroundColor: "hsl(var(--card))",
             borderColor: "hsl(var(--border))",
             borderRadius: "var(--radius)",
           }}
-          formatter={(value) => [`$${value}`, undefined]}
+          formatter={(value) => [formatCurrency(Number(value), currency), undefined]}
         />
         <Legend />
         <Bar dataKey="savings" name="Savings" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
