@@ -1,65 +1,55 @@
 
-import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import { currencies } from '@/utils/currencyUtils';
+import React, { createContext, useContext, useState, useEffect } from "react";
 
-type FinancialSettings = {
+export interface FinancialSettings {
   currency: string;
-  inflationRate: number;
-  taxRate: number;
-};
+  locale: string;
+  fireWithdrawalRate: number;
+  annualExpenses: number;
+}
 
-type FinancialSettingsContextType = {
+interface FinancialSettingsContextType {
   settings: FinancialSettings;
-  updateSettings: (newSettings: Partial<FinancialSettings>) => void;
-  setCurrency: (currencyCode: string) => void;
-};
+  updateSettings: (settings: Partial<FinancialSettings>) => void;
+}
 
 const defaultSettings: FinancialSettings = {
-  currency: 'INR',
-  inflationRate: 3.0,
-  taxRate: 25.0,
+  currency: "USD",
+  locale: "en-US",
+  fireWithdrawalRate: 4,
+  annualExpenses: 40000,
 };
 
 const FinancialSettingsContext = createContext<FinancialSettingsContextType>({
   settings: defaultSettings,
   updateSettings: () => {},
-  setCurrency: () => {},
 });
 
 export const useFinancialSettings = () => useContext(FinancialSettingsContext);
 
-export const FinancialSettingsProvider: React.FC<{ children: ReactNode }> = ({ 
-  children 
-}) => {
-  // Initialize from localStorage if available
-  const getInitialSettings = () => {
-    const storedSettings = localStorage.getItem('financialSettings');
-    return storedSettings 
-      ? JSON.parse(storedSettings) 
-      : defaultSettings;
-  };
-  
-  const [settings, setSettings] = useState<FinancialSettings>(getInitialSettings());
-  
-  // Save settings to localStorage whenever they change
-  useEffect(() => {
-    localStorage.setItem('financialSettings', JSON.stringify(settings));
-  }, [settings]);
-  
+export const FinancialSettingsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // Load settings from localStorage if available
+  const [settings, setSettings] = useState<FinancialSettings>(() => {
+    const savedSettings = localStorage.getItem("financialSettings");
+    return savedSettings ? JSON.parse(savedSettings) : defaultSettings;
+  });
+
+  // Update settings and save to localStorage
   const updateSettings = (newSettings: Partial<FinancialSettings>) => {
-    const updatedSettings = { ...settings, ...newSettings };
-    setSettings(updatedSettings);
+    setSettings((prev) => {
+      const updated = { ...prev, ...newSettings };
+      localStorage.setItem("financialSettings", JSON.stringify(updated));
+      return updated;
+    });
   };
-  
-  // Convenience method for updating just the currency
-  const setCurrency = (currencyCode: string) => {
-    if (currencies[currencyCode]) {
-      updateSettings({ currency: currencyCode });
-    }
-  };
-  
+
+  // Effect to save settings to localStorage whenever they change
+  useEffect(() => {
+    localStorage.setItem("financialSettings", JSON.stringify(settings));
+  }, [settings]);
+
   return (
-    <FinancialSettingsContext.Provider value={{ settings, updateSettings, setCurrency }}>
+    <FinancialSettingsContext.Provider value={{ settings, updateSettings }}>
       {children}
     </FinancialSettingsContext.Provider>
   );

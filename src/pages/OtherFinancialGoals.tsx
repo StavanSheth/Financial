@@ -1,345 +1,413 @@
-import React, { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { GoalType, FireImpactType } from "@/types/goals";
-import { GoalForm } from "@/components/financial-goals/GoalForm";
-import { GoalsList } from "@/components/financial-goals/GoalsList";
-import { GoalBreakdownChart } from "@/components/financial-goals/GoalBreakdownChart";
-import { GoalTimelineChart } from "@/components/financial-goals/GoalTimelineChart";
-import { GoalImpactAnalysis } from "@/components/financial-goals/GoalImpactAnalysis";
-import { GoalSensitivityAnalysis } from "@/components/financial-goals/GoalSensitivityAnalysis";
-import { useToast } from "@/components/ui/use-toast";
-import { useFinancialSettings } from "@/context/FinancialSettingsContext";
 
-const OtherFinancialGoals = () => {
-  const { toast } = useToast();
+import React, { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Plus, PiggyBank, GraduationCap, Car, Home, Luggage, Target, BarChart4 } from "lucide-react";
+import { GoalForm } from "@/components/financial-goals/GoalForm";
+import { GoalType, FireImpactType } from "@/types/goals";
+import { useFinancialSettings } from "@/context/FinancialSettingsContext";
+import { formatCurrency } from "@/utils/currencyUtils";
+import { GoalBreakdownChart } from "@/components/financial-goals/GoalBreakdownChart";
+import { GoalImpactChart } from "@/components/financial-goals/GoalImpactChart";
+import { GoalImpactAnalysis } from "@/components/financial-goals/GoalImpactAnalysis";
+import { GoalTimelineChart } from "@/components/financial-goals/GoalTimelineChart";
+import { GoalSensitivityAnalysis } from "@/components/financial-goals/GoalSensitivityAnalysis";
+import { toast } from "sonner";
+
+export default function OtherFinancialGoals() {
   const { settings } = useFinancialSettings();
-  const { currency } = settings;
-  
+  const [activeGoal, setActiveGoal] = useState<GoalType | null>(null);
   const [goals, setGoals] = useState<GoalType[]>([
     {
       id: "1",
       name: "Home Purchase",
       type: "home",
-      targetAmount: 100000,
-      currentAmount: 25000,
-      monthlyContribution: 1000,
-      targetDate: new Date(2028, 0, 1),
+      targetAmount: 800000,
+      currentAmount: 150000,
+      monthlyContribution: 2000,
+      targetDate: new Date(2028, 5, 15),
       expectedReturn: 5,
       priority: "high",
+      description: "Purchase a family home in the suburbs",
       inflationRate: 3
     },
     {
       id: "2",
-      name: "Children's Education",
+      name: "Child's Education",
       type: "education",
-      targetAmount: 50000,
-      currentAmount: 10000,
+      targetAmount: 250000,
+      currentAmount: 40000,
       monthlyContribution: 500,
-      targetDate: new Date(2030, 0, 1),
+      targetDate: new Date(2032, 8, 1),
       expectedReturn: 7,
       priority: "medium",
-      inflationRate: 5
+      description: "College fund for my daughter",
+      inflationRate: 4
     },
     {
       id: "3",
-      name: "Business Startup",
-      type: "business",
-      targetAmount: 75000,
-      currentAmount: 15000, 
-      monthlyContribution: 750,
-      targetDate: new Date(2027, 0, 1),
-      expectedReturn: 8,
-      priority: "high",
-      inflationRate: 3,
-      riskFactor: 0.7
-    },
-    {
-      id: "4",
       name: "Travel Fund",
       type: "travel",
-      targetAmount: 20000,
+      targetAmount: 25000,
       currentAmount: 5000,
       monthlyContribution: 300,
-      targetDate: new Date(2025, 0, 1),
-      expectedReturn: 4,
-      priority: "low"
-    },
-    {
-      id: "5",
-      name: "Emergency Fund",
-      type: "emergency",
-      targetAmount: 30000,
-      currentAmount: 15000,
-      monthlyContribution: 500,
-      targetDate: new Date(2024, 6, 1),
-      expectedReturn: 2,
-      priority: "medium"
+      targetDate: new Date(2026, 2, 10),
+      expectedReturn: 6,
+      priority: "low",
+      description: "European vacation",
+      inflationRate: 3
     }
   ]);
   
-  const [selectedGoal, setSelectedGoal] = useState<string>(goals[0]?.id || "");
-  const [activeTab, setActiveTab] = useState("overview");
-
-  const calculateYearsToTarget = (goal: GoalType) => {
-    const { targetAmount, currentAmount, monthlyContribution, expectedReturn } = goal;
-    const annualContribution = monthlyContribution * 12;
-    const annualReturnRate = expectedReturn / 100;
-    
-    if (annualReturnRate === 0) {
-      return (targetAmount - currentAmount) / annualContribution;
-    }
-    
-    const yearsToTarget = Math.log(
-      (targetAmount * annualReturnRate - annualContribution * annualReturnRate + annualContribution) / 
-      (currentAmount * annualReturnRate + annualContribution)
-    ) / Math.log(1 + annualReturnRate);
-    
-    return isNaN(yearsToTarget) || !isFinite(yearsToTarget) ? 0 : yearsToTarget;
+  // Calculate FIRE impact of goals
+  const fireImpact: FireImpactType = {
+    baseline: settings.annualExpenses * (100 / settings.fireWithdrawalRate),
+    adjusted: settings.annualExpenses * (100 / settings.fireWithdrawalRate) + (goals.reduce((sum, goal) => sum + goal.monthlyContribution * 12, 0) * (100 / settings.fireWithdrawalRate)),
+    percentageIncrease: (goals.reduce((sum, goal) => sum + goal.monthlyContribution * 12, 0) * (100 / settings.fireWithdrawalRate)) / (settings.annualExpenses * (100 / settings.fireWithdrawalRate)) * 100,
+    delayYears: (goals.reduce((sum, goal) => sum + goal.monthlyContribution * 12, 0) * (100 / settings.fireWithdrawalRate)) / (settings.annualExpenses * 0.04) * 0.4 // Approximate delay calculation
   };
 
-  const calculateFIREImpact = (): FireImpactType => {
-    const annualExpenses = 40000;
-    const baselineFIRE = annualExpenses * 25;
-    
-    const additionalMonthlyExpenses = goals.reduce((sum, goal) => sum + goal.monthlyContribution, 0);
-    const additionalAnnualExpenses = additionalMonthlyExpenses * 12;
-    
-    const adjustedFIRE = (annualExpenses + additionalAnnualExpenses) * 25;
-    
-    const monthlySavings = 3000;
-    const originalSavingsRate = monthlySavings / (monthlySavings + annualExpenses/12);
-    const newSavingsRate = (monthlySavings - additionalMonthlyExpenses) / 
-                          (monthlySavings - additionalMonthlyExpenses + annualExpenses/12);
-    
-    const delayYears = originalSavingsRate > 0 && newSavingsRate > 0 
-      ? (1/newSavingsRate - 1/originalSavingsRate) * 10
-      : 0;
-    
-    return {
-      baseline: baselineFIRE,
-      adjusted: adjustedFIRE,
-      difference: adjustedFIRE - baselineFIRE,
-      percentageIncrease: ((adjustedFIRE - baselineFIRE) / baselineFIRE) * 100,
-      delayYears: Math.max(0, delayYears)
-    };
+  const handleAddGoal = (newGoal: GoalType) => {
+    setGoals([...goals, newGoal]);
+    toast.success("New financial goal added successfully");
   };
 
-  const addGoal = (goal: GoalType) => {
-    setGoals([...goals, goal]);
-    toast({
-      title: "Goal Added",
-      description: `${goal.name} has been added to your financial goals.`
-    });
-  };
-
-  const updateGoal = (updatedGoal: GoalType) => {
+  const handleUpdateGoal = (updatedGoal: GoalType) => {
     setGoals(goals.map(goal => goal.id === updatedGoal.id ? updatedGoal : goal));
-    toast({
-      title: "Goal Updated",
-      description: `${updatedGoal.name} has been updated successfully.`
-    });
+    setActiveGoal(null);
+    toast.success("Goal updated successfully");
   };
 
-  const deleteGoal = (id: string) => {
-    const goalToDelete = goals.find(g => g.id === id);
+  const handleDeleteGoal = (id: string) => {
     setGoals(goals.filter(goal => goal.id !== id));
-    
-    if (selectedGoal === id && goals.length > 1) {
-      setSelectedGoal(goals.find(goal => goal.id !== id)?.id || "");
+    setActiveGoal(null);
+    toast.success("Goal deleted successfully");
+  };
+
+  // Helper to get icon for goal type
+  const getGoalIcon = (type: string) => {
+    switch (type) {
+      case "home": return <Home className="h-5 w-5" />;
+      case "education": return <GraduationCap className="h-5 w-5" />;
+      case "travel": return <Luggage className="h-5 w-5" />;
+      case "retirement": return <PiggyBank className="h-5 w-5" />;
+      case "vehicle": return <Car className="h-5 w-5" />;
+      default: return <Target className="h-5 w-5" />;
     }
-    
-    toast({
-      title: "Goal Deleted",
-      description: `${goalToDelete?.name || 'Goal'} has been deleted.`
-    });
   };
 
-  const currentGoal = goals.find(g => g.id === selectedGoal) || goals[0];
-  
-  const fireImpact = calculateFIREImpact();
-
-  const handleTabChange = (value: string) => {
-    setActiveTab(value);
+  // Calculate goal progress percentage
+  const calculateProgress = (goal: GoalType) => {
+    return Math.min(Math.round((goal.currentAmount / goal.targetAmount) * 100), 100);
   };
 
-  const formatCurrency = (amount: number, currency: string) => {
-    return amount.toLocaleString(undefined, { style: 'currency', currency });
+  // Calculate years remaining
+  const calculateYearsRemaining = (targetDate: Date) => {
+    const today = new Date();
+    const differenceMs = targetDate.getTime() - today.getTime();
+    const years = differenceMs / (1000 * 60 * 60 * 24 * 365.25);
+    return years.toFixed(1);
   };
 
   return (
-    <div className="container mx-auto space-y-8 py-6 animate-fade-in">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
+    <div className="container mx-auto py-6">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Other Financial Goals</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Financial Goals</h1>
           <p className="text-muted-foreground mt-1">
-            Analyze and track progress of various financial goals and their impact on your FIRE journey
+            Track and manage your financial milestones beyond FIRE
           </p>
         </div>
-        <div className="mt-4 md:mt-0">
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button>Add New Goal</Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[600px]">
-              <DialogHeader>
-                <DialogTitle>Add New Financial Goal</DialogTitle>
-              </DialogHeader>
-              <GoalForm onSubmit={(goal) => addGoal(goal)} />
-            </DialogContent>
-          </Dialog>
-        </div>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button className="mt-4 md:mt-0">
+              <Plus className="mr-2 h-4 w-4" />
+              Add New Goal
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[600px]">
+            <DialogHeader>
+              <DialogTitle>Add New Financial Goal</DialogTitle>
+              <DialogDescription>
+                Define a new financial goal to track alongside your FIRE journey
+              </DialogDescription>
+            </DialogHeader>
+            <GoalForm onSubmit={handleAddGoal} />
+          </DialogContent>
+        </Dialog>
       </div>
-      
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-1">
-          <CardHeader>
-            <CardTitle>Your Financial Goals</CardTitle>
-            <CardDescription>Track and manage your various financial objectives</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <GoalsList 
-              goals={goals} 
-              selectedGoalId={selectedGoal}
-              onSelectGoal={(id) => setSelectedGoal(id)}
-              onDeleteGoal={deleteGoal}
-            />
-          </CardContent>
-        </Card>
-        
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>FIRE Impact Analysis</CardTitle>
-            <CardDescription>How your financial goals affect your path to financial independence</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <GoalImpactAnalysis 
-              fireImpact={fireImpact} 
-              goals={goals}
-              baselineExpenses={40000}
-              currency={currency}
-            />
-          </CardContent>
-        </Card>
-      </div>
-      
-      {currentGoal && (
-        <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
-          <TabsList className="grid grid-cols-4 w-full max-w-2xl">
-            <TabsTrigger value="overview">Goal Overview</TabsTrigger>
-            <TabsTrigger value="timeline">Timeline Analysis</TabsTrigger>
-            <TabsTrigger value="breakdown">Allocation Breakdown</TabsTrigger>
-            <TabsTrigger value="sensitivity">Sensitivity Analysis</TabsTrigger>
-          </TabsList>
-          
-          <TabsContent value="overview">
+
+      <Tabs defaultValue="goals">
+        <TabsList className="mb-6">
+          <TabsTrigger value="goals">Goals List</TabsTrigger>
+          <TabsTrigger value="impact">FIRE Impact</TabsTrigger>
+          <TabsTrigger value="analysis">Goal Analysis</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="goals" className="space-y-6">
+          {goals.length === 0 ? (
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between">
-                <div>
-                  <CardTitle>{currentGoal.name}</CardTitle>
-                  <CardDescription>Detailed analysis and progress</CardDescription>
+              <CardContent className="py-10 text-center">
+                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-muted">
+                  <Target className="h-10 w-10 text-muted-foreground" />
                 </div>
+                <h3 className="mt-4 text-lg font-medium">No Financial Goals</h3>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  You haven't set up any financial goals yet. Add your first goal to start tracking your progress.
+                </p>
                 <Dialog>
                   <DialogTrigger asChild>
-                    <Button variant="outline">Edit Goal</Button>
+                    <Button className="mt-4">
+                      <Plus className="mr-2 h-4 w-4" />
+                      Add Your First Goal
+                    </Button>
                   </DialogTrigger>
                   <DialogContent className="sm:max-w-[600px]">
                     <DialogHeader>
-                      <DialogTitle>Edit {currentGoal.name}</DialogTitle>
+                      <DialogTitle>Add New Financial Goal</DialogTitle>
+                      <DialogDescription>
+                        Define a new financial goal to track alongside your FIRE journey
+                      </DialogDescription>
                     </DialogHeader>
-                    <GoalForm goal={currentGoal} onSubmit={updateGoal} />
+                    <GoalForm onSubmit={handleAddGoal} />
                   </DialogContent>
                 </Dialog>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="border rounded-lg p-4">
-                    <h3 className="text-sm text-muted-foreground mb-1">Target Amount</h3>
-                    <p className="text-2xl font-bold">{formatCurrency(currentGoal.targetAmount, currency)}</p>
-                  </div>
-                  
-                  <div className="border rounded-lg p-4">
-                    <h3 className="text-sm text-muted-foreground mb-1">Current Savings</h3>
-                    <p className="text-2xl font-bold">{formatCurrency(currentGoal.currentAmount, currency)}</p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {((currentGoal.currentAmount / currentGoal.targetAmount) * 100).toFixed(1)}% of target
-                    </p>
-                  </div>
-                  
-                  <div className="border rounded-lg p-4">
-                    <h3 className="text-sm text-muted-foreground mb-1">Monthly Contribution</h3>
-                    <p className="text-2xl font-bold">{formatCurrency(currentGoal.monthlyContribution, currency)}</p>
-                  </div>
-                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+              {goals.map((goal) => (
+                <Card key={goal.id} className="overflow-hidden">
+                  <CardHeader className="flex flex-row items-center gap-2 pb-2">
+                    <div className={`p-2 rounded-md ${
+                      goal.priority === "high" ? "bg-destructive/10 text-destructive" :
+                      goal.priority === "medium" ? "bg-amber-500/10 text-amber-500" :
+                      "bg-green-500/10 text-green-500"
+                    }`}>
+                      {getGoalIcon(goal.type)}
+                    </div>
+                    <div>
+                      <CardTitle>{goal.name}</CardTitle>
+                      <CardDescription>
+                        {calculateYearsRemaining(goal.targetDate)} years to target
+                      </CardDescription>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <div className="flex justify-between text-sm">
+                          <span>Current: {formatCurrency(goal.currentAmount, settings.currency)}</span>
+                          <span>Target: {formatCurrency(goal.targetAmount, settings.currency)}</span>
+                        </div>
+                        <div className="h-2 bg-muted rounded-full overflow-hidden">
+                          <div 
+                            className={`h-full ${
+                              goal.priority === "high" ? "bg-destructive" :
+                              goal.priority === "medium" ? "bg-amber-500" :
+                              "bg-green-500"
+                            }`}
+                            style={{ width: `${calculateProgress(goal)}%` }}
+                          />
+                        </div>
+                        <div className="text-xs text-right text-muted-foreground">
+                          {calculateProgress(goal)}% complete
+                        </div>
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-2 text-sm">
+                        <div className="border rounded-md p-2">
+                          <div className="text-muted-foreground text-xs">Monthly</div>
+                          <div className="font-medium">{formatCurrency(goal.monthlyContribution, settings.currency)}</div>
+                        </div>
+                        <div className="border rounded-md p-2">
+                          <div className="text-muted-foreground text-xs">Expected Return</div>
+                          <div className="font-medium">{goal.expectedReturn}%</div>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                  <CardFooter>
+                    <Button variant="outline" className="w-full" onClick={() => setActiveGoal(goal)}>
+                      View Details
+                    </Button>
+                  </CardFooter>
+                </Card>
+              ))}
+            </div>
+          )}
+          
+          {/* Goal Details Dialog */}
+          {activeGoal && (
+            <Dialog open={!!activeGoal} onOpenChange={(open) => !open && setActiveGoal(null)}>
+              <DialogContent className="sm:max-w-[900px]">
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                    {getGoalIcon(activeGoal.type)}
+                    {activeGoal.name}
+                  </DialogTitle>
+                  <DialogDescription>
+                    {activeGoal.description || `Target Date: ${activeGoal.targetDate.toLocaleDateString()}`}
+                  </DialogDescription>
+                </DialogHeader>
                 
+                <Tabs defaultValue="details">
+                  <TabsList className="mb-4">
+                    <TabsTrigger value="details">Details</TabsTrigger>
+                    <TabsTrigger value="timeline">Timeline</TabsTrigger>
+                    <TabsTrigger value="sensitivity">Sensitivity</TabsTrigger>
+                  </TabsList>
+                  
+                  <TabsContent value="details">
+                    <GoalForm goal={activeGoal} onSubmit={handleUpdateGoal} />
+                  </TabsContent>
+                  
+                  <TabsContent value="timeline">
+                    <div className="h-[300px] mb-4">
+                      <GoalTimelineChart goal={activeGoal} currency={settings.currency} />
+                    </div>
+                  </TabsContent>
+                  
+                  <TabsContent value="sensitivity">
+                    <GoalSensitivityAnalysis goal={activeGoal} currency={settings.currency} />
+                  </TabsContent>
+                </Tabs>
+                
+                <DialogFooter className="flex justify-between">
+                  <Button variant="destructive" onClick={() => handleDeleteGoal(activeGoal.id)}>
+                    Delete Goal
+                  </Button>
+                  <Button variant="outline" onClick={() => setActiveGoal(null)}>
+                    Close
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          )}
+        </TabsContent>
+
+        <TabsContent value="impact">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Goals Breakdown</CardTitle>
+                <CardDescription>Monthly contribution allocation</CardDescription>
+              </CardHeader>
+              <CardContent className="h-[350px]">
+                <GoalBreakdownChart goals={goals} currency={settings.currency} />
+              </CardContent>
+              <CardFooter className="text-sm text-muted-foreground">
+                Total monthly contribution: {formatCurrency(goals.reduce((sum, goal) => sum + goal.monthlyContribution, 0), settings.currency)}
+              </CardFooter>
+            </Card>
+            
+            <Card>
+              <CardHeader>
+                <CardTitle>FIRE Impact</CardTitle>
+                <CardDescription>How your goals affect your FIRE number</CardDescription>
+              </CardHeader>
+              <CardContent className="h-[350px]">
+                <GoalImpactChart 
+                  baselineFIRE={fireImpact.baseline}
+                  goals={goals}
+                  currency={settings.currency}
+                />
+              </CardContent>
+              <CardFooter className="text-sm text-muted-foreground">
+                Your goals increase your FIRE number by {formatCurrency(fireImpact.adjusted - fireImpact.baseline, settings.currency)} ({fireImpact.percentageIncrease.toFixed(1)}%)
+              </CardFooter>
+            </Card>
+          </div>
+          
+          <Card className="mt-6">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BarChart4 className="h-5 w-5" />
+                Detailed FIRE Impact Analysis
+              </CardTitle>
+              <CardDescription>
+                Understand how your financial goals affect your journey to financial independence
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <GoalImpactAnalysis 
+                fireImpact={fireImpact} 
+                goals={goals}
+                baselineExpenses={settings.annualExpenses}
+                currency={settings.currency}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="analysis">
+          <Card>
+            <CardHeader>
+              <CardTitle>Financial Goals Analysis</CardTitle>
+              <CardDescription>Compare and analyze your goals</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="border rounded-lg p-4">
-                    <h3 className="text-sm text-muted-foreground mb-1">Expected Return</h3>
-                    <p className="text-2xl font-bold">{currentGoal.expectedReturn}% annually</p>
-                    {currentGoal.inflationRate && (
-                      <p className="text-xs text-muted-foreground mt-1">
-                        Inflation adjusted: {(currentGoal.expectedReturn - (currentGoal.inflationRate || 0)).toFixed(1)}%
-                      </p>
-                    )}
-                  </div>
-                  
-                  <div className="border rounded-lg p-4">
-                    <h3 className="text-sm text-muted-foreground mb-1">Years to Goal</h3>
-                    <p className="text-2xl font-bold">{calculateYearsToTarget(currentGoal).toFixed(1)} years</p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Target date: {currentGoal.targetDate.toLocaleDateString()}
-                    </p>
-                  </div>
+                  {goals.map((goal) => (
+                    <div key={goal.id} className="border rounded-lg p-4">
+                      <div className="flex justify-between items-start mb-2">
+                        <h3 className="font-medium flex items-center gap-1">
+                          {getGoalIcon(goal.type)}
+                          {goal.name}
+                        </h3>
+                        <span className={`text-xs px-2 py-0.5 rounded-full ${
+                          goal.priority === "high" ? "bg-destructive/10 text-destructive" :
+                          goal.priority === "medium" ? "bg-amber-500/10 text-amber-500" :
+                          "bg-green-500/10 text-green-500"
+                        }`}>
+                          {goal.priority.charAt(0).toUpperCase() + goal.priority.slice(1)}
+                        </span>
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-2 mb-4 text-sm">
+                        <div>
+                          <span className="text-muted-foreground">Target:</span> 
+                          <span className="font-medium ml-1">{formatCurrency(goal.targetAmount, settings.currency)}</span>
+                        </div>
+                        <div>
+                          <span className="text-muted-foreground">Current:</span> 
+                          <span className="font-medium ml-1">{formatCurrency(goal.currentAmount, settings.currency)}</span>
+                        </div>
+                        <div>
+                          <span className="text-muted-foreground">Monthly:</span> 
+                          <span className="font-medium ml-1">{formatCurrency(goal.monthlyContribution, settings.currency)}</span>
+                        </div>
+                        <div>
+                          <span className="text-muted-foreground">Return:</span> 
+                          <span className="font-medium ml-1">{goal.expectedReturn}%</span>
+                        </div>
+                      </div>
+                      
+                      <Button variant="outline" size="sm" className="w-full" onClick={() => setActiveGoal(goal)}>
+                        Analyze Goal
+                      </Button>
+                    </div>
+                  ))}
                 </div>
                 
-                <div className="h-[300px]">
-                  <GoalTimelineChart goal={currentGoal} currency={currency} />
+                <div className="rounded-lg bg-muted p-4">
+                  <h3 className="font-medium mb-2">Goal Optimization Tips</h3>
+                  <ul className="space-y-2 text-sm text-muted-foreground">
+                    <li>• Focus on high-priority goals for better resource allocation</li>
+                    <li>• Review goals quarterly to ensure they remain aligned with your life plans</li>
+                    <li>• Consider increasing contributions to goals with higher expected returns</li>
+                    <li>• Balance short-term and long-term goals for better financial stability</li>
+                    <li>• Adjust your retirement planning to account for your other financial goals</li>
+                  </ul>
                 </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-          
-          <TabsContent value="timeline">
-            <Card>
-              <CardHeader>
-                <CardTitle>Financial Goals Timeline</CardTitle>
-                <CardDescription>Projected completion timeline for all goals</CardDescription>
-              </CardHeader>
-              <CardContent className="h-[400px]">
-                <GoalTimelineChart goal={currentGoal} showAllGoals goals={goals} currency={currency} />
-              </CardContent>
-            </Card>
-          </TabsContent>
-          
-          <TabsContent value="breakdown">
-            <Card>
-              <CardHeader>
-                <CardTitle>Goal Allocation Breakdown</CardTitle>
-                <CardDescription>How your savings are allocated across different goals</CardDescription>
-              </CardHeader>
-              <CardContent className="h-[400px]">
-                <GoalBreakdownChart goals={goals} currency={currency} />
-              </CardContent>
-            </Card>
-          </TabsContent>
-          
-          <TabsContent value="sensitivity">
-            <Card>
-              <CardHeader>
-                <CardTitle>Sensitivity Analysis</CardTitle>
-                <CardDescription>Explore how changes in variables affect your goal achievement</CardDescription>
-              </CardHeader>
-              <CardContent className="h-[400px]">
-                <GoalSensitivityAnalysis goal={currentGoal} />
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-      )}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
-};
-
-export default OtherFinancialGoals;
+}
