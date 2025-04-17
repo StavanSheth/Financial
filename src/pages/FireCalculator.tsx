@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -110,8 +109,8 @@ const FireCalculator = () => {
                 <div className="w-40">
                   <Label>Currency</Label>
                   <CurrencySelector 
-                    value={settings.currency}
-                    onValueChange={(value) => updateSettings({ currency: value })}
+                    className="w-full"
+                    onChange={(value) => updateSettings({ currency: value })}
                   />
                 </div>
               </div>

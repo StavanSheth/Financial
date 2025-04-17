@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -38,7 +37,6 @@ const InsuranceComparison = () => {
     familyMembers: 3
   });
   
-  // Sample insurance plans
   const termLifePlans = [
     {
       id: 1,
@@ -164,7 +162,6 @@ const InsuranceComparison = () => {
     });
   };
   
-  // Adjust premiums based on user inputs
   const getAdjustedTermPlans = () => {
     const ageFactor = formData.age < 30 ? 0.8 : formData.age < 40 ? 1.0 : formData.age < 50 ? 1.3 : formData.age < 60 ? 1.8 : 2.5;
     const smokerFactor = formData.smoker ? 2.0 : 1.0;
@@ -197,16 +194,14 @@ const InsuranceComparison = () => {
   const adjustedTermPlans = getAdjustedTermPlans();
   const adjustedHealthPlans = getAdjustedHealthPlans();
   
-  // Sort plans by premium (low to high)
   const sortedTermPlans = [...adjustedTermPlans].sort((a, b) => a.monthlyPremium - b.monthlyPremium);
   const sortedHealthPlans = [...adjustedHealthPlans].sort((a, b) => a.monthlyPremium - b.monthlyPremium);
 
-  // Generate comparative chart data
   const termChartData = sortedTermPlans.map(plan => ({
     name: plan.provider,
     monthlyPremium: plan.monthlyPremium,
     annualPremium: plan.annualPremium,
-    rating: plan.customerRating * 20 // Convert rating to percentage for chart
+    rating: plan.customerRating * 20
   }));
   
   const healthChartData = sortedHealthPlans.map(plan => ({
@@ -215,7 +210,7 @@ const InsuranceComparison = () => {
     annualPremium: plan.annualPremium,
     deductible: plan.deductible,
     outOfPocketMax: plan.outOfPocketMax,
-    rating: plan.customerRating * 20 // Convert rating to percentage for chart
+    rating: plan.customerRating * 20
   }));
 
   const downloadComparison = () => {
@@ -308,9 +303,9 @@ const InsuranceComparison = () => {
         </div>
         <div className="flex items-center gap-2">
           <CurrencySelector 
-            value={selectedCurrency} 
-            onValueChange={setSelectedCurrency} 
-            className="w-[140px]" 
+            className="w-[140px]"
+            value={selectedCurrency}
+            onValueChange={(value) => setSelectedCurrency(value)}
           />
           <Button 
             variant="outline" 
@@ -581,7 +576,6 @@ const InsuranceComparison = () => {
                 </div>
               </div>
               
-              {/* Premium Comparison Chart */}
               <Card>
                 <CardHeader>
                   <CardTitle>Premium Comparison Chart</CardTitle>
@@ -1010,7 +1004,6 @@ const InsuranceComparison = () => {
                 </div>
               </div>
               
-              {/* Health Insurance Premium Comparison Chart */}
               <Card>
                 <CardHeader>
                   <CardTitle>Health Plan Premium Comparison</CardTitle>

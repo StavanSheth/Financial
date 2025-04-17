@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { currencies } from '@/utils/currencyUtils';
@@ -7,20 +6,31 @@ import { useFinancialSettings } from '@/context/FinancialSettingsContext';
 interface CurrencySelectorProps {
   className?: string;
   onChange?: (value: string) => void;
+  value?: string;
+  onValueChange?: (value: string) => void;
 }
 
-export function CurrencySelector({ className, onChange }: CurrencySelectorProps) {
+export function CurrencySelector({ className, onChange, value, onValueChange }: CurrencySelectorProps) {
   const { settings, updateSettings } = useFinancialSettings();
   
-  const handleValueChange = (value: string) => {
-    updateSettings({ currency: value });
+  const currentValue = value !== undefined ? value : settings.currency;
+  
+  const handleValueChange = (selectedValue: string) => {
+    if (value !== undefined) {
+      if (onValueChange) {
+        onValueChange(selectedValue);
+      }
+    } else {
+      updateSettings({ currency: selectedValue });
+    }
+    
     if (onChange) {
-      onChange(value);
+      onChange(selectedValue);
     }
   };
 
   return (
-    <Select value={settings.currency} onValueChange={handleValueChange}>
+    <Select value={currentValue} onValueChange={handleValueChange}>
       <SelectTrigger className={className}>
         <SelectValue placeholder="Select currency" />
       </SelectTrigger>
