@@ -6,19 +6,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Download, Copy, InfoIcon } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { toast } from "sonner";
+import { formatCurrency } from "@/utils/currencyUtils";
 
-interface ReturnData {
-  fdReturn: number;
-  debtReturn: number;
-  fdTaxRate: number;
-  debtTaxRate: number;
-  investmentAmount: number;
-  duration: number;
+interface FdVsDebtComparisonProps {
+  currency: string;
 }
 
-const FdVsDebtComparison = () => {
+const FdVsDebtComparison: React.FC<FdVsDebtComparisonProps> = ({ currency }) => {
   // Sample data - in a real app this would come from user inputs or API
-  const returnData: ReturnData = {
+  const returnData = {
     fdReturn: 5.45,
     debtReturn: 6.86,
     fdTaxRate: 30,
@@ -40,20 +36,20 @@ const FdVsDebtComparison = () => {
   // Download comparison as text
   const downloadComparison = () => {
     const content = `FD VS DEBT FUND COMPARISON\n\n` +
-      `Investment Amount: ₹${returnData.investmentAmount.toLocaleString()}\n` +
+      `Investment Amount: ${formatCurrency(returnData.investmentAmount, currency)}\n` +
       `Investment Duration: ${returnData.duration} years\n\n` +
       `FIXED DEPOSIT (FD)\n` +
       `Interest Rate: ${returnData.fdReturn.toFixed(2)}%\n` +
       `Tax Rate: ${returnData.fdTaxRate}%\n` +
       `Net Effective Return: ${fdEffectiveReturn.toFixed(2)}%\n` +
-      `Maturity Amount: ₹${Math.round(fdFinalValue).toLocaleString()}\n\n` +
+      `Maturity Amount: ${formatCurrency(Math.round(fdFinalValue), currency)}\n\n` +
       `DEBT FUND\n` +
       `Expected Return: ${returnData.debtReturn.toFixed(2)}%\n` +
       `Tax Rate: ${returnData.debtTaxRate}%\n` +
       `Net Effective Return: ${debtEffectiveReturn.toFixed(2)}%\n` +
-      `Maturity Amount: ₹${Math.round(debtFundFinalValue).toLocaleString()}\n\n` +
+      `Maturity Amount: ${formatCurrency(Math.round(debtFundFinalValue), currency)}\n\n` +
       `COMPARISON\n` +
-      `Absolute Difference: ₹${Math.round(difference).toLocaleString()}\n` +
+      `Absolute Difference: ${formatCurrency(Math.round(difference), currency)}\n` +
       `Percentage Difference: ${percentageDifference.toFixed(2)}%\n`;
     
     const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
@@ -152,7 +148,7 @@ const FdVsDebtComparison = () => {
         <CardHeader className="bg-muted/30">
           <CardTitle className="text-xl">Investment Outcome Comparison</CardTitle>
           <CardDescription>
-            Projected growth of ₹{returnData.investmentAmount.toLocaleString()} over {returnData.duration} years
+            Projected growth of {formatCurrency(returnData.investmentAmount, currency)} over {returnData.duration} years
           </CardDescription>
         </CardHeader>
         <CardContent className="pt-6">
@@ -174,7 +170,7 @@ const FdVsDebtComparison = () => {
               <div className="grid gap-2">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Initial Investment</span>
-                  <span>₹{returnData.investmentAmount.toLocaleString()}</span>
+                  <span>{formatCurrency(returnData.investmentAmount, currency)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Interest Rate</span>
@@ -186,7 +182,7 @@ const FdVsDebtComparison = () => {
                 </div>
                 <div className="flex justify-between font-medium border-t pt-2 mt-2">
                   <span>Maturity Amount</span>
-                  <span>₹{Math.round(fdFinalValue).toLocaleString()}</span>
+                  <span>{formatCurrency(Math.round(fdFinalValue), currency)}</span>
                 </div>
               </div>
             </div>
@@ -208,7 +204,7 @@ const FdVsDebtComparison = () => {
               <div className="grid gap-2">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Initial Investment</span>
-                  <span>₹{returnData.investmentAmount.toLocaleString()}</span>
+                  <span>{formatCurrency(returnData.investmentAmount, currency)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Expected Return</span>
@@ -220,7 +216,7 @@ const FdVsDebtComparison = () => {
                 </div>
                 <div className="flex justify-between font-medium border-t pt-2 mt-2">
                   <span>Maturity Amount</span>
-                  <span>₹{Math.round(debtFundFinalValue).toLocaleString()}</span>
+                  <span>{formatCurrency(Math.round(debtFundFinalValue), currency)}</span>
                 </div>
               </div>
             </div>
@@ -230,7 +226,7 @@ const FdVsDebtComparison = () => {
             <h3 className="font-medium mb-2">Analysis Summary</h3>
             <p className="text-sm mb-4">
               Based on the current rates and tax implications, investing in debt funds would yield 
-              <span className="font-medium text-green-600"> ₹{Math.round(difference).toLocaleString()}</span> more 
+              <span className="font-medium text-green-600"> {formatCurrency(Math.round(difference), currency)}</span> more 
               (<span className="font-medium text-green-600">{percentageDifference.toFixed(2)}%</span> higher return) 
               compared to a fixed deposit over the {returnData.duration}-year period.
             </p>

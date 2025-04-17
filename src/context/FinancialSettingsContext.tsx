@@ -6,6 +6,7 @@ export interface FinancialSettings {
   locale: string;
   fireWithdrawalRate: number;
   annualExpenses: number;
+  inflationRate: number;
 }
 
 interface FinancialSettingsContextType {
@@ -18,6 +19,7 @@ const defaultSettings: FinancialSettings = {
   locale: "en-US",
   fireWithdrawalRate: 4,
   annualExpenses: 40000,
+  inflationRate: 3, // Default inflation rate of 3%
 };
 
 const FinancialSettingsContext = createContext<FinancialSettingsContextType>({

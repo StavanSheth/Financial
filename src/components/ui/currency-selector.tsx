@@ -10,10 +10,10 @@ interface CurrencySelectorProps {
 }
 
 export function CurrencySelector({ className, onChange }: CurrencySelectorProps) {
-  const { settings, setCurrency } = useFinancialSettings();
+  const { settings, updateSettings } = useFinancialSettings();
   
   const handleValueChange = (value: string) => {
-    setCurrency(value);
+    updateSettings({ currency: value });
     if (onChange) {
       onChange(value);
     }

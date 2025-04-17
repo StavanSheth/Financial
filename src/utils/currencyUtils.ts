@@ -44,3 +44,14 @@ export const getCurrencySymbol = (currency: string = "USD"): string => {
   
   return symbols[currency] || currency;
 };
+
+// Define the currencies list for the selector
+export const currencies: Record<string, {symbol: string, name: string}> = {
+  USD: { symbol: "$", name: "US Dollar" },
+  EUR: { symbol: "€", name: "Euro" },
+  GBP: { symbol: "£", name: "British Pound" },
+  INR: { symbol: "₹", name: "Indian Rupee" },
+  JPY: { symbol: "¥", name: "Japanese Yen" },
+  CAD: { symbol: "CAD$", name: "Canadian Dollar" },
+  AUD: { symbol: "A$", name: "Australian Dollar" }
+};
