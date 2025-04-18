@@ -58,4 +58,3 @@ export function CurrencySelector({ className, onChange, value, onValueChange }: 
     </Select>
   );
 }
-

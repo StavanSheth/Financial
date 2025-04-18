@@ -79,4 +79,3 @@ export const currencies: Record<string, {symbol: string, name: string}> = {
   CAD: { symbol: "CAD$", name: "Canadian Dollar" },
   AUD: { symbol: "A$", name: "Australian Dollar" }
 };
-

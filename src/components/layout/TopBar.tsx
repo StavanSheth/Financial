@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Link } from "react-router-dom";
+import { cn } from "@/lib/utils";
 
 interface TopBarProps {
   sidebarOpen: boolean;
@@ -93,7 +94,5 @@ const TopBar: React.FC<TopBarProps> = ({
     </header>
   );
 };
-
-const cn = (...classes: any[]) => classes.filter(Boolean).join(' ');
 
 export default TopBar;
