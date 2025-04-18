@@ -1,16 +1,22 @@
-
 import React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useFinancialSettings } from "@/context/FinancialSettingsContext";
 import { toast } from "sonner";
 import { formatCurrency } from "@/utils/currencyUtils";
+import { CurrencySelector } from "@/components/ui/currency-selector";
+import { UserRound } from "lucide-react";
+
+const profileFormSchema = z.object({
+  name: z.string().min(2, { message: "Name must be at least 2 characters." }),
+  email: z.string().email({ message: "Please enter a valid email address." }),
+  phone: z.string().optional(),
+});
 
 const settingsFormSchema = z.object({
   currency: z.string({
@@ -28,7 +34,16 @@ const settingsFormSchema = z.object({
 export default function Settings() {
   const { settings, updateSettings } = useFinancialSettings();
   
-  const form = useForm<z.infer<typeof settingsFormSchema>>({
+  const profileForm = useForm<z.infer<typeof profileFormSchema>>({
+    resolver: zodResolver(profileFormSchema),
+    defaultValues: {
+      name: "John Doe", // This would come from user context in a real app
+      email: "john@example.com",
+      phone: "",
+    },
+  });
+
+  const settingsForm = useForm<z.infer<typeof settingsFormSchema>>({
     resolver: zodResolver(settingsFormSchema),
     defaultValues: {
       currency: settings.currency,
@@ -37,7 +52,12 @@ export default function Settings() {
     },
   });
 
-  function onSubmit(data: z.infer<typeof settingsFormSchema>) {
+  function onSubmitProfile(data: z.infer<typeof profileFormSchema>) {
+    // Handle profile update
+    toast.success("Profile updated successfully");
+  }
+
+  function onSubmitSettings(data: z.infer<typeof settingsFormSchema>) {
     updateSettings(data);
     toast.success("Settings updated successfully");
   }
@@ -49,36 +69,85 @@ export default function Settings() {
       <div className="grid gap-6">
         <Card>
           <CardHeader>
+            <div className="flex items-center gap-2">
+              <UserRound className="h-5 w-5" />
+              <CardTitle>Profile Information</CardTitle>
+            </div>
+            <CardDescription>
+              Update your personal information
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Form {...profileForm}>
+              <form onSubmit={profileForm.handleSubmit(onSubmitProfile)} className="space-y-6">
+                <FormField
+                  control={profileForm.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Full Name</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={profileForm.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email</FormLabel>
+                      <FormControl>
+                        <Input type="email" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={profileForm.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Phone (optional)</FormLabel>
+                      <FormControl>
+                        <Input type="tel" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <Button type="submit">Update Profile</Button>
+              </form>
+            </Form>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
             <CardTitle>Financial Preferences</CardTitle>
             <CardDescription>
               Customize your financial settings and FIRE parameters
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <Form {...settingsForm}>
+              <form onSubmit={settingsForm.handleSubmit(onSubmitSettings)} className="space-y-6">
                 <FormField
-                  control={form.control}
+                  control={settingsForm.control}
                   name="currency"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Currency</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select a currency" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="USD">US Dollar ($)</SelectItem>
-                          <SelectItem value="EUR">Euro (€)</SelectItem>
-                          <SelectItem value="GBP">British Pound (£)</SelectItem>
-                          <SelectItem value="INR">Indian Rupee (₹)</SelectItem>
-                          <SelectItem value="JPY">Japanese Yen (¥)</SelectItem>
-                          <SelectItem value="CAD">Canadian Dollar (CAD$)</SelectItem>
-                          <SelectItem value="AUD">Australian Dollar (A$)</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <CurrencySelector 
+                        onValueChange={field.onChange} 
+                        value={field.value}
+                      />
                       <FormDescription>
                         This will change the currency displayed throughout the application.
                       </FormDescription>
@@ -88,7 +157,7 @@ export default function Settings() {
                 />
                 
                 <FormField
-                  control={form.control}
+                  control={settingsForm.control}
                   name="fireWithdrawalRate"
                   render={({ field }) => (
                     <FormItem>
@@ -106,7 +175,7 @@ export default function Settings() {
                 />
                 
                 <FormField
-                  control={form.control}
+                  control={settingsForm.control}
                   name="annualExpenses"
                   render={({ field }) => (
                     <FormItem>
