@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -11,6 +10,15 @@ import { Button } from "@/components/ui/button";
 import { useFinancialSettings } from "@/context/FinancialSettingsContext";
 import { toast } from "sonner";
 import { formatCurrency } from "@/utils/currencyUtils";
+import { Separator } from "@/components/ui/separator";
+import { UserRound } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+
+const profileFormSchema = z.object({
+  name: z.string().min(2, { message: "Name must be at least 2 characters." }),
+  email: z.string().email({ message: "Please enter a valid email address." }),
+  bio: z.string().optional(),
+});
 
 const settingsFormSchema = z.object({
   currency: z.string({
@@ -28,7 +36,16 @@ const settingsFormSchema = z.object({
 export default function Settings() {
   const { settings, updateSettings } = useFinancialSettings();
   
-  const form = useForm<z.infer<typeof settingsFormSchema>>({
+  const profileForm = useForm<z.infer<typeof profileFormSchema>>({
+    resolver: zodResolver(profileFormSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      bio: "",
+    },
+  });
+
+  const settingsForm = useForm<z.infer<typeof settingsFormSchema>>({
     resolver: zodResolver(settingsFormSchema),
     defaultValues: {
       currency: settings.currency,
@@ -37,7 +54,11 @@ export default function Settings() {
     },
   });
 
-  function onSubmit(data: z.infer<typeof settingsFormSchema>) {
+  function onProfileSubmit(data: z.infer<typeof profileFormSchema>) {
+    toast.success("Profile updated successfully");
+  }
+
+  function onSettingsSubmit(data: z.infer<typeof settingsFormSchema>) {
     updateSettings(data);
     toast.success("Settings updated successfully");
   }
@@ -48,6 +69,78 @@ export default function Settings() {
       
       <div className="grid gap-6">
         <Card>
+          <CardHeader className="flex flex-row items-center gap-4">
+            <div className="p-2 bg-primary/10 rounded-full">
+              <UserRound className="h-8 w-8 text-primary" />
+            </div>
+            <div>
+              <CardTitle>Profile Information</CardTitle>
+              <CardDescription>
+                Update your personal information
+              </CardDescription>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <Form {...profileForm}>
+              <form onSubmit={profileForm.handleSubmit(onProfileSubmit)} className="space-y-6">
+                <FormField
+                  control={profileForm.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Enter your name" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={profileForm.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email</FormLabel>
+                      <FormControl>
+                        <Input type="email" placeholder="Enter your email" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={profileForm.control}
+                  name="bio"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Bio</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Tell us a bit about yourself" 
+                          className="resize-none" 
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        Brief description for your profile.
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <Button type="submit">Update Profile</Button>
+              </form>
+            </Form>
+          </CardContent>
+        </Card>
+
+        <Separator className="my-4" />
+        
+        <Card>
           <CardHeader>
             <CardTitle>Financial Preferences</CardTitle>
             <CardDescription>
@@ -55,10 +148,10 @@ export default function Settings() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <Form {...settingsForm}>
+              <form onSubmit={settingsForm.handleSubmit(onSettingsSubmit)} className="space-y-6">
                 <FormField
-                  control={form.control}
+                  control={settingsForm.control}
                   name="currency"
                   render={({ field }) => (
                     <FormItem>
@@ -88,7 +181,7 @@ export default function Settings() {
                 />
                 
                 <FormField
-                  control={form.control}
+                  control={settingsForm.control}
                   name="fireWithdrawalRate"
                   render={({ field }) => (
                     <FormItem>
@@ -106,7 +199,7 @@ export default function Settings() {
                 />
                 
                 <FormField
-                  control={form.control}
+                  control={settingsForm.control}
                   name="annualExpenses"
                   render={({ field }) => (
                     <FormItem>
