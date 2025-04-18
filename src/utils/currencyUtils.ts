@@ -2,10 +2,22 @@
 type FormatOptions = {
   notation?: "standard" | "scientific" | "engineering" | "compact";
   maximumFractionDigits?: number;
+  showDualCurrency?: boolean;
+};
+
+// Exchange rate (as of April 2025)
+const USD_TO_INR_RATE = 83.5;
+
+export const convertUSDToINR = (usdAmount: number): number => {
+  return usdAmount * USD_TO_INR_RATE;
+};
+
+export const convertINRToUSD = (inrAmount: number): number => {
+  return inrAmount / USD_TO_INR_RATE;
 };
 
 export const formatCurrency = (amount: number, currency: string = "USD", options: FormatOptions = {}) => {
-  const { notation, maximumFractionDigits = 0 } = options;
+  const { notation, maximumFractionDigits = 0, showDualCurrency = false } = options;
   
   // Set up locales and currency symbols
   const localeMap: Record<string, string> = {
@@ -21,13 +33,25 @@ export const formatCurrency = (amount: number, currency: string = "USD", options
   // Use appropriate locale based on currency
   const locale = localeMap[currency] || "en-US";
   
-  // Format the amount with the specified currency
-  return new Intl.NumberFormat(locale, {
+  const formattedPrimary = new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
     notation,
     maximumFractionDigits,
   }).format(amount);
+
+  if (showDualCurrency && currency === "INR") {
+    const usdAmount = convertINRToUSD(amount);
+    const formattedUSD = new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      notation,
+      maximumFractionDigits: 0,
+    }).format(usdAmount);
+    return `${formattedPrimary} (${formattedUSD})`;
+  }
+
+  return formattedPrimary;
 };
 
 // Helper for currency symbols
@@ -55,3 +79,4 @@ export const currencies: Record<string, {symbol: string, name: string}> = {
   CAD: { symbol: "CAD$", name: "Canadian Dollar" },
   AUD: { symbol: "A$", name: "Australian Dollar" }
 };
+

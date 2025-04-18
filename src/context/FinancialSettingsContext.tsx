@@ -15,10 +15,10 @@ interface FinancialSettingsContextType {
 }
 
 const defaultSettings: FinancialSettings = {
-  currency: "USD",
-  locale: "en-US",
+  currency: "INR",
+  locale: "en-IN",
   fireWithdrawalRate: 4,
-  annualExpenses: 40000,
+  annualExpenses: 3340000, // ₹33.4L (approximately $40,000)
   inflationRate: 3, // Default inflation rate of 3%
 };
 

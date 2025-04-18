@@ -37,22 +37,25 @@ export function CurrencySelector({ className, onChange, value, onValueChange }: 
       </SelectTrigger>
       <SelectContent className="max-h-[400px]">
         <SelectGroup>
-          <SelectLabel>Common Currencies</SelectLabel>
+          <SelectLabel>Primary Currency</SelectLabel>
           <SelectItem value="INR">₹ INR - Indian Rupee</SelectItem>
+        </SelectGroup>
+        <SelectGroup>
+          <SelectLabel>Other Currencies</SelectLabel>
           <SelectItem value="USD">$ USD - US Dollar</SelectItem>
           <SelectItem value="EUR">€ EUR - Euro</SelectItem>
           <SelectItem value="GBP">£ GBP - British Pound</SelectItem>
           <SelectItem value="JPY">¥ JPY - Japanese Yen</SelectItem>
-        </SelectGroup>
-        <SelectGroup>
-          <SelectLabel>All Currencies</SelectLabel>
-          {Object.entries(currencies).map(([code, currency]) => (
-            <SelectItem key={code} value={code}>
-              {currency.symbol} {code} - {currency.name}
-            </SelectItem>
-          ))}
+          {Object.entries(currencies)
+            .filter(([code]) => !['INR', 'USD', 'EUR', 'GBP', 'JPY'].includes(code))
+            .map(([code, currency]) => (
+              <SelectItem key={code} value={code}>
+                {currency.symbol} {code} - {currency.name}
+              </SelectItem>
+            ))}
         </SelectGroup>
       </SelectContent>
     </Select>
   );
 }
+
