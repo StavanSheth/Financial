@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -8,13 +7,19 @@ import { MonteCarloSimulation } from "@/components/analysis/MonteCarloSimulation
 import { useFinancialSettings } from "@/context/FinancialSettingsContext";
 import { formatCurrency } from "@/utils/currencyUtils";
 
+const exchangeRate = 83.5;
+function formatINRWithUSD(amount: number) {
+  const usd = (amount / exchangeRate);
+  return `₹${amount.toLocaleString()} ($${usd.toLocaleString(undefined, {maximumFractionDigits: 0})})`;
+}
+
 export default function Analysis() {
   const { settings } = useFinancialSettings();
   const [monteCarloDemoData] = useState({
-    initialPortfolioValue: 375000,
-    monthlyContribution: 2500,
+    initialPortfolioValue: 375000 * exchangeRate,
+    monthlyContribution: 2500 * exchangeRate,
     yearsToProject: 20,
-    targetAmount: 1250000
+    targetAmount: 1250000 * exchangeRate
   });
 
   return (
@@ -64,15 +69,11 @@ export default function Analysis() {
                   <div className="grid grid-cols-2 gap-2">
                     <div className="border rounded-lg p-3">
                       <div className="text-sm text-muted-foreground">Initial Portfolio</div>
-                      <div className="font-medium text-lg">
-                        {formatCurrency(monteCarloDemoData.initialPortfolioValue, settings.currency)}
-                      </div>
+                      <div className="font-medium text-lg">{formatINRWithUSD(monteCarloDemoData.initialPortfolioValue)}</div>
                     </div>
                     <div className="border rounded-lg p-3">
                       <div className="text-sm text-muted-foreground">Monthly Contribution</div>
-                      <div className="font-medium text-lg">
-                        {formatCurrency(monteCarloDemoData.monthlyContribution, settings.currency)}
-                      </div>
+                      <div className="font-medium text-lg">{formatINRWithUSD(monteCarloDemoData.monthlyContribution)}</div>
                     </div>
                     <div className="border rounded-lg p-3">
                       <div className="text-sm text-muted-foreground">Projection Years</div>
@@ -80,9 +81,7 @@ export default function Analysis() {
                     </div>
                     <div className="border rounded-lg p-3">
                       <div className="text-sm text-muted-foreground">Target Amount</div>
-                      <div className="font-medium text-lg">
-                        {formatCurrency(monteCarloDemoData.targetAmount, settings.currency)}
-                      </div>
+                      <div className="font-medium text-lg">{formatINRWithUSD(monteCarloDemoData.targetAmount)}</div>
                     </div>
                   </div>
                   

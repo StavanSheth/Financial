@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -20,11 +19,16 @@ import {
   DialogDescription
 } from "@/components/ui/dialog";
 
+const exchangeRate = 83.5; // 1 USD = ₹83.5
+function formatINRWithUSD(amount: number) {
+  const usd = (amount / exchangeRate);
+  return `₹${amount.toLocaleString()} ($${usd.toLocaleString(undefined, {maximumFractionDigits: 0})})`;
+}
+
 const Portfolio = () => {
   const { toast } = useToast();
   const [performanceView, setPerformanceView] = useState<"monthly" | "cumulative">("monthly");
   
-  // Sample portfolio data
   const [portfolioData, setPortfolioData] = useState({
     totalValue: 375000,
     returns: {
@@ -43,21 +47,16 @@ const Portfolio = () => {
     ]
   });
 
-  // Handle adding new investment
   const handleAddInvestment = (newInvestment: any) => {
-    // Update total value
     const newTotalValue = portfolioData.totalValue + newInvestment.amount;
     
-    // Calculate new percentages for all investments
     const updatedAllocation = portfolioData.allocation.map(item => ({
       ...item,
       value: (item.amount / newTotalValue) * 100
     }));
     
-    // Add the new investment with its percentage
     newInvestment.value = (newInvestment.amount / newTotalValue) * 100;
     
-    // Update state
     setPortfolioData({
       ...portfolioData,
       totalValue: newTotalValue,
@@ -70,17 +69,13 @@ const Portfolio = () => {
     });
   };
 
-  // Handle removing an investment
   const handleRemoveInvestment = (investmentName: string) => {
-    // Find the investment to remove
     const investmentToRemove = portfolioData.allocation.find(item => item.name === investmentName);
     
     if (!investmentToRemove) return;
     
-    // Calculate new total value
     const newTotalValue = portfolioData.totalValue - investmentToRemove.amount;
     
-    // Filter out the removed investment and recalculate percentages
     const updatedAllocation = portfolioData.allocation
       .filter(item => item.name !== investmentName)
       .map(item => ({
@@ -88,7 +83,6 @@ const Portfolio = () => {
         value: (item.amount / newTotalValue) * 100
       }));
     
-    // Update state
     setPortfolioData({
       ...portfolioData,
       totalValue: newTotalValue,
@@ -121,7 +115,9 @@ const Portfolio = () => {
             <CardTitle className="text-lg font-medium">Total Portfolio Value</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">${portfolioData.totalValue.toLocaleString()}</div>
+            <div className="text-3xl font-bold">
+              {formatINRWithUSD(portfolioData.totalValue)}
+            </div>
             <div className="flex items-center mt-2 text-success-500">
               <span className="text-sm">+{portfolioData.returns.ytd}% YTD</span>
             </div>
@@ -216,7 +212,12 @@ const Portfolio = () => {
                 </Dialog>
               </CardHeader>
               <CardContent>
-                <PortfolioTable data={portfolioData.allocation} />
+                <PortfolioTable
+                  data={portfolioData.allocation.map((item) => ({
+                    ...item,
+                    amountDisplay: formatINRWithUSD(item.amount),
+                  }))}
+                />
               </CardContent>
             </Card>
           </div>
