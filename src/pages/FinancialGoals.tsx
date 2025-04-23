@@ -1,5 +1,4 @@
-
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -15,16 +14,21 @@ import { useFinancialSettings } from "@/context/FinancialSettingsContext";
 import { formatCurrency } from "@/utils/currencyUtils";
 
 const FinancialGoals = () => {
-  const { settings } = useFinancialSettings();
-  // State for financial goals
+  const { settings, updateSettings } = useFinancialSettings();
+  React.useEffect(() => {
+    if (settings.currency !== "INR") {
+      updateSettings({ currency: "INR" });
+    }
+  }, [settings.currency, updateSettings]);
+
   const [goals, setGoals] = useState<GoalType[]>([
     {
       id: "1",
       name: "Home Purchase",
       type: "home",
-      targetAmount: 100000,
-      currentAmount: 25000,
-      monthlyContribution: 1000,
+      targetAmount: 8200000,
+      currentAmount: 2050000,
+      monthlyContribution: 83000,
       targetDate: new Date(2028, 0, 1),
       expectedReturn: 5,
       priority: "high"
@@ -33,9 +37,9 @@ const FinancialGoals = () => {
       id: "2",
       name: "Children's Education",
       type: "education",
-      targetAmount: 50000,
-      currentAmount: 10000,
-      monthlyContribution: 500,
+      targetAmount: 4100000,
+      currentAmount: 820000,
+      monthlyContribution: 41000,
       targetDate: new Date(2030, 0, 1),
       expectedReturn: 7,
       priority: "medium"
@@ -44,9 +48,9 @@ const FinancialGoals = () => {
       id: "3",
       name: "Travel Fund",
       type: "travel",
-      targetAmount: 20000,
-      currentAmount: 5000,
-      monthlyContribution: 300,
+      targetAmount: 1640000,
+      currentAmount: 410000,
+      monthlyContribution: 25000,
       targetDate: new Date(2025, 0, 1),
       expectedReturn: 4,
       priority: "low"
@@ -54,16 +58,10 @@ const FinancialGoals = () => {
   ]);
   const [selectedGoal, setSelectedGoal] = useState<string>(goals[0].id);
 
-  // Calculate years to achieve target
   const calculateYearsToTarget = (goal: GoalType) => {
     const { targetAmount, currentAmount, monthlyContribution, expectedReturn } = goal;
     const annualContribution = monthlyContribution * 12;
     const annualReturnRate = expectedReturn / 100;
-    
-    // Formula: n = log(FV/P * r - c/P * r + c/P) / log(1 + r)
-    // Where: 
-    // n = years, FV = target amount, P = current amount
-    // r = annual return rate, c = annual contribution
     
     if (annualReturnRate === 0) {
       return (targetAmount - currentAmount) / annualContribution;
@@ -77,17 +75,14 @@ const FinancialGoals = () => {
     return isNaN(yearsToTarget) || !isFinite(yearsToTarget) ? 0 : yearsToTarget;
   };
 
-  // Function to add a new goal
   const addGoal = (goal: GoalType) => {
     setGoals([...goals, goal]);
   };
 
-  // Function to update an existing goal
   const updateGoal = (updatedGoal: GoalType) => {
     setGoals(goals.map(goal => goal.id === updatedGoal.id ? updatedGoal : goal));
   };
 
-  // Function to delete a goal
   const deleteGoal = (id: string) => {
     setGoals(goals.filter(goal => goal.id !== id));
     if (selectedGoal === id && goals.length > 1) {
@@ -95,17 +90,13 @@ const FinancialGoals = () => {
     }
   };
 
-  // Calculate impact on FIRE number (simplified calculation)
   const calculateFIREImpact = () => {
-    // Baseline FIRE number (annual expenses * 25, assuming 4% withdrawal rate)
-    const annualExpenses = 40000; // Example value
+    const annualExpenses = 40000;
     const baselineFIRE = annualExpenses * 25;
     
-    // Additional expenses for goals
     const additionalMonthlyExpenses = goals.reduce((sum, goal) => sum + goal.monthlyContribution, 0);
     const additionalAnnualExpenses = additionalMonthlyExpenses * 12;
     
-    // Adjusted FIRE number
     const adjustedFIRE = (annualExpenses + additionalAnnualExpenses) * 25;
     
     return {
@@ -116,10 +107,8 @@ const FinancialGoals = () => {
     };
   };
 
-  // Find the selected goal
   const currentGoal = goals.find(g => g.id === selectedGoal) || goals[0];
   
-  // Calculate FIRE impact
   const fireImpact = calculateFIREImpact();
 
   return (

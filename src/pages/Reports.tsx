@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -12,7 +11,14 @@ import { useFinancialSettings } from "@/context/FinancialSettingsContext";
 import { formatCurrency } from "@/utils/currencyUtils";
 
 const Reports = () => {
-  const { settings } = useFinancialSettings();
+  const { settings, updateSettings } = useFinancialSettings();
+
+  // Force currency to INR if not already
+  React.useEffect(() => {
+    if (settings.currency !== "INR") {
+      updateSettings({ currency: "INR" });
+    }
+  }, [settings.currency, updateSettings]);
   
   return (
     <div className="container mx-auto space-y-8 py-6 animate-fade-in">
@@ -55,39 +61,36 @@ const Reports = () => {
             </div>
           </CardContent>
         </Card>
-        
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-lg font-medium">Monthly Income</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(6500, settings.currency)}</div>
+            <div className="text-2xl font-bold">{formatCurrency(6500 * 83.5, "INR")}</div>
             <div className="flex items-center mt-2 text-success-500">
               <span className="text-xs">After tax</span>
             </div>
           </CardContent>
         </Card>
-        
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-lg font-medium">Monthly Expenses</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(4030, settings.currency)}</div>
+            <div className="text-2xl font-bold">{formatCurrency(4030 * 83.5, "INR")}</div>
             <div className="flex items-center mt-2 text-destructive">
-              <span className="text-xs">+{formatCurrency(230, settings.currency)} from last month</span>
+              <span className="text-xs">+{formatCurrency(230 * 83.5, "INR")} from last month</span>
             </div>
           </CardContent>
         </Card>
-        
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-lg font-medium">Monthly Savings</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(2470, settings.currency)}</div>
+            <div className="text-2xl font-bold">{formatCurrency(2470 * 83.5, "INR")}</div>
             <div className="flex items-center mt-2 text-success-500">
-              <span className="text-xs">{formatCurrency(29640, settings.currency)} annualized</span>
+              <span className="text-xs">{formatCurrency(29640 * 83.5, "INR")} annualized</span>
             </div>
           </CardContent>
         </Card>
@@ -208,7 +211,7 @@ const Reports = () => {
             <Card>
               <CardHeader>
                 <CardTitle>Liabilities</CardTitle>
-                <CardDescription>Current total: {formatCurrency(25000, settings.currency)}</CardDescription>
+                <CardDescription>Current total: {formatCurrency(25000, settings.currency)}</CardHeader>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">

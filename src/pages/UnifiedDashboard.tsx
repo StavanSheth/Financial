@@ -1,5 +1,4 @@
-
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -17,11 +16,10 @@ import { toast } from "sonner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 const UnifiedDashboard = () => {
-  const { settings } = useFinancialSettings();
+  const { settings, updateSettings } = useFinancialSettings();
   const [performanceView, setPerformanceView] = useState<"monthly" | "cumulative">("cumulative");
   const [refreshing, setRefreshing] = useState(false);
   
-  // Sample data - in a real app this would come from your financial context or state
   const portfolioData = {
     totalValue: 375000,
     returns: {
@@ -108,7 +106,12 @@ const UnifiedDashboard = () => {
     regime: "New"
   };
 
-  // Simulate refresh data
+  useEffect(() => {
+    if (settings.currency !== "INR") {
+      updateSettings({ currency: "INR" });
+    }
+  }, [settings.currency, updateSettings]);
+
   const refreshData = () => {
     setRefreshing(true);
     setTimeout(() => {
@@ -117,16 +120,14 @@ const UnifiedDashboard = () => {
     }, 1500);
   };
 
-  // Format currency with settings
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', { 
+    return new Intl.NumberFormat('en-IN', { 
       style: 'currency', 
-      currency: settings.currency,
+      currency: "INR",
       maximumFractionDigits: 0 
     }).format(amount);
   };
 
-  // Download dashboard summary
   const downloadDashboardSummary = () => {
     let content = "FINANCIAL INDEPENDENCE DASHBOARD SUMMARY\n";
     content += "======================================\n\n";
@@ -177,7 +178,6 @@ const UnifiedDashboard = () => {
     toast.success("Dashboard summary downloaded");
   };
 
-  // Copy dashboard summary to clipboard
   const copyDashboardSummary = () => {
     let content = "FINANCIAL INDEPENDENCE DASHBOARD SUMMARY\n\n";
     
@@ -191,7 +191,7 @@ const UnifiedDashboard = () => {
       .then(() => toast.success("Summary copied to clipboard"))
       .catch(() => toast.error("Failed to copy summary"));
   };
-  
+
   return (
     <div className="container mx-auto space-y-8 py-6 animate-fade-in">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
@@ -260,7 +260,6 @@ const UnifiedDashboard = () => {
           <TabsTrigger value="tools">Tool Summary</TabsTrigger>
         </TabsList>
         
-        {/* Main overview tab */}
         <TabsContent value="overview" className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Card className="overflow-hidden">
@@ -329,7 +328,6 @@ const UnifiedDashboard = () => {
           </div>
         </TabsContent>
         
-        {/* Portfolio tab */}
         <TabsContent value="portfolio" className="space-y-4">
           <div className="grid grid-cols-1 gap-4">
             <Card>
@@ -391,7 +389,6 @@ const UnifiedDashboard = () => {
           </div>
         </TabsContent>
         
-        {/* FIRE journey tab */}
         <TabsContent value="fire" className="space-y-4">
           <Card>
             <CardHeader>
@@ -415,9 +412,9 @@ const UnifiedDashboard = () => {
                   <div className="border rounded-lg p-4">
                     <h3 className="text-sm text-muted-foreground mb-1">FIRE Number</h3>
                     <p className="text-xl font-bold">
-                      {new Intl.NumberFormat('en-US', { 
+                      {new Intl.NumberFormat('en-IN', { 
                         style: 'currency', 
-                        currency: settings.currency,
+                        currency: "INR",
                         maximumFractionDigits: 0 
                       }).format(fireData.fireNumber)}
                     </p>
@@ -431,9 +428,9 @@ const UnifiedDashboard = () => {
                   <div className="border rounded-lg p-4">
                     <h3 className="text-sm text-muted-foreground mb-1">Safe Withdrawal</h3>
                     <p className="text-xl font-bold">
-                      {new Intl.NumberFormat('en-US', { 
+                      {new Intl.NumberFormat('en-IN', { 
                         style: 'currency', 
-                        currency: settings.currency,
+                        currency: "INR",
                         maximumFractionDigits: 0 
                       }).format(fireData.annualExpenses)}
                       <span className="text-sm text-muted-foreground">/year</span>
@@ -486,7 +483,6 @@ const UnifiedDashboard = () => {
           </Card>
         </TabsContent>
         
-        {/* Insights tab */}
         <TabsContent value="insights" className="space-y-4">
           <Card>
             <CardHeader>
@@ -559,10 +555,8 @@ const UnifiedDashboard = () => {
           </Card>
         </TabsContent>
         
-        {/* Tools Summary tab */}
         <TabsContent value="tools" className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* FIRE Calculator Summary */}
             <Card>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
@@ -598,7 +592,6 @@ const UnifiedDashboard = () => {
               </CardContent>
             </Card>
             
-            {/* Portfolio Summary */}
             <Card>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
@@ -660,7 +653,6 @@ const UnifiedDashboard = () => {
               </CardContent>
             </Card>
             
-            {/* Financial Planner Summary */}
             <Card>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
@@ -697,7 +689,6 @@ const UnifiedDashboard = () => {
               </CardContent>
             </Card>
             
-            {/* Tax Planner Summary */}
             <Card>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
@@ -743,7 +734,6 @@ const UnifiedDashboard = () => {
               </CardContent>
             </Card>
             
-            {/* Loan & Debt Summary */}
             <Card>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
@@ -788,7 +778,6 @@ const UnifiedDashboard = () => {
               </CardContent>
             </Card>
             
-            {/* Insurance Summary */}
             <Card>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
