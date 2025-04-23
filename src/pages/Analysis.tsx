@@ -11,10 +11,10 @@ import { formatCurrency } from "@/utils/currencyUtils";
 export default function Analysis() {
   const { settings } = useFinancialSettings();
   const [monteCarloDemoData] = useState({
-    initialPortfolioValue: 375000,
-    monthlyContribution: 2500,
+    initialPortfolioValue: 375000 * 83.5,
+    monthlyContribution: 2500 * 83.5,
     yearsToProject: 20,
-    targetAmount: 1250000
+    targetAmount: 1250000 * 83.5,
   });
 
   return (

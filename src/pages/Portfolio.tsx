@@ -19,14 +19,15 @@ import {
   DialogTrigger,
   DialogDescription
 } from "@/components/ui/dialog";
+import { formatCurrency } from "@/utils/currencyUtils";
 
 const Portfolio = () => {
   const { toast } = useToast();
   const [performanceView, setPerformanceView] = useState<"monthly" | "cumulative">("monthly");
-  
-  // Sample portfolio data
+
+  // Sample portfolio data updated to INR
   const [portfolioData, setPortfolioData] = useState({
-    totalValue: 375000,
+    totalValue: 375000 * 83.5,
     returns: {
       overall: 8.2,
       ytd: 4.7,
@@ -35,66 +36,50 @@ const Portfolio = () => {
       fiveYear: 8.2
     },
     allocation: [
-      { name: "US Stocks", value: 50, amount: 187500, color: "#0088FE", risk: 7, return: 9 },
-      { name: "International Stocks", value: 20, amount: 75000, color: "#00C49F", risk: 8, return: 8 },
-      { name: "Bonds", value: 15, amount: 56250, color: "#FFBB28", risk: 3, return: 4 },
-      { name: "Real Estate", value: 10, amount: 37500, color: "#FF8042", risk: 6, return: 7 },
-      { name: "Alternative", value: 5, amount: 18750, color: "#8884d8", risk: 9, return: 10 }
+      { name: "US Stocks", value: 50, amount: 187500 * 83.5, color: "#0088FE", risk: 7, return: 9 },
+      { name: "International Stocks", value: 20, amount: 75000 * 83.5, color: "#00C49F", risk: 8, return: 8 },
+      { name: "Bonds", value: 15, amount: 56250 * 83.5, color: "#FFBB28", risk: 3, return: 4 },
+      { name: "Real Estate", value: 10, amount: 37500 * 83.5, color: "#FF8042", risk: 6, return: 7 },
+      { name: "Alternative", value: 5, amount: 18750 * 83.5, color: "#8884d8", risk: 9, return: 10 }
     ]
   });
 
-  // Handle adding new investment
+  // Handle adding new investment (assume newInvestment.amount is in USD, convert to INR)
   const handleAddInvestment = (newInvestment: any) => {
-    // Update total value
-    const newTotalValue = portfolioData.totalValue + newInvestment.amount;
-    
-    // Calculate new percentages for all investments
+    const newAmountINR = newInvestment.amount * 83.5;
+    const newTotalValue = portfolioData.totalValue + newAmountINR;
     const updatedAllocation = portfolioData.allocation.map(item => ({
       ...item,
       value: (item.amount / newTotalValue) * 100
     }));
-    
-    // Add the new investment with its percentage
-    newInvestment.value = (newInvestment.amount / newTotalValue) * 100;
-    
-    // Update state
+    newInvestment.amount = newAmountINR;
+    newInvestment.value = (newAmountINR / newTotalValue) * 100;
     setPortfolioData({
       ...portfolioData,
       totalValue: newTotalValue,
       allocation: [...updatedAllocation, newInvestment]
     });
-    
     toast({
       title: "Investment added",
-      description: `Added ${newInvestment.name} worth $${newInvestment.amount.toLocaleString()}`
+      description: `Added ${newInvestment.name} worth ${formatCurrency(newAmountINR, "INR")}`
     });
   };
 
-  // Handle removing an investment
   const handleRemoveInvestment = (investmentName: string) => {
-    // Find the investment to remove
     const investmentToRemove = portfolioData.allocation.find(item => item.name === investmentName);
-    
     if (!investmentToRemove) return;
-    
-    // Calculate new total value
     const newTotalValue = portfolioData.totalValue - investmentToRemove.amount;
-    
-    // Filter out the removed investment and recalculate percentages
     const updatedAllocation = portfolioData.allocation
       .filter(item => item.name !== investmentName)
       .map(item => ({
         ...item,
         value: (item.amount / newTotalValue) * 100
       }));
-    
-    // Update state
     setPortfolioData({
       ...portfolioData,
       totalValue: newTotalValue,
       allocation: updatedAllocation
     });
-    
     toast({
       title: "Investment removed",
       description: `Removed ${investmentName} from your portfolio`
@@ -121,7 +106,7 @@ const Portfolio = () => {
             <CardTitle className="text-lg font-medium">Total Portfolio Value</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">${portfolioData.totalValue.toLocaleString()}</div>
+            <div className="text-3xl font-bold">{formatCurrency(portfolioData.totalValue, "INR")}</div>
             <div className="flex items-center mt-2 text-success-500">
               <span className="text-sm">+{portfolioData.returns.ytd}% YTD</span>
             </div>
@@ -207,7 +192,7 @@ const Portfolio = () => {
                               style={{ backgroundColor: item.color }}
                             />
                             <span>{item.name}</span>
-                            <span className="ml-auto">${item.amount.toLocaleString()}</span>
+                            <span className="ml-auto">{formatCurrency(item.amount, "INR")}</span>
                           </div>
                         </Button>
                       ))}
@@ -314,9 +299,9 @@ const Portfolio = () => {
         <TabsContent value="simulation">
           <MonteCarloSimulation 
             initialPortfolioValue={portfolioData.totalValue}
-            monthlyContribution={2500}
+            monthlyContribution={2500 * 83.5}
             yearsToProject={20}
-            targetAmount={1250000}
+            targetAmount={1250000 * 83.5}
             riskProfile="balanced"
           />
         </TabsContent>

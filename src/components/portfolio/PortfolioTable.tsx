@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatCurrency } from "@/utils/currencyUtils";
 
 interface PortfolioTableProps {
   data: {
@@ -45,7 +46,7 @@ export const PortfolioTable: React.FC<PortfolioTableProps> = ({ data }) => {
                 </div>
               </TableCell>
               <TableCell>{item.value}%</TableCell>
-              <TableCell>${item.amount.toLocaleString()}</TableCell>
+              <TableCell>{formatCurrency(item.amount, "INR")}</TableCell>
               <TableCell>{item.return}%</TableCell>
             </TableRow>
           ))}
