@@ -1,4 +1,3 @@
-
 import React from "react";
 import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, Label, ResponsiveContainer, ZAxis } from "recharts";
 import { useFinancialSettings } from "@/context/FinancialSettingsContext";
@@ -54,9 +53,9 @@ export const RiskReturnChart: React.FC<RiskReturnChartProps> = ({ data }) => {
         />
         <Tooltip 
           cursor={{ strokeDasharray: '3 3' }}
-          formatter={(value, name, props) => {
+          formatter={(value: number, name: string, props: any) => {
             if (name === "Portfolio Size") {
-              return [formatCurrency(value, settings.currency), "Amount"];
+              return [formatCurrency(Number(value), settings.currency), "Amount"];
             }
             return [name === "Risk" ? `${value} (volatility)` : `${value}%`, name];
           }}

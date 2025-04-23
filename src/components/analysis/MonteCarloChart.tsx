@@ -1,9 +1,10 @@
-
 import React, { useMemo, useRef } from "react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from "recharts";
 import { Button } from "@/components/ui/button";
 import { Download, Copy } from "lucide-react";
 import { toast } from "sonner";
+import { useFinancialSettings } from "@/context/FinancialSettingsContext";
+import { formatCurrency } from "@/utils/currencyUtils";
 
 interface MonteCarloChartProps {
   initialAmount: number;
@@ -25,6 +26,8 @@ export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
   const chartRef = useRef<HTMLDivElement>(null);
   const simulationCount = 50; // Number of simulations to run
   
+  const { settings } = useFinancialSettings();
+
   const simulationData = useMemo(() => {
     // Generate Monte Carlo simulation data
     const data: any[] = [];
@@ -98,7 +101,7 @@ export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
   // Custom tooltip that shows only the key metrics
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
-      // Get the simulation data for this year
+      // Get simulation data for this year
       const median = payload.find((p: any) => p.dataKey === 'median');
       const p10 = payload.find((p: any) => p.dataKey === 'p10');
       const p90 = payload.find((p: any) => p.dataKey === 'p90');
@@ -106,9 +109,9 @@ export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
       return (
         <div className="bg-card p-3 border shadow-sm rounded-md max-w-xs z-50">
           <p className="font-medium mb-1">Year {label}</p>
-          {median && <p className="text-sm">Median: ${Math.round(median.value).toLocaleString()}</p>}
-          {p10 && <p className="text-xs text-muted-foreground">Lower Range: ${Math.round(p10.value).toLocaleString()}</p>}
-          {p90 && <p className="text-xs text-muted-foreground">Upper Range: ${Math.round(p90.value).toLocaleString()}</p>}
+          {median && <p className="text-sm">Median: {formatCurrency(Math.round(median.value), settings.currency)}</p>}
+          {p10 && <p className="text-xs text-muted-foreground">Lower Range: {formatCurrency(Math.round(p10.value), settings.currency)}</p>}
+          {p90 && <p className="text-xs text-muted-foreground">Upper Range: {formatCurrency(Math.round(p90.value), settings.currency)}</p>}
         </div>
       );
     }
@@ -124,24 +127,17 @@ export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
     return '0';
   };
 
-  // Format y-axis ticks to show in thousands/millions
+  // Format y-axis ticks to show in thousands/millions with INR
   const formatYAxis = (value: number) => {
-    if (value >= 1000000) {
-      return `$${(value / 1000000).toFixed(1)}M`;
-    } else if (value >= 1000) {
-      return `$${(value / 1000).toFixed(0)}k`;
-    }
-    return `$${value}`;
+    return formatCurrency(value, settings.currency, { notation: 'compact', maximumFractionDigits: 1 });
   };
 
-  // Function to download chart data as CSV
+  // download/copy functions: update all $ to INR display
   const downloadChartData = () => {
     let csvContent = "Year,Median,10th Percentile,90th Percentile\n";
-    
     simulationData.forEach(data => {
       csvContent += `${data.year},${Math.round(data.median)},${Math.round(data.p10)},${Math.round(data.p90)}\n`;
     });
-    
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -155,13 +151,12 @@ export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
     toast.success("Downloaded Monte Carlo simulation data");
   };
 
-  // Function to copy chart data to clipboard
   const copyChartData = () => {
     let textContent = "Monte Carlo Simulation Results\n\n";
-    textContent += `Initial Amount: $${formatNumber(initialAmount)}\n`;
-    textContent += `Monthly Contribution: $${formatNumber(monthlyContribution)}\n`;
+    textContent += `Initial Amount: ${formatCurrency(initialAmount, settings.currency)}\n`;
+    textContent += `Monthly Contribution: ${formatCurrency(monthlyContribution, settings.currency)}\n`;
     textContent += `Years: ${years}\n`;
-    textContent += `Target Amount: $${formatNumber(targetAmount)}\n`;
+    textContent += `Target Amount: ${formatCurrency(targetAmount, settings.currency)}\n`;
     textContent += `Expected Return: ${meanReturn}%\n`;
     textContent += `Standard Deviation: ${stdDev}%\n\n`;
     textContent += `Success Probability: ${successProbability.toFixed(1)}%\n\n`;
@@ -171,7 +166,7 @@ export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
     textContent += "------|--------|------------|------------\n";
     
     simulationData.forEach(data => {
-      textContent += `${data.year} | $${formatNumber(Math.round(data.median))} | $${formatNumber(Math.round(data.p10))} | $${formatNumber(Math.round(data.p90))}\n`;
+      textContent += `${data.year} | ${formatCurrency(Math.round(data.median), settings.currency)} | ${formatCurrency(Math.round(data.p10), settings.currency)} | ${formatCurrency(Math.round(data.p90), settings.currency)}\n`;
     });
     
     navigator.clipboard.writeText(textContent)
@@ -190,7 +185,7 @@ export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
         </div>
         <div className="text-right">
           <h3 className="text-sm font-medium">Target Amount</h3>
-          <p className="text-lg font-bold">${formatNumber(targetAmount)}</p>
+          <p className="text-lg font-bold">{formatCurrency(targetAmount, settings.currency)}</p>
         </div>
       </div>
       
