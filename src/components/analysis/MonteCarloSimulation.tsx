@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { MonteCarloChart } from "@/components/analysis/MonteCarloChart";
@@ -8,8 +9,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Info, TrendingUp, TrendingDown, ArrowUp, ArrowDown, Zap } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useFinancialSettings } from "@/context/FinancialSettingsContext";
-import { formatCurrency } from "@/utils/currencyUtils";
 
 interface MonteCarloSimulationProps {
   initialPortfolioValue: number;
@@ -28,8 +27,7 @@ export const MonteCarloSimulation: React.FC<MonteCarloSimulationProps> = ({
   riskProfile = "balanced",
   marketCondition = "neutral"
 }) => {
-  const { settings } = useFinancialSettings();
-
+  // State for user-configurable parameters
   const [portfolioValue, setPortfolioValue] = useState(initialPortfolioValue);
   const [contribution, setContribution] = useState(monthlyContribution);
   const [years, setYears] = useState(yearsToProject);
@@ -38,24 +36,26 @@ export const MonteCarloSimulation: React.FC<MonteCarloSimulationProps> = ({
   const [market, setMarket] = useState<"bear" | "neutral" | "bull">(marketCondition);
   const [dataSource, setDataSource] = useState<"historical" | "dynamic">("historical");
   
+  // Risk profile configurations with adjustments for market conditions
   const riskProfiles = {
     conservative: {
-      meanReturn: getAdjustedReturn(5, market),
-      stdDev: getAdjustedVolatility(8, market),
-      successRate: getAdjustedSuccessRate(72, market)
+      meanReturn: getAdjustedReturn(5, market), // Base: 5% annual average return
+      stdDev: getAdjustedVolatility(8, market),     // Base: 8% standard deviation (volatility)
+      successRate: getAdjustedSuccessRate(72, market) // Base: 72% estimated success rate
     },
     balanced: {
-      meanReturn: getAdjustedReturn(7, market),
-      stdDev: getAdjustedVolatility(12, market),
-      successRate: getAdjustedSuccessRate(84, market)
+      meanReturn: getAdjustedReturn(7, market), // Base: 7% annual average return
+      stdDev: getAdjustedVolatility(12, market),    // Base: 12% standard deviation
+      successRate: getAdjustedSuccessRate(84, market) // Base: 84% estimated success rate
     },
     aggressive: {
-      meanReturn: getAdjustedReturn(9, market),
-      stdDev: getAdjustedVolatility(18, market),
-      successRate: getAdjustedSuccessRate(91, market)
+      meanReturn: getAdjustedReturn(9, market), // Base: 9% annual average return
+      stdDev: getAdjustedVolatility(18, market),    // Base: 18% standard deviation
+      successRate: getAdjustedSuccessRate(91, market) // Base: 91% estimated success rate
     }
   };
 
+  // Helper function to adjust returns based on market condition
   function getAdjustedReturn(baseReturn: number, condition: string): number {
     switch (condition) {
       case "bear": return baseReturn - 2;
@@ -64,6 +64,7 @@ export const MonteCarloSimulation: React.FC<MonteCarloSimulationProps> = ({
     }
   }
 
+  // Helper function to adjust volatility based on market condition
   function getAdjustedVolatility(baseVolatility: number, condition: string): number {
     switch (condition) {
       case "bear": return baseVolatility + 4;
@@ -72,18 +73,21 @@ export const MonteCarloSimulation: React.FC<MonteCarloSimulationProps> = ({
     }
   }
 
+  // Helper function to adjust success rate based on market condition
   function getAdjustedSuccessRate(baseRate: number, condition: string): number {
     switch (condition) {
       case "bear": return baseRate - 15;
-      case "bull": return Math.min(baseRate + 10, 99);
+      case "bull": return Math.min(baseRate + 10, 99); // Cap at 99%
       default: return baseRate;
     }
   }
   
+  // Update market state when the marketCondition prop changes
   React.useEffect(() => {
     setMarket(marketCondition);
   }, [marketCondition]);
   
+  // Get current risk profile
   const currentProfile = riskProfiles[risk];
 
   return (
@@ -349,23 +353,15 @@ export const MonteCarloSimulation: React.FC<MonteCarloSimulationProps> = ({
             <div>
               <p className="text-sm font-medium">Median Portfolio Value</p>
               <p className="text-2xl font-bold">
-                {formatCurrency(
-                  ((portfolioValue * Math.pow((1 + currentProfile.meanReturn/100), years)) + 
+                ${((portfolioValue * Math.pow((1 + currentProfile.meanReturn/100), years)) + 
                   (contribution * 12 * ((Math.pow((1 + currentProfile.meanReturn/100), years) - 1) / 
-                  (currentProfile.meanReturn/100)))),
-                  settings.currency,
-                  { notation: 'compact', maximumFractionDigits: 0 }
-                )}
+                  (currentProfile.meanReturn/100)))).toLocaleString(undefined, {maximumFractionDigits: 0})}
               </p>
             </div>
             <div>
               <p className="text-sm font-medium">Potential Range</p>
               <p className="text-xs text-muted-foreground">
-                {formatCurrency(portfolioValue, settings.currency)} - {formatCurrency(
-                  portfolioValue * Math.pow((1 + currentProfile.meanReturn/100 + currentProfile.stdDev/100), years),
-                  settings.currency,
-                  { notation: 'compact', maximumFractionDigits: 0 }
-                )}
+                ${portfolioValue.toLocaleString()} - ${(portfolioValue * Math.pow((1 + currentProfile.meanReturn/100 + currentProfile.stdDev/100), years)).toLocaleString(undefined, {maximumFractionDigits: 0})}
               </p>
             </div>
           </div>
