@@ -1,8 +1,8 @@
-
 import React from "react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { useFinancialSettings } from "@/context/FinancialSettingsContext";
 import { formatCurrency } from "@/utils/currencyUtils";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 // Sample historical performance data
 const performanceData = [
@@ -41,19 +41,19 @@ const cumulativeData = performanceData.reduce((acc, item, index) => {
   return acc;
 }, [] as any[]);
 
-const CustomTooltip = ({ active, payload, label, currencyCode }: any) => {
+const CustomTooltip = ({ active, payload, label, currencyCode, isMobile }: any) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-card p-3 border shadow-sm rounded-md">
+      <div className="bg-card p-2 sm:p-3 border shadow-sm rounded-md text-xs sm:text-sm">
         <p className="font-medium mb-1">{label}</p>
         {payload.map((entry: any, index: number) => (
           <p 
             key={`tooltip-${index}`} 
-            className="text-sm" 
+            className="text-xs sm:text-sm" 
             style={{ color: entry.color }}
           >
             {entry.name}: {entry.dataKey.includes('Cumulative') 
-              ? formatCurrency(entry.value, currencyCode) 
+              ? formatCurrency(entry.value, currencyCode, { notation: isMobile ? 'compact' : 'standard' }) 
               : `${entry.value}%`}
           </p>
         ))}
@@ -67,6 +67,7 @@ export const HistoricalPerformanceChart: React.FC<{
   viewMode: "monthly" | "cumulative" 
 }> = ({ viewMode }) => {
   const { settings } = useFinancialSettings();
+  const isMobile = useIsMobile();
   const currencyCode = settings?.currency || "INR";
   const data = viewMode === "monthly" ? performanceData : cumulativeData;
   
@@ -74,19 +75,31 @@ export const HistoricalPerformanceChart: React.FC<{
     <ResponsiveContainer width="100%" height={300}>
       <LineChart
         data={data}
-        margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+        margin={isMobile ? 
+          { top: 5, right: 5, left: 0, bottom: 5 } : 
+          { top: 5, right: 30, left: 20, bottom: 5 }
+        }
       >
         <CartesianGrid strokeDasharray="3 3" opacity={0.4} />
-        <XAxis dataKey="month" />
+        <XAxis 
+          dataKey="month" 
+          tick={{ fontSize: isMobile ? 10 : 12 }}
+          interval={isMobile ? 2 : 0} // Show fewer ticks on mobile
+        />
         <YAxis 
           tickFormatter={(value) => 
             viewMode === "monthly" 
               ? `${value}%` 
               : formatCurrency(value, currencyCode, { notation: 'compact' })
-          } 
+          }
+          tick={{ fontSize: isMobile ? 10 : 12 }}
+          width={isMobile ? 35 : 60}
         />
-        <Tooltip content={<CustomTooltip currencyCode={currencyCode} />} />
-        <Legend />
+        <Tooltip content={<CustomTooltip currencyCode={currencyCode} isMobile={isMobile} />} />
+        <Legend 
+          wrapperStyle={{ fontSize: isMobile ? "10px" : "12px", paddingTop: "10px" }}
+          iconSize={isMobile ? 8 : 10}
+        />
         
         {viewMode === "monthly" ? (
           <>
@@ -95,7 +108,8 @@ export const HistoricalPerformanceChart: React.FC<{
               dataKey="portfolioReturn" 
               name="Portfolio" 
               stroke="hsl(var(--primary))" 
-              activeDot={{ r: 8 }} 
+              activeDot={{ r: isMobile ? 5 : 8 }} 
+              strokeWidth={isMobile ? 1.5 : 2}
             />
             <Line 
               type="monotone" 
@@ -103,6 +117,7 @@ export const HistoricalPerformanceChart: React.FC<{
               name="Benchmark (S&P 500)" 
               stroke="hsl(var(--muted-foreground))" 
               strokeDasharray="5 5" 
+              strokeWidth={isMobile ? 1 : 1.5}
             />
           </>
         ) : (
@@ -112,7 +127,8 @@ export const HistoricalPerformanceChart: React.FC<{
               dataKey="portfolioCumulative" 
               name="Portfolio" 
               stroke="hsl(var(--primary))" 
-              activeDot={{ r: 8 }} 
+              activeDot={{ r: isMobile ? 5 : 8 }} 
+              strokeWidth={isMobile ? 1.5 : 2}
             />
             <Line 
               type="monotone" 
@@ -120,6 +136,7 @@ export const HistoricalPerformanceChart: React.FC<{
               name="Benchmark (S&P 500)" 
               stroke="hsl(var(--muted-foreground))" 
               strokeDasharray="5 5" 
+              strokeWidth={isMobile ? 1 : 1.5}
             />
           </>
         )}

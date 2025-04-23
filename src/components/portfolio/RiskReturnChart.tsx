@@ -3,6 +3,7 @@ import React from "react";
 import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, Label, ResponsiveContainer, ZAxis } from "recharts";
 import { useFinancialSettings } from "@/context/FinancialSettingsContext";
 import { formatCurrency } from "@/utils/currencyUtils";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface RiskReturnChartProps {
   data: {
@@ -17,6 +18,7 @@ interface RiskReturnChartProps {
 
 export const RiskReturnChart: React.FC<RiskReturnChartProps> = ({ data }) => {
   const { settings } = useFinancialSettings();
+  const isMobile = useIsMobile();
   
   const formattedData = data.map(item => ({
     name: item.name,
@@ -29,7 +31,10 @@ export const RiskReturnChart: React.FC<RiskReturnChartProps> = ({ data }) => {
   return (
     <ResponsiveContainer width="100%" height="100%">
       <ScatterChart
-        margin={{ top: 20, right: 20, bottom: 20, left: 20 }}
+        margin={isMobile ? 
+          { top: 15, right: 10, bottom: 40, left: 10 } : 
+          { top: 20, right: 20, bottom: 20, left: 20 }
+        }
       >
         <CartesianGrid strokeDasharray="3 3" opacity={0.4} />
         <XAxis 
@@ -37,19 +42,35 @@ export const RiskReturnChart: React.FC<RiskReturnChartProps> = ({ data }) => {
           dataKey="risk" 
           name="Risk" 
           domain={[0, 10]} 
-          label={{ value: "Risk (Volatility)", position: "bottom", offset: 0, fill: "hsl(var(--foreground))" }}
+          tickCount={5}
+          tick={{ fontSize: isMobile ? 10 : 12 }}
+          label={!isMobile ? { 
+            value: "Risk (Volatility)", 
+            position: "bottom", 
+            offset: 0, 
+            fill: "hsl(var(--foreground))",
+            fontSize: 12 
+          } : null}
         />
         <YAxis 
           type="number" 
           dataKey="return" 
           name="Return" 
           domain={[0, 12]}
-          label={{ value: "Expected Return (%)", angle: -90, position: "insideLeft", fill: "hsl(var(--foreground))" }}
+          tickCount={5}
+          tick={{ fontSize: isMobile ? 10 : 12 }}
+          label={!isMobile ? { 
+            value: "Expected Return (%)", 
+            angle: -90, 
+            position: "insideLeft", 
+            fill: "hsl(var(--foreground))",
+            fontSize: 12
+          } : null}
         />
         <ZAxis 
           type="number" 
           dataKey="size" 
-          range={[50, 500]} 
+          range={isMobile ? [30, 250] : [50, 500]} 
           name="Portfolio Size" 
         />
         <Tooltip 
@@ -65,9 +86,11 @@ export const RiskReturnChart: React.FC<RiskReturnChartProps> = ({ data }) => {
             backgroundColor: "hsl(var(--card))",
             borderColor: "hsl(var(--border))",
             borderRadius: "var(--radius)",
+            padding: "6px 10px",
+            fontSize: isMobile ? "10px" : "12px"
           }}
           itemStyle={{ textTransform: 'capitalize' }}
-          wrapperStyle={{ paddingLeft: 20 }}
+          wrapperStyle={{ paddingLeft: isMobile ? 10 : 20 }}
         />
         {formattedData.map((entry, index) => (
           <Scatter 
