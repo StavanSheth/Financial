@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { MonteCarloChart } from "@/components/analysis/MonteCarloChart";
@@ -353,15 +352,19 @@ export const MonteCarloSimulation: React.FC<MonteCarloSimulationProps> = ({
             <div>
               <p className="text-sm font-medium">Median Portfolio Value</p>
               <p className="text-2xl font-bold">
-                ${((portfolioValue * Math.pow((1 + currentProfile.meanReturn/100), years)) + 
-                  (contribution * 12 * ((Math.pow((1 + currentProfile.meanReturn/100), years) - 1) / 
-                  (currentProfile.meanReturn/100)))).toLocaleString(undefined, {maximumFractionDigits: 0})}
+                {formatCurrency(
+                  ((portfolioValue * Math.pow((1 + currentProfile.meanReturn/100), years)) +
+                  (contribution * 12 * ((Math.pow((1 + currentProfile.meanReturn/100), years) - 1) /
+                  (currentProfile.meanReturn/100)))), 
+                  "INR",
+                  { maximumFractionDigits: 0 }
+                )}
               </p>
             </div>
             <div>
               <p className="text-sm font-medium">Potential Range</p>
               <p className="text-xs text-muted-foreground">
-                ${portfolioValue.toLocaleString()} - ${(portfolioValue * Math.pow((1 + currentProfile.meanReturn/100 + currentProfile.stdDev/100), years)).toLocaleString(undefined, {maximumFractionDigits: 0})}
+                {formatCurrency(portfolioValue, "INR", { maximumFractionDigits: 0 })} - {formatCurrency(portfolioValue * Math.pow((1 + currentProfile.meanReturn/100 + currentProfile.stdDev/100), years), "INR", { maximumFractionDigits: 0 })}
               </p>
             </div>
           </div>
@@ -370,3 +373,7 @@ export const MonteCarloSimulation: React.FC<MonteCarloSimulationProps> = ({
     </Card>
   );
 };
+
+function formatCurrency(value: number, currency: string, options?: Intl.NumberFormatOptions): string {
+  return new Intl.NumberFormat('en-IN', options).format(value);
+}
