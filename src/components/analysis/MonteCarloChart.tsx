@@ -1,9 +1,10 @@
-
 import React, { useMemo, useRef } from "react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from "recharts";
 import { Button } from "@/components/ui/button";
 import { Download, Copy } from "lucide-react";
 import { toast } from "sonner";
+import { formatCurrency } from "@/utils/currencyUtils";
+import { useFinancialSettings } from "@/context/FinancialSettingsContext";
 
 interface MonteCarloChartProps {
   initialAmount: number;
@@ -22,6 +23,7 @@ export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
   meanReturn,
   stdDev,
 }) => {
+  const { settings } = useFinancialSettings();
   const chartRef = useRef<HTMLDivElement>(null);
   const simulationCount = 50; // Number of simulations to run
   
@@ -106,32 +108,27 @@ export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
       return (
         <div className="bg-card p-3 border shadow-sm rounded-md max-w-xs z-50">
           <p className="font-medium mb-1">Year {label}</p>
-          {median && <p className="text-sm">Median: ${Math.round(median.value).toLocaleString()}</p>}
-          {p10 && <p className="text-xs text-muted-foreground">Lower Range: ${Math.round(p10.value).toLocaleString()}</p>}
-          {p90 && <p className="text-xs text-muted-foreground">Upper Range: ${Math.round(p90.value).toLocaleString()}</p>}
+          {median && <p className="text-sm">Median: {formatCurrency(Math.round(median.value), 'INR')}</p>}
+          {p10 && <p className="text-xs text-muted-foreground">Lower Range: {formatCurrency(Math.round(p10.value), 'INR')}</p>}
+          {p90 && <p className="text-xs text-muted-foreground">Upper Range: {formatCurrency(Math.round(p90.value), 'INR')}</p>}
         </div>
       );
     }
     return null;
   };
 
-  // Safely format numbers with toLocaleString
+  // Update formatNumber to use INR
   const formatNumber = (value: any): string => {
-    if (value === undefined || value === null) return '0';
+    if (value === undefined || value === null) return '₹0';
     if (typeof value === 'number') {
-      return value.toLocaleString();
+      return formatCurrency(value, 'INR', { notation: 'compact' });
     }
-    return '0';
+    return '₹0';
   };
 
-  // Format y-axis ticks to show in thousands/millions
+  // Update formatYAxis to use INR
   const formatYAxis = (value: number) => {
-    if (value >= 1000000) {
-      return `$${(value / 1000000).toFixed(1)}M`;
-    } else if (value >= 1000) {
-      return `$${(value / 1000).toFixed(0)}k`;
-    }
-    return `$${value}`;
+    return formatCurrency(value, 'INR', { notation: 'compact' });
   };
 
   // Function to download chart data as CSV
@@ -155,13 +152,12 @@ export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
     toast.success("Downloaded Monte Carlo simulation data");
   };
 
-  // Function to copy chart data to clipboard
   const copyChartData = () => {
     let textContent = "Monte Carlo Simulation Results\n\n";
-    textContent += `Initial Amount: $${formatNumber(initialAmount)}\n`;
-    textContent += `Monthly Contribution: $${formatNumber(monthlyContribution)}\n`;
+    textContent += `Initial Amount: ${formatCurrency(initialAmount, 'INR')}\n`;
+    textContent += `Monthly Contribution: ${formatCurrency(monthlyContribution, 'INR')}\n`;
     textContent += `Years: ${years}\n`;
-    textContent += `Target Amount: $${formatNumber(targetAmount)}\n`;
+    textContent += `Target Amount: ${formatCurrency(targetAmount, 'INR')}\n`;
     textContent += `Expected Return: ${meanReturn}%\n`;
     textContent += `Standard Deviation: ${stdDev}%\n\n`;
     textContent += `Success Probability: ${successProbability.toFixed(1)}%\n\n`;
@@ -171,7 +167,7 @@ export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
     textContent += "------|--------|------------|------------\n";
     
     simulationData.forEach(data => {
-      textContent += `${data.year} | $${formatNumber(Math.round(data.median))} | $${formatNumber(Math.round(data.p10))} | $${formatNumber(Math.round(data.p90))}\n`;
+      textContent += `${data.year} | ${formatCurrency(Math.round(data.median), 'INR')} | ${formatCurrency(Math.round(data.p10), 'INR')} | ${formatCurrency(Math.round(data.p90), 'INR')}\n`;
     });
     
     navigator.clipboard.writeText(textContent)
@@ -190,7 +186,7 @@ export const MonteCarloChart: React.FC<MonteCarloChartProps> = ({
         </div>
         <div className="text-right">
           <h3 className="text-sm font-medium">Target Amount</h3>
-          <p className="text-lg font-bold">${formatNumber(targetAmount)}</p>
+          <p className="text-lg font-bold">{formatCurrency(targetAmount, 'INR')}</p>
         </div>
       </div>
       
