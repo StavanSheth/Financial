@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -211,7 +212,7 @@ const Reports = () => {
             <Card>
               <CardHeader>
                 <CardTitle>Liabilities</CardTitle>
-                <CardDescription>Current total: {formatCurrency(25000, settings.currency)}</CardHeader>
+                <CardDescription>Current total: {formatCurrency(25000, settings.currency)}</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
