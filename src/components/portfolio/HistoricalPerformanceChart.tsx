@@ -67,7 +67,7 @@ export const HistoricalPerformanceChart: React.FC<{
   viewMode: "monthly" | "cumulative" 
 }> = ({ viewMode }) => {
   const { settings } = useFinancialSettings();
-  const currencyCode = settings?.currency || "USD";
+  const currencyCode = settings?.currency || "INR";
   const data = viewMode === "monthly" ? performanceData : cumulativeData;
   
   return (

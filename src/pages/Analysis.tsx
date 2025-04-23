@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -15,6 +16,17 @@ export default function Analysis() {
     yearsToProject: 20,
     targetAmount: 1250000 * 83.5,
   });
+
+  // Force currency to INR if not already set
+  React.useEffect(() => {
+    if (settings.currency !== "INR") {
+      // If there's an updateSettings function in the context, use it
+      if ('updateSettings' in useFinancialSettings()) {
+        const { updateSettings } = useFinancialSettings();
+        updateSettings({ currency: "INR" });
+      }
+    }
+  }, [settings]);
 
   return (
     <div className="container mx-auto py-6">

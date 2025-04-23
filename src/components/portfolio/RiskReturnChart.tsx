@@ -1,6 +1,8 @@
 
 import React from "react";
 import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, Label, ResponsiveContainer, ZAxis } from "recharts";
+import { useFinancialSettings } from "@/context/FinancialSettingsContext";
+import { formatCurrency } from "@/utils/currencyUtils";
 
 interface RiskReturnChartProps {
   data: {
@@ -14,6 +16,8 @@ interface RiskReturnChartProps {
 }
 
 export const RiskReturnChart: React.FC<RiskReturnChartProps> = ({ data }) => {
+  const { settings } = useFinancialSettings();
+  
   const formattedData = data.map(item => ({
     name: item.name,
     risk: item.risk,
@@ -50,7 +54,12 @@ export const RiskReturnChart: React.FC<RiskReturnChartProps> = ({ data }) => {
         />
         <Tooltip 
           cursor={{ strokeDasharray: '3 3' }}
-          formatter={(value, name) => [name === "Risk" ? `${value} (volatility)` : `${value}%`, name]}
+          formatter={(value, name, props) => {
+            if (name === "Portfolio Size") {
+              return [formatCurrency(value, settings.currency), "Amount"];
+            }
+            return [name === "Risk" ? `${value} (volatility)` : `${value}%`, name];
+          }}
           labelFormatter={(value) => null}
           contentStyle={{
             backgroundColor: "hsl(var(--card))",

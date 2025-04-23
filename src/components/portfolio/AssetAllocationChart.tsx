@@ -1,6 +1,8 @@
 
 import React from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
+import { useFinancialSettings } from "@/context/FinancialSettingsContext";
+import { formatCurrency } from "@/utils/currencyUtils";
 
 interface AssetAllocationChartProps {
   data: {
@@ -14,6 +16,8 @@ interface AssetAllocationChartProps {
 }
 
 export const AssetAllocationChart: React.FC<AssetAllocationChartProps> = ({ data }) => {
+  const { settings } = useFinancialSettings();
+  
   const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent, index }) => {
     const RADIAN = Math.PI / 180;
     const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
@@ -51,7 +55,10 @@ export const AssetAllocationChart: React.FC<AssetAllocationChartProps> = ({ data
           ))}
         </Pie>
         <Tooltip 
-          formatter={(value, name, props) => [`${value}% ($${props.payload.amount.toLocaleString()})`, name]}
+          formatter={(value, name, props) => [
+            `${value}% (${formatCurrency(props.payload.amount, settings.currency)})`, 
+            name
+          ]}
           contentStyle={{
             backgroundColor: "hsl(var(--card))",
             borderColor: "hsl(var(--border))",
