@@ -77,7 +77,7 @@ export const GoalImpactAnalysis: React.FC<GoalImpactAnalysisProps> = ({
         </div>
       </div>
       
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         {/* FIRE Impact Chart */}
         <div className="h-[300px]">
           <h3 className="text-sm font-medium mb-2">FIRE Number Impact</h3>
@@ -129,7 +129,7 @@ export const GoalImpactAnalysis: React.FC<GoalImpactAnalysisProps> = ({
       
       <div className="border-t pt-4 mt-4">
         <h3 className="text-sm font-medium mb-2">Goal-Specific FIRE Impact</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {goals.map((goal) => {
             const monthlyImpact = goal.monthlyContribution;
             const annualImpact = monthlyImpact * 12;

@@ -54,9 +54,9 @@ export const RiskReturnChart: React.FC<RiskReturnChartProps> = ({ data }) => {
         />
         <Tooltip 
           cursor={{ strokeDasharray: '3 3' }}
-          formatter={(value, name, props) => {
+          formatter={(value: any, name, props) => {
             if (name === "Portfolio Size") {
-              return [formatCurrency(value, settings.currency), "Amount"];
+              return [formatCurrency(Number(value), settings.currency), "Amount"];
             }
             return [name === "Risk" ? `${value} (volatility)` : `${value}%`, name];
           }}

@@ -96,7 +96,7 @@ const FdVsDebtComparison: React.FC<FdVsDebtComparisonProps> = ({ currency }) => 
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
         {/* FD Return Card */}
         <Card className="overflow-hidden border-2 border-blue-900/20 bg-gradient-to-br from-blue-950 to-blue-900">
           <CardHeader className="pb-2">

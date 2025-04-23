@@ -68,7 +68,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       <div className="flex flex-1 overflow-hidden">
         <Sidebar collapsed={sidebarCollapsed} setCollapsed={setSidebarCollapsed} />
         <main className={cn(
-          "flex-1 overflow-y-auto p-4 transition-all duration-300 ease-in-out",
+          "flex-1 overflow-y-auto p-2 sm:p-4 transition-all duration-300 ease-in-out w-full",
           sidebarCollapsed ? "md:ml-16" : "md:ml-64",
           isDarkMode 
             ? "bg-gradient-to-br from-transparent via-slate-800/50 to-slate-700/20" 

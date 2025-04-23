@@ -128,8 +128,9 @@ const Sidebar = ({ collapsed, setCollapsed }: { collapsed: boolean; setCollapsed
   return (
     <aside
       className={cn(
-        "h-screen fixed top-0 left-0 z-20 flex flex-col border-r bg-card transition-all duration-300 ease-in-out",
-        collapsed ? "w-16" : "w-64"
+        "h-screen fixed top-0 left-0 z-20 flex flex-col border-r bg-card shadow-lg transition-all duration-300 ease-in-out",
+        collapsed ? "w-16" : "w-64",
+        isMobile && !collapsed ? "w-full" : ""
       )}
     >
       <div className="flex items-center justify-between px-4 py-2 h-14">

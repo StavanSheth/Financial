@@ -13,6 +13,7 @@ interface CurrencySelectorProps {
 
 export function CurrencySelector({ className, onChange, value, onValueChange }: CurrencySelectorProps) {
   const { settings, updateSettings } = useFinancialSettings();
+  const isMobile = window.innerWidth < 480;
   
   const currentValue = value !== undefined ? value : settings.currency;
   
@@ -35,10 +36,12 @@ export function CurrencySelector({ className, onChange, value, onValueChange }: 
       <SelectTrigger className={className}>
         <SelectValue placeholder="Select currency" />
       </SelectTrigger>
-      <SelectContent className="max-h-[400px]">
+      <SelectContent className="max-h-[400px] z-50">
         <SelectGroup>
           <SelectLabel>Primary Currency</SelectLabel>
-          <SelectItem value="INR">₹ INR - Indian Rupee</SelectItem>
+          <SelectItem value="INR">
+            {isMobile ? "₹ INR" : "₹ INR - Indian Rupee"}
+          </SelectItem>
         </SelectGroup>
         <SelectGroup>
           <SelectLabel>Other Currencies</SelectLabel>

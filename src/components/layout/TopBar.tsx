@@ -28,7 +28,7 @@ const TopBar: React.FC<TopBarProps> = ({
 }) => {
   return (
     <header className={cn(
-      "sticky top-0 z-50 backdrop-blur-sm border-b h-16 flex items-center justify-between px-4 shadow-sm transition-colors duration-300",
+      "sticky top-0 z-50 backdrop-blur-sm border-b h-16 flex items-center justify-between px-2 sm:px-4 shadow-sm transition-colors duration-300",
       isDarkMode
         ? "bg-gradient-to-r from-slate-900 via-slate-900/95 to-slate-800/90 border-slate-700/50"
         : "bg-gradient-to-r from-white/90 via-blue-50/80 to-white/90 border-slate-200/50"
@@ -44,12 +44,12 @@ const TopBar: React.FC<TopBarProps> = ({
           <Menu className="h-5 w-5" />
         </Button>
         <Link to="/dashboard" className={cn(
-          "text-xl font-bold tracking-tight bg-clip-text text-transparent transition-colors duration-300",
+          "text-base sm:text-xl font-bold tracking-tight bg-clip-text text-transparent transition-colors duration-300",
           isDarkMode
             ? "bg-gradient-to-r from-blue-400 to-purple-400"
             : "bg-gradient-to-r from-blue-600 to-purple-600"
         )}>
-          Financial Dashboard
+          {window.innerWidth < 500 ? "FIRE App" : "Financial Dashboard"}
         </Link>
       </div>
 

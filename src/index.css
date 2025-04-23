@@ -5,83 +5,48 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
+    --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
-
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
-
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
-
-    --primary: 220 90% 56%;
+    --primary: 221.2 83.2% 53.3%;
     --primary-foreground: 210 40% 98%;
-
-    --secondary: 160 84% 39%;
+    --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
-
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 46.9%;
-
     --accent: 210 40% 96.1%;
     --accent-foreground: 222.2 47.4% 11.2%;
-
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 221 90% 56%;
-
-    --radius: 0.75rem;
-
-    --sidebar-background: 222.2 47.4% 11.2%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 220 90% 56%;
-    --sidebar-primary-foreground: 210 40% 98%;
-    --sidebar-accent: 217.2 32.6% 17.5%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 217.2 32.6% 17.5%;
-    --sidebar-ring: 224.3 76.3% 48%;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 0.5rem;
   }
 
   .dark {
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
-
     --card: 222.2 84% 4.9%;
     --card-foreground: 210 40% 98%;
-
     --popover: 222.2 84% 4.9%;
     --popover-foreground: 210 40% 98%;
-
-    --primary: 217 91% 60%;
+    --primary: 217.2 91.2% 59.8%;
     --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 160 84% 39%;
+    --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
-
     --muted: 217.2 32.6% 17.5%;
     --muted-foreground: 215 20.2% 65.1%;
-
     --accent: 217.2 32.6% 17.5%;
     --accent-foreground: 210 40% 98%;
-
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
-
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 224.3 76.3% 48%;
-
-    --sidebar-background: 0 0% 10%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 217 91% 60%;
-    --sidebar-primary-foreground: 210 40% 98%;
-    --sidebar-accent: 217.2 32.6% 17.5%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 217.2 32.6% 17.5%;
-    --sidebar-ring: 224.3 76.3% 48%;
   }
 }
 
@@ -89,144 +54,58 @@
   * {
     @apply border-border;
   }
-
   body {
-    @apply bg-gradient-to-b from-background via-background/95 to-background/90 text-foreground min-h-screen;
+    @apply bg-background text-foreground;
   }
 }
 
-@layer components {
-  .stat-card {
-    @apply rounded-lg p-6 bg-gradient-to-tr from-card to-card/90 text-card-foreground shadow-md transition-all hover:shadow-lg hover:-translate-y-1 border;
+/* Custom classes for mobile responsiveness */
+@layer utilities {
+  /* Screen size utility classes */
+  .xs\:inline {
+    @media (min-width: 480px) {
+      display: inline;
+    }
   }
   
-  .financial-card {
-    @apply bg-gradient-to-br from-card to-card/95 border rounded-xl shadow-md p-6 transition-all duration-300 hover:shadow-lg;
+  .xs\:hidden {
+    @media (min-width: 480px) {
+      display: none;
+    }
   }
   
-  .input-field {
-    @apply flex h-10 rounded-md border-2 border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+  .inline.xs\:hidden {
+    @media (min-width: 480px) {
+      display: none;
+    }
   }
   
-  .calculator-label {
-    @apply text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 mb-2;
-  }
-
-  /* Enhanced UI classes */
-  .glass-card {
-    @apply bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm border border-white/30 dark:border-slate-700/30 shadow-lg rounded-xl;
+  /* Improve readability on small screens */
+  .text-responsive {
+    font-size: clamp(0.875rem, 2vw, 1rem);
   }
   
-  .hover-card {
-    @apply transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
+  /* Better spacing for mobile */
+  .p-responsive {
+    padding: clamp(0.5rem, 2vw, 1rem);
   }
   
-  .gradient-heading {
-    @apply bg-gradient-to-r from-primary via-primary/80 to-secondary bg-clip-text text-transparent font-bold;
+  .m-responsive {
+    margin: clamp(0.5rem, 2vw, 1rem);
   }
   
-  .settings-row {
-    @apply p-4 rounded-lg transition-colors duration-200 hover:bg-muted/50 flex items-center gap-3;
+  /* Input fields better on small screens */
+  .input-responsive {
+    max-height: 2.5rem;
+    padding-top: 0.375rem;
+    padding-bottom: 0.375rem;
   }
   
-  /* New enhanced classes */
-  .gradient-border {
-    @apply border-2 border-transparent bg-gradient-to-r from-primary/50 to-secondary/50 bg-origin-border rounded-xl shadow-md;
-  }
-  
-  .gradient-bg {
-    @apply bg-gradient-to-br from-primary/10 to-secondary/10;
-  }
-  
-  .button-glow {
-    @apply relative after:absolute after:inset-0 after:rounded-md after:opacity-0 after:transition-opacity hover:after:opacity-100 after:shadow-[0_0_15px_3px] after:shadow-primary/40;
-  }
-  
-  .fancy-card {
-    @apply bg-gradient-to-b from-white to-muted/30 dark:from-slate-800 dark:to-slate-900/50 backdrop-blur-sm border-t border-white/20 dark:border-white/10 rounded-xl shadow-xl;
-  }
-  
-  .subtle-card {
-    @apply bg-white/40 dark:bg-slate-800/40 backdrop-blur-sm border border-white/30 dark:border-slate-700/30 rounded-lg shadow-sm hover:shadow-md transition-all;
-  }
-  
-  /* Enhanced gradient cards and elements */
-  .gradient-page-bg {
-    @apply bg-gradient-to-br from-background via-background/95 to-muted/40 min-h-screen;
-  }
-  
-  .gradient-card {
-    @apply bg-gradient-to-br from-white/90 to-muted/40 dark:from-slate-800/90 dark:to-slate-900/60 backdrop-blur-sm border border-white/20 dark:border-slate-700/20 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300;
-  }
-  
-  .gradient-section {
-    @apply bg-gradient-to-r from-primary/5 via-primary/10 to-secondary/5 backdrop-blur-sm border border-white/10 dark:border-slate-700/10 rounded-lg p-6;
-  }
-  
-  .gradient-tabs {
-    @apply bg-gradient-to-r from-muted/70 to-muted/50 backdrop-blur-sm p-1 rounded-xl;
-  }
-  
-  .gradient-header {
-    @apply bg-gradient-to-r from-muted/40 via-muted/20 to-transparent backdrop-blur-sm rounded-t-xl border-b border-white/10 dark:border-slate-700/10 p-4;
-  }
-
-  /* New enhanced gradient buttons */
-  .gradient-button-primary {
-    @apply bg-gradient-to-r from-primary to-electric-500 text-white shadow-lg hover:shadow-xl hover:shadow-primary/20 transition-all duration-300;
-  }
-  
-  .gradient-button-secondary {
-    @apply bg-gradient-to-r from-secondary to-mint-500 text-white shadow-lg hover:shadow-xl hover:shadow-secondary/20 transition-all duration-300;
-  }
-  
-  .gradient-button-fire {
-    @apply bg-gradient-to-r from-sunset-500 to-warning-500 text-white shadow-lg hover:shadow-xl hover:shadow-sunset-500/20 transition-all duration-300;
+  /* Better table handling on small screens */
+  .table-responsive {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 }
-
-@keyframes float {
-  0% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-  100% {
-    transform: translateY(0px);
-  }
-}
-
-.animate-float {
-  animation: float 4s ease-in-out infinite;
-}
-
-/* Additional Animations */
-@keyframes pulse-glow {
-  0%, 100% {
-    box-shadow: 0 0 5px 0 rgba(var(--primary-rgb), 0.5);
-  }
-  50% {
-    box-shadow: 0 0 20px 5px rgba(var(--primary-rgb), 0.3);
-  }
-}
-
-.animate-glow {
-  animation: pulse-glow 3s ease-in-out infinite;
-}
-
-@keyframes slide-up {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-slide-up {
-  animation: slide-up 0.5s ease-out forwards;
-}
-

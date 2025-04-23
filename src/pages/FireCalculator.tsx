@@ -82,7 +82,7 @@ const FireCalculator = () => {
   }, [annualExpenses, savingsRate, annualIncome, investmentReturn, currentSavings, currentInvestments, withdrawalRate, inflationRate]);
 
   return (
-    <div className="container mx-auto space-y-8 py-6 animate-fade-in">
+    <div className="container mx-auto space-y-6 sm:space-y-8 py-4 sm:py-6 px-2 sm:px-4 animate-fade-in">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">FIRE Calculator</h1>
         <p className="text-muted-foreground mt-1">
@@ -91,7 +91,7 @@ const FireCalculator = () => {
       </div>
       
       <Tabs defaultValue="calculator">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList className="grid w-full grid-cols-2 text-xs sm:text-sm">
           <TabsTrigger value="calculator">Calculator</TabsTrigger>
           <TabsTrigger value="visualizations">Visualizations</TabsTrigger>
         </TabsList>
@@ -115,7 +115,7 @@ const FireCalculator = () => {
                 </div>
               </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                 <div className="space-y-6">
                   <div className="space-y-2">
                     <Label htmlFor="annualIncome" className="calculator-label">Annual Income ({settings.currency})</Label>

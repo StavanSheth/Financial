@@ -129,7 +129,7 @@ const Index = () => {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
         {tools.map((tool) => (
           <Link to={tool.link} key={tool.id} className="group transition-transform hover:scale-[1.02]">
             <Card className="h-full overflow-hidden border-2 border-transparent transition-all duration-300 hover:shadow-lg hover:border-primary/20 dark:hover:border-primary/30">
