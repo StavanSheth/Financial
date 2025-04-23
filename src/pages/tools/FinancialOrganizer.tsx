@@ -1,10 +1,11 @@
-
 import React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Landmark, CreditCard, Briefcase, Home, FileText, Plus } from "lucide-react";
+
+const toINR = (usd: number) => `₹${(usd * 83.5).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 
 const FinancialOrganizer = () => {
   return (
@@ -47,11 +48,11 @@ const FinancialOrganizer = () => {
                 <dl className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">Principal</dt>
-                    <dd className="font-medium">$320,000</dd>
+                    <dd className="font-medium">{toINR(320000)}</dd>
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">Balance</dt>
-                    <dd className="font-medium">$280,500</dd>
+                    <dd className="font-medium">{toINR(280500)}</dd>
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">Interest Rate</dt>
@@ -59,7 +60,7 @@ const FinancialOrganizer = () => {
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">Monthly Payment</dt>
-                    <dd className="font-medium">$1,482</dd>
+                    <dd className="font-medium">{toINR(1482)}</dd>
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">End Date</dt>
@@ -85,11 +86,11 @@ const FinancialOrganizer = () => {
                 <dl className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">Principal</dt>
-                    <dd className="font-medium">$32,000</dd>
+                    <dd className="font-medium">{toINR(32000)}</dd>
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">Balance</dt>
-                    <dd className="font-medium">$18,750</dd>
+                    <dd className="font-medium">{toINR(18750)}</dd>
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">Interest Rate</dt>
@@ -97,7 +98,7 @@ const FinancialOrganizer = () => {
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">Monthly Payment</dt>
-                    <dd className="font-medium">$586</dd>
+                    <dd className="font-medium">{toINR(586)}</dd>
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">End Date</dt>
@@ -123,11 +124,11 @@ const FinancialOrganizer = () => {
                 <dl className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">Principal</dt>
-                    <dd className="font-medium">$45,000</dd>
+                    <dd className="font-medium">{toINR(45000)}</dd>
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">Balance</dt>
-                    <dd className="font-medium">$28,500</dd>
+                    <dd className="font-medium">{toINR(28500)}</dd>
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">Interest Rate</dt>
@@ -135,7 +136,7 @@ const FinancialOrganizer = () => {
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">Monthly Payment</dt>
-                    <dd className="font-medium">$425</dd>
+                    <dd className="font-medium">{toINR(425)}</dd>
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">End Date</dt>
@@ -167,7 +168,7 @@ const FinancialOrganizer = () => {
                 <CardDescription>Chase Bank</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">$4,850.75</div>
+                <div className="text-2xl font-bold">{toINR(4850.75)}</div>
                 <p className="text-xs text-muted-foreground mt-1">Last updated: Today</p>
                 <div className="flex space-x-2 mt-4">
                   <Button variant="outline" size="sm" className="flex-1">Edit</Button>
@@ -182,7 +183,7 @@ const FinancialOrganizer = () => {
                 <CardDescription>Ally Bank</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">$22,450.00</div>
+                <div className="text-2xl font-bold">{toINR(22450)}</div>
                 <p className="text-xs text-muted-foreground mt-1">Last updated: Yesterday</p>
                 <div className="flex space-x-2 mt-4">
                   <Button variant="outline" size="sm" className="flex-1">Edit</Button>
@@ -197,7 +198,7 @@ const FinancialOrganizer = () => {
                 <CardDescription>Marcus by Goldman Sachs</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">$15,000.00</div>
+                <div className="text-2xl font-bold">{toINR(15000)}</div>
                 <p className="text-xs text-muted-foreground mt-1">Last updated: 3 days ago</p>
                 <div className="flex space-x-2 mt-4">
                   <Button variant="outline" size="sm" className="flex-1">Edit</Button>
@@ -224,7 +225,7 @@ const FinancialOrganizer = () => {
                 <CardDescription>Fidelity</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">$148,750.32</div>
+                <div className="text-2xl font-bold">{toINR(148750.32)}</div>
                 <p className="text-sm text-green-500 mt-1">+8.2% YTD</p>
                 <div className="flex space-x-2 mt-4">
                   <Button variant="outline" size="sm" className="flex-1">Edit</Button>
@@ -239,7 +240,7 @@ const FinancialOrganizer = () => {
                 <CardDescription>Vanguard</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">$42,680.15</div>
+                <div className="text-2xl font-bold">{toINR(42680.15)}</div>
                 <p className="text-sm text-green-500 mt-1">+7.5% YTD</p>
                 <div className="flex space-x-2 mt-4">
                   <Button variant="outline" size="sm" className="flex-1">Edit</Button>
@@ -254,7 +255,7 @@ const FinancialOrganizer = () => {
                 <CardDescription>Charles Schwab</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">$35,410.87</div>
+                <div className="text-2xl font-bold">{toINR(35410.87)}</div>
                 <p className="text-sm text-green-500 mt-1">+6.8% YTD</p>
                 <div className="flex space-x-2 mt-4">
                   <Button variant="outline" size="sm" className="flex-1">Edit</Button>
@@ -287,19 +288,19 @@ const FinancialOrganizer = () => {
                 <dl className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">Purchase Price</dt>
-                    <dd className="font-medium">$350,000</dd>
+                    <dd className="font-medium">{toINR(350000)}</dd>
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">Current Value</dt>
-                    <dd className="font-medium">$425,000</dd>
+                    <dd className="font-medium">{toINR(425000)}</dd>
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">Mortgage Balance</dt>
-                    <dd className="font-medium">$280,500</dd>
+                    <dd className="font-medium">{toINR(280500)}</dd>
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">Equity</dt>
-                    <dd className="font-medium">$144,500</dd>
+                    <dd className="font-medium">{toINR(144500)}</dd>
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">Purchase Date</dt>
