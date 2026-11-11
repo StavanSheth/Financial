@@ -473,6 +473,40 @@ function bindUI() {
     if (e.target.closest("[data-pdf]")) savePdf(e.target.closest("[data-pdf]"));
   });
   $("#historyBtn").addEventListener("click", openHistory);
+  
+  // Theme Toggle Button (Light/Dark Mode synced with Section 1)
+  const themeBtn = $("#themeToggleBtn");
+  if (themeBtn) {
+    const updateThemeIcons = (t) => {
+      const isDark = t !== "light";
+      const sun = $("#themeIconSun");
+      const moon = $("#themeIconMoon");
+      if (sun) sun.style.display = isDark ? "block" : "none";
+      if (moon) moon.style.display = isDark ? "none" : "block";
+    };
+
+    const currentTheme = localStorage.getItem("theme") || "dark";
+    document.documentElement.className = currentTheme;
+    updateThemeIcons(currentTheme);
+
+    themeBtn.addEventListener("click", () => {
+      const isDark = document.documentElement.classList.contains("dark") || !document.documentElement.classList.contains("light");
+      const nextTheme = isDark ? "light" : "dark";
+      document.documentElement.className = nextTheme;
+      localStorage.setItem("theme", nextTheme);
+      updateThemeIcons(nextTheme);
+      window.dispatchEvent(new Event("theme-change"));
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === "theme") {
+        const t = e.newValue || "dark";
+        document.documentElement.className = t;
+        updateThemeIcons(t);
+      }
+    });
+  }
+
   $("#newBtn").addEventListener("click", reset);
   $("#verdictSheet").addEventListener("click", (e) => { if (e.target.id === "verdictSheet" || e.target.closest("[data-close]")) $("#verdictSheet").hidden = true; });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#verdictSheet").hidden = true; });
@@ -658,16 +692,42 @@ function begin(id) {
   chairSays("The council is taking their seats", { dots: true });
 }
 
+function saveLocalSession(s) {
+  try {
+    const list = JSON.parse(localStorage.getItem("roastroom_local_sessions") || "[]");
+    const idx = list.findIndex(x => x.id === s.id);
+    if (idx >= 0) list[idx] = s;
+    else list.unshift(s);
+    localStorage.setItem("roastroom_local_sessions", JSON.stringify(list.slice(0, 30)));
+  } catch (e) {
+    console.warn("Could not save to localStorage:", e);
+  }
+}
+
 function attach(id) {
   begin(id);
+  const sessionEvents = [];
   const es = new EventSource(`/api/stream/${id}`);
   state.es = es;
   es.onmessage = (m) => {
     const ev = JSON.parse(m.data);
-    if (ev.type === "end") { es.close(); refreshUsage(); return; }
+    if (ev.type === "end") {
+      es.close();
+      refreshUsage();
+      saveLocalSession({
+        id,
+        title: state.setup?.topic || "Financial Council Debate",
+        mode: state.setup?.mode || "full",
+        status: "done",
+        date: new Date().toISOString(),
+        events: sessionEvents
+      });
+      return;
+    }
     if (ev.type === "delta") return; // seats speak from their finished cards
     if (ev.type === "usage") return refreshUsage();
     if (ev.type === "seat_error") return toast(`${state.byKey[ev.seat].short} hit an error: ${ev.error}`);
+    sessionEvents.push(ev);
     player.push(ev);
   };
   es.onerror = () => { /* the browser retries; the server replays from the start */ };
@@ -1160,21 +1220,50 @@ function onVerdict(ev) {
 
 // ------------------------------------------------------------- history + replay
 async function openHistory() {
-  const { sessions } = await fetch("/api/sessions").then((x) => x.json());
-  $("#historyList").innerHTML = sessions.length
-    ? sessions.map((s) => `<li><button data-id="${esc(s.id)}"><b>${esc(s.title)}</b><small>${esc(s.id.slice(0, 10))} · ${esc(s.mode)} · ${esc(s.status)}</small></button>${s.status === "done" ? `<a class="pdf" href="/api/sessions/${esc(s.id)}/calculations.pdf" target="_blank" title="Calculations PDF">📊 Calc</a><a class="pdf" href="/api/sessions/${esc(s.id)}/debate.pdf" target="_blank" title="Debate PDF">📜 Debate</a>` : ""}</li>`).join("")
+  let serverSessions = [];
+  try {
+    const res = await fetch("/api/sessions").then((x) => x.json());
+    serverSessions = res.sessions || [];
+  } catch (e) {}
+
+  let localSessions = [];
+  try {
+    localSessions = JSON.parse(localStorage.getItem("roastroom_local_sessions") || "[]");
+  } catch (e) {}
+
+  const seenIds = new Set(serverSessions.map(s => s.id));
+  const mergedSessions = [...serverSessions, ...localSessions.filter(s => !seenIds.has(s.id))];
+
+  $("#historyList").innerHTML = mergedSessions.length
+    ? mergedSessions.map((s) => `<li><button data-id="${esc(s.id)}"><b>${esc(s.title)}</b><small>${esc((s.id||'').slice(0, 10))} · ${esc(s.mode||'full')} · ${esc(s.status||'done')}</small></button>${s.status === "done" ? `<a class="pdf" href="/api/sessions/${esc(s.id)}/calculations.pdf" target="_blank" title="Calculations PDF">📊 Calc</a><a class="pdf" href="/api/sessions/${esc(s.id)}/debate.pdf" target="_blank" title="Debate PDF">📜 Debate</a>` : ""}</li>`).join("")
     : '<li class="muted">No sessions yet. Convene the council once and it shows up here.</li>';
   $$("#historyList button[data-id]").forEach((b) => b.addEventListener("click", () => { $("#historyDialog").close(); replay(b.dataset.id); }));
   $("#historyDialog").showModal();
 }
 
 async function replay(id) {
-  const j = await fetch(`/api/sessions/${encodeURIComponent(id)}`).then((x) => x.json());
-  begin(id);
-  state.replaying = true;
-  for (const ev of j.events) {
-    if (["delta", "usage", "seat_error", "end"].includes(ev.type)) continue;
-    player.push(ev);
+  let j = null;
+  try {
+    j = await fetch(`/api/sessions/${encodeURIComponent(id)}`).then((x) => x.json());
+  } catch (e) {}
+
+  if (!j || !j.events) {
+    try {
+      const localSessions = JSON.parse(localStorage.getItem("roastroom_local_sessions") || "[]");
+      const found = localSessions.find(s => s.id === id);
+      if (found) j = found;
+    } catch (e) {}
+  }
+
+  if (j && j.events) {
+    begin(id);
+    state.replaying = true;
+    for (const ev of j.events) {
+      if (["delta", "usage", "seat_error", "end"].includes(ev.type)) continue;
+      player.push(ev);
+    }
+  } else {
+    toast("Could not replay session events.");
   }
 }
 

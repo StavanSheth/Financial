@@ -11,3 +11,4 @@
     { "source": "/((?!api/|finrobot|roast-room|portraits|brand|vendor|static|app\\.js|styles\\.css|pdf\\.js).*)", "destination": "/index.html" }
   ]
 }
+
