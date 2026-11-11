@@ -43,15 +43,40 @@ const TopBar: React.FC<TopBarProps> = ({
         >
           <Menu className="h-5 w-5" />
         </Button>
-        <Link to="/dashboard" className={cn(
+        <Link to="/" className={cn(
           "text-base sm:text-xl font-bold tracking-tight bg-clip-text text-transparent transition-colors duration-300",
           isDarkMode
             ? "bg-gradient-to-r from-blue-400 to-purple-400"
             : "bg-gradient-to-r from-blue-600 to-purple-600"
         )}>
-          {window.innerWidth < 500 ? "FIRE App" : "Financial Dashboard"}
+          {window.innerWidth < 500 ? "FIRE App" : "Stavan Finance"}
         </Link>
       </div>
+
+      {/* 3-Section Switcher Tabs */}
+      <nav className="hidden lg:flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 shadow-inner">
+        <Link
+          to="/"
+          className="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm border border-slate-200/80 dark:border-slate-700 transition-all"
+        >
+          <span>📊</span>
+          <span>Section 1: Wealth & FIRE</span>
+        </Link>
+        <a
+          href="/finrobot"
+          className="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-white/60 dark:hover:bg-slate-700/50 transition-all"
+        >
+          <span>🔬</span>
+          <span>Section 2: FinRobot Pro</span>
+        </a>
+        <a
+          href="/roast-room"
+          className="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-white/60 dark:hover:bg-slate-700/50 transition-all"
+        >
+          <span>🏛️</span>
+          <span>Section 3: Roast Room</span>
+        </a>
+      </nav>
 
       <div className="flex items-center space-x-2">
         <Button 

@@ -120,13 +120,66 @@ const Index = () => {
 
   return (
     <div className="container mx-auto py-8 animate-fade-in">
-      <div className="text-center mb-10">
+      <div className="text-center mb-8">
         <h1 className="text-4xl font-bold tracking-tight mb-3 bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-400">
-          Financial Tools Dashboard
+          Stavan Finance Ecosystem
         </h1>
         <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-          All the tools you need to plan, track, and achieve your financial goals in one place
+          Comprehensive Wealth Planning, AI Institutional Equity Research, and Persona-Driven Council Debates
         </p>
+      </div>
+
+      {/* 3 Major Sections Showcase */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10">
+        {/* Section 1 */}
+        <div className="p-5 rounded-2xl border-2 border-blue-500/30 bg-gradient-to-b from-blue-500/10 to-transparent relative overflow-hidden shadow-lg shadow-blue-500/5">
+          <div className="flex items-center justify-between mb-3">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/30">SECTION 1 &bull; ACTIVE</span>
+            <span className="text-2xl">📊</span>
+          </div>
+          <h3 className="text-xl font-bold text-foreground mb-1.5">Wealth &amp; FIRE Platform</h3>
+          <p className="text-xs text-muted-foreground mb-4 leading-relaxed">
+            FIRE calculator, Master Financial Planner, Tax Optimizer, Loan Prepayment Analyzer, and Fund Selectors.
+          </p>
+          <div className="flex items-center text-xs font-semibold text-blue-600 dark:text-blue-400">
+            <span>Explore tools below</span> &darr;
+          </div>
+        </div>
+
+        {/* Section 2 */}
+        <a href="/finrobot" className="group p-5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500/40 bg-gradient-to-b from-indigo-500/5 to-transparent hover:bg-indigo-500/10 transition-all duration-300 shadow-sm hover:shadow-lg hover:shadow-indigo-500/10 block">
+          <div className="flex items-center justify-between mb-3">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">SECTION 2</span>
+            <span className="text-2xl">🔬</span>
+          </div>
+          <h3 className="text-xl font-bold text-foreground mb-1.5 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">FinRobot Pro</h3>
+          <p className="text-xs text-muted-foreground mb-4 leading-relaxed">
+            AI-powered quantitative equity research, DCF fair value models, DuPont 3-stage ROE, and ReportLab PDF downloads.
+          </p>
+          <div className="flex items-center text-xs font-semibold text-indigo-600 dark:text-indigo-400 gap-1 group-hover:translate-x-1 transition-transform">
+            <span>Launch FinRobot</span> &rarr;
+          </div>
+        </a>
+
+        {/* Section 3 */}
+        <a href="/roast-room" className="group p-5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-amber-500/40 bg-gradient-to-b from-amber-500/5 to-transparent hover:bg-amber-500/10 transition-all duration-300 shadow-sm hover:shadow-lg hover:shadow-amber-500/10 block">
+          <div className="flex items-center justify-between mb-3">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">SECTION 3</span>
+            <span className="text-2xl">🏛️</span>
+          </div>
+          <h3 className="text-xl font-bold text-foreground mb-1.5 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">Roast Room Council</h3>
+          <p className="text-xs text-muted-foreground mb-4 leading-relaxed">
+            12 legendary investor personas deliberating financial dilemmas with live SSE streaming, 95% VaR &amp; consensus votes.
+          </p>
+          <div className="flex items-center text-xs font-semibold text-amber-600 dark:text-amber-400 gap-1 group-hover:translate-x-1 transition-transform">
+            <span>Convene Council</span> &rarr;
+          </div>
+        </a>
+      </div>
+
+      <div className="flex items-center justify-between mb-4 border-b pb-3">
+        <h2 className="text-xl font-bold tracking-tight">Financial Tools &amp; Calculators</h2>
+        <span className="text-xs text-muted-foreground font-medium">{tools.length} Modules Available</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">

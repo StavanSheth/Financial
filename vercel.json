@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "buildCommand": "vite build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/finrobot", "destination": "/finrobot/index.html" },
+    { "source": "/finrobot/(.*)", "destination": "/finrobot/$1" },
+    { "source": "/roast-room", "destination": "/roast-room/index.html" },
+    { "source": "/roast-room/(.*)", "destination": "/roast-room/$1" },
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/((?!api/|finrobot|roast-room|portraits|brand|vendor|static|app\\.js|styles\\.css|pdf\\.js).*)", "destination": "/index.html" }
+  ]
+}

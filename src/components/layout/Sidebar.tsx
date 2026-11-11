@@ -135,7 +135,7 @@ const Sidebar = ({ collapsed, setCollapsed }: { collapsed: boolean; setCollapsed
     >
       <div className="flex items-center justify-between px-4 py-2 h-14">
         {!collapsed && (
-          <span className="text-lg font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-400">FIRE App</span>
+          <span className="text-lg font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-400">Stavan Finance</span>
         )}
         <button
           onClick={() => setCollapsed(!collapsed)}
@@ -179,6 +179,27 @@ const Sidebar = ({ collapsed, setCollapsed }: { collapsed: boolean; setCollapsed
             </li>
           ))}
         </ul>
+
+        {/* Dedicated Sections 2 & 3 */}
+        <div className="pt-3 mt-3 border-t border-border px-2 space-y-1">
+          {!collapsed && (
+            <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Platform Sections</p>
+          )}
+          <a
+            href="/finrobot"
+            className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground hover:bg-blue-500/10 hover:text-blue-500 transition-colors text-sm font-medium"
+          >
+            <span className="text-base flex-shrink-0">🔬</span>
+            {!collapsed && <span>Section 2: FinRobot</span>}
+          </a>
+          <a
+            href="/roast-room"
+            className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground hover:bg-amber-500/10 hover:text-amber-500 transition-colors text-sm font-medium"
+          >
+            <span className="text-base flex-shrink-0">🏛️</span>
+            {!collapsed && <span>Section 3: Roast Room</span>}
+          </a>
+        </div>
       </nav>
     </aside>
   );

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roast Room</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%230f2334'/><circle cx='16' cy='16' r='7' fill='%2338bdf8'/></svg>" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=9">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-name">Roast Room</span>
+      <a href="/" style="margin-left: 12px; text-decoration: none; font-size: 11px; font-weight: 600; color: #60a5fa; background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3); padding: 4px 10px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px; transition: all 0.2s ease;">
+        📊 Wealth &amp; FIRE (Sec 1)
+      </a>
+      <a href="/finrobot" style="margin-left: 6px; text-decoration: none; font-size: 11px; font-weight: 600; color: #38bdf8; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); padding: 4px 10px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px; transition: all 0.2s ease;">
+        🔬 FinRobot (Sec 2)
+      </a>
+    </div>
+    <ol class="stepper" id="stepper" aria-label="Council progress">
+      <li data-step="setup">Brief</li>
+      <li data-step="round1">Openings</li>
+      <li data-step="cruxes">Fault lines</li>
+      <li data-step="round2">Debate</li>
+      <li data-step="round3">Vote</li>
+      <li data-step="verdict">Verdict</li>
+    </ol>
+    <div class="view-switch" role="tablist" aria-label="View switcher">
+      <button type="button" class="view-tab active" id="viewTableBtn" role="tab" aria-selected="true">Table View</button>
+      <button type="button" class="view-tab" id="viewChatBtn" role="tab" aria-selected="false">Live Chat View</button>
+    </div>
+    <div class="top-actions">
+      <span class="usage" id="usage" title="Tokens used by this app since it started"></span>
+      <button class="ghost" id="guideBtn" type="button">How it works</button>
+      <button class="ghost" id="historyBtn" type="button">Past sessions</button>
+      <button class="ghost" id="newBtn" type="button" hidden>New question</button>
+    </div>
+  </header>
+
+  <div class="topic" id="topic" hidden>
+    <div class="topic-main">
+      <div class="label">On the table</div>
+      <h1 id="topicTitle"></h1>
+    </div>
+    <div class="options" id="options"></div>
+    <div class="dossier-banner" id="dossierBanner" hidden></div>
+  </div>
+
+  <main class="layout">
+    <section class="stage-wrap" aria-label="The council table">
+      <div class="stage" id="stage">
+        <div class="wall" aria-hidden="true"></div>
+        <div class="spot" id="spot" aria-hidden="true"></div>
+        <div id="seats"></div>
+        <div class="table" id="table" aria-hidden="true"></div>
+        <div id="plates"></div>
+        <svg class="links" id="links" aria-hidden="true"></svg>
+
+        <div class="center" id="center">
+          <div class="waiting" id="waiting" hidden>
+            <span class="pulse"><i></i>The room is open</span>
+            <h2 data-type>Bring a decision to the Roast Room</h2>
+            <p>In Claude Code, type the line below with your decision. The council shows up here and argues it out live.</p>
+            <code>/roast-room should I ...</code>
+            <div class="row"><button class="ghost" type="button" id="waitGuide">What to put in your question</button><button class="ghost" type="button" id="waitHistory">Watch a past council</button></div>
+          </div>
+
+          <form class="composer" id="composer" hidden>
+            <h2 data-type>What financial decision do you need evaluated?</h2>
+            <textarea id="prompt" rows="2" placeholder="Describe dilemma, capital, horizon, target return, options, tax context..." required minlength="10"></textarea>
+            <div class="samples" id="samples"></div>
+            <div class="composer-row">
+              <div class="mode" role="radiogroup" aria-label="Council size">
+                <label><input type="radio" name="mode" value="full" checked><span>Full Council <small>6 seats, 3 rounds</small></span></label>
+                <label><input type="radio" name="mode" value="quick"><span>Quick <small>4 seats, 2 rounds</small></span></label>
+              </div>
+              <button class="convene" type="submit" id="convene">Convene Council</button>
+            </div>
+          </form>
+
+          <div class="caption" id="caption" hidden>
+            <div class="cap-head">
+              <span class="cap-av" id="capAv"></span>
+              <span class="cap-who" id="capWho"></span>
+              <span class="cap-tag" id="capTag"></span>
+            </div>
+            <p class="cap-text" id="capText"></p>
+            <div class="cap-sub" id="capSub"></div>
+          </div>
+
+          <div class="waitcard" id="waitcard" hidden aria-live="polite">
+            <div class="wc-top"><span class="wc-step" id="wcStep"></span><span class="wc-time" id="wcTime"></span></div>
+            <p class="wc-head" id="wcHead"></p>
+            <p class="wc-sub" id="wcSub"></p>
+            <p class="wc-muse" id="wcMuse"></p>
+            <div class="wc-bar"><i id="wcBar"></i></div>
+            <p class="wc-nudge" id="wcNudge" hidden>Nothing new for a while? Check Claude Code. It may be waiting for you to answer or approve something.</p>
+          </div>
+
+          <div class="cruxes" id="cruxes" hidden></div>
+          <div class="plate" id="plate" hidden></div>
+        </div>
+
+        <!-- Dedicated Debate Layer Playback Controls (Round 2 Only) -->
+        <div class="debate-controls" id="debateControls" hidden aria-label="Debate playback controls">
+          <span class="debate-badge">Round 2 · Debate</span>
+          <button type="button" class="deb-btn" id="debPauseBtn" title="Pause or Resume debate">⏸ Pause</button>
+          <button type="button" class="deb-btn" id="debReplayBtn" title="Replay debate round">↺ Replay Debate</button>
+          <div class="deb-speed" role="radiogroup" aria-label="Debate playback speed">
+            <button type="button" data-deb-speed="1" class="active">1x</button>
+            <button type="button" data-deb-speed="2">2x</button>
+            <button type="button" data-deb-speed="3">3x</button>
+          </div>
+          <button type="button" class="deb-btn deb-skip" id="debSkipBtn" title="Fast-forward current debate point">⏩ Fast Forward</button>
+        </div>
+
+        <div class="playbar" id="playbar" hidden>
+          <span class="queue" id="queueInfo"></span>
+          <div class="speed" role="radiogroup" aria-label="Playback speed">
+            <button type="button" data-speed="1" aria-pressed="true">1x</button>
+            <button type="button" data-speed="1.6" aria-pressed="false">1.6x</button>
+            <button type="button" data-speed="2.5" aria-pressed="false">2.5x</button>
+          </div>
+          <button type="button" class="skip" id="skipBtn">Skip ahead</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="chat-wrap" id="chatWrap" hidden aria-label="Live Chat Stream">
+      <div class="chat-thread" id="chatThread">
+        <div class="chat-welcome" id="chatWelcome">
+          <div class="welcome-badge">Roast Room</div>
+          <h2>Bring your decision to the table</h2>
+          <p>The 7 advisors will debate your dilemma live, score options based on their philosophies, and deliver a synthesized final verdict.</p>
+        </div>
+      </div>
+      
+      <div class="chat-input-container">
+        <div class="slash-palette" id="slashPalette" hidden>
+          <div class="slash-item active" data-cmd="/plan">
+            <span class="cmd-badge">/plan</span>
+            <span class="cmd-desc">Architectural planning & decision breakdown</span>
+          </div>
+          <div class="slash-item" data-cmd="/grill-me">
+            <span class="cmd-badge">/grill-me</span>
+            <span class="cmd-desc">Clarifying interview before deciding</span>
+          </div>
+          <div class="slash-item" data-cmd="/quick">
+            <span class="cmd-badge">/quick</span>
+            <span class="cmd-desc">Fast 4-seat, 2-round council</span>
+          </div>
+          <div class="slash-item" data-cmd="/full">
+            <span class="cmd-badge">/full</span>
+            <span class="cmd-desc">Full 7-seat, 3-round council</span>
+          </div>
+        </div>
+        <form class="chat-composer" id="chatComposer">
+          <div class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="Type a decision or type '/' for skills..." autocomplete="off">
+            <button type="submit" id="chatSendBtn" class="chat-send-btn" title="Send dilemma">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="Key points">
+      <div class="panel-head" id="panelHead">Key points</div>
+      <div class="tabpanel" id="feed">
+        <div class="empty">One line per seat as the council talks. Click a seat to read its full card.</div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="sheet" id="verdictSheet" hidden>
+    <div class="sheet-inner" id="verdictBody"></div>
+  </div>
+
+  <dialog id="cardDialog" class="card-dialog">
+    <div id="cardBody"></div>
+    <form method="dialog"><button class="ghost">Close</button></form>
+  </dialog>
+
+  <dialog id="guideDialog" class="card-dialog">
+    <div id="guideBody"></div>
+    <form method="dialog"><button class="ghost">Close</button></form>
+  </dialog>
+
+  <dialog id="historyDialog" class="card-dialog">
+    <h3>Past sessions</h3>
+    <p class="muted">Replay a council exactly as it happened.</p>
+    <ul class="history" id="historyList"></ul>
+    <form method="dialog"><button class="ghost">Close</button></form>
+  </dialog>
+
+  <div class="toast" id="toast" hidden></div>
+  <p class="disclaimer">Simulated advisors built from each person's public work and drawn as caricatures. They are not the people and do not speak for them.</p>
+
+  <script src="/app.js?v=10" type="module"></script>
+</body>
+</html>
