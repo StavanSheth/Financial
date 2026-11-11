@@ -657,8 +657,9 @@ function reset() {
   showDebateControls(false);
   $("#stage").classList.remove("live");
   $("#topic").hidden = true;
-  $("#composer").hidden = state.runner !== "api";
-  $("#waiting").hidden = state.runner === "api";
+  // Interactive decision composer is always visible in Fintech
+  $("#composer").hidden = false;
+  $("#waiting").hidden = true;
   $("#caption").hidden = true;
   $("#cruxes").hidden = true;
   $("#plate").hidden = true;

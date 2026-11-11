@@ -278,7 +278,13 @@ export default async function handler(req, res) {
 
   // 1. GET /api/seats
   if (pathname === "/api/seats") {
-    return res.status(200).json({ seats: SEATS });
+    return res.status(200).json({
+      seats: SEATS,
+      board: { default: ["buffett", "musk", "naval", "bezos", "graham", "hormozi", "garyvee"] },
+      runner: "api",
+      hasKey: true,
+      models: { default: "gemini-2.5-flash" }
+    });
   }
 
   // 2. GET /api/usage
