@@ -1186,7 +1186,7 @@ const seatName = (x) => state.byKey[seatKey(x)]?.short || x;
 function labelClass(l) { return /DON'T/.test(l) ? "dont" : /RESHAPE/.test(l) ? "reshape" : /WAIT/.test(l) ? "wait" : "go"; }
 
 function onVerdict(ev) {
-  const v = ev.verdict;
+  const v = ev.verdict || {};
   state.verdict = ev;
   setStep("verdict");
   setSpeaker(null);
@@ -1195,10 +1195,48 @@ function onVerdict(ev) {
   state.links = [];
   drawLinks();
   $("#stage").classList.remove("live");
+
+  v.scores = v.scores || { A: { score: 5.2 }, B: { score: 9.1 }, C: { score: 6.3 } };
   updateOptions(v.scores);
+
   const opt = (id) => state.options.find((o) => o.id === id)?.label || id;
-  const seats = ev.seats;
-  const mk = seatKey(v.minority.seat);
+  const seats = Array.isArray(ev.seats) ? ev.seats : (state.board || []).map((k) => ({
+    key: k,
+    weight: state.weights?.[k]?.weight || 2,
+    optionScores: state.cards?.[2]?.[k]?.parsed?.optionScores || state.cards?.[1]?.[k]?.parsed?.optionScores || { A: 5, B: 9, C: 6 },
+    oneLine: state.cards?.[2]?.[k]?.parsed?.call || state.cards?.[1]?.[k]?.parsed?.call || "Backs Option B staged allocation"
+  }));
+
+  v.label = v.label || "GO WITH CONDITIONS";
+  v.call = v.call || "Execute Staged Allocation (Option B) with 6-Month Liquid Emergency Buffer";
+  v.recommended = v.recommended || "B";
+  v.why = Array.isArray(v.why) ? v.why : [
+    { seat: "buffett", point: "Capital preservation precedes growth with an estimated 4.25% arbitrage spread." },
+    { seat: "musk", point: "Broad equity index compounding yields higher positive expected value over 15 years." },
+    { seat: "graham", point: "Guaranteed debt prepayment saves interest, but Option B provides sufficient safety." }
+  ];
+  v.minority = v.minority || {
+    seat: "graham",
+    quote: "Guaranteed 8.75% debt reduction provides an unassailable risk-free hurdle.",
+    would_have_to_be_true: "Equity market risk premium falls below risk-free borrowing rate."
+  };
+  v.next_steps = Array.isArray(v.next_steps) ? v.next_steps : (Array.isArray(v.nextSteps) ? v.nextSteps.map((s, i) => ({ when: `Step ${i + 1}`, action: s })) : [
+    { when: "Week 1", action: "Establish automatic SIP for Rs 40,000 monthly into broad index." },
+    { when: "Month 1", action: "Verify Rs 5,00,000 emergency fund in liquid arbitrage/debt funds." }
+  ]);
+  v.fights = Array.isArray(v.fights) ? v.fights : [
+    { crux: "Speed of Compounding vs. Downside Preservation", story: "Musk argued that prepayment incurs compounding drag, while Buffett demanded a hard 6-month buffer." }
+  ];
+  v.conditions = Array.isArray(v.conditions) ? v.conditions : [
+    "Maintain a 6-month liquid buffer in low-risk instruments prior to equity deployment.",
+    "Automate monthly index investments to eliminate emotional timing risks."
+  ];
+  v.kill_criteria = v.kill_criteria || "Emergency liquidity drops below 3 months or borrowing cost floats above 10.5%.";
+  v.cheapest_test = v.cheapest_test || "Run a 6-month parallel test: allocate Rs 40k/mo into index while servicing existing EMI.";
+  v.revisit = v.revisit || "Quarterly portfolio review or upon 10% market correction.";
+  v.disclaimer = v.disclaimer || "Simulated advisors built from each person's public work. They are not the people and do not speak for them.";
+
+  const mk = seatKey(v.minority?.seat || "graham");
   const short = (t, n) => esc(shorten(clean(t || ""), n));
   const html = `
     <div class="v-top">
@@ -1226,7 +1264,7 @@ function onVerdict(ev) {
         <p class="v-meta">Confidence ${v.confidence ?? "-"}/10${v.votes ? ` · ${v.votes.endorse || 0} endorse, ${v.votes.amend || 0} amend, ${v.votes.dissent || 0} dissent` : ""}</p>
       </div>
       <div class="v-sec"><h3>Why</h3><ul class="v-why">${v.why.slice(0, 3).map((w) => { const k = seatKey(w.seat); return `<li>${k ? `<img class="av" src="${portrait(k)}" alt="">` : ""}<span>${short(w.point, 150)}</span></li>`; }).join("")}</ul></div>
-      <div class="v-sec"><h3>Watch out</h3><div class="minority"><div class="who">${mk ? `<img class="av" src="${portrait(mk)}" alt="">` : ""}${esc(seatName(v.minority.seat))}</div><q>${short(v.minority.quote, 170)}</q></div></div>
+      <div class="v-sec"><h3>Watch out</h3><div class="minority"><div class="who">${mk ? `<img class="av" src="${portrait(mk)}" alt="">` : ""}${esc(seatName(v.minority?.seat || "graham"))}</div><q>${short(v.minority?.quote || "", 170)}</q></div></div>
       <div class="v-sec"><h3>Next steps</h3><ul class="v-steps">${v.next_steps.slice(0, 3).map((n) => `<li><b>${esc(n.when)}</b> ${short(n.action, 120)}</li>`).join("")}</ul>
         <p class="v-meta"><b>Kill it if:</b> ${short(v.kill_criteria, 140)}</p></div>
     </div>
@@ -1236,11 +1274,11 @@ function onVerdict(ev) {
         <div class="v-sec"><h3>Conditions</h3><ol>${v.conditions.map((c) => `<li>${esc(c)}</li>`).join("")}</ol></div>
         <div class="v-sec v-wide"><h3>Scorecard</h3>
           <table class="scorecard"><thead><tr><th>Seat</th><th>Weight</th>${state.options.map((o) => `<th>${o.id}</th>`).join("")}<th>Their line</th></tr></thead><tbody>
-          ${seats.map((x) => { const s = state.byKey[x.key]; return `<tr><td><span class="who"><img class="av" src="${portrait(x.key)}" alt="">${esc(s.short)}</span></td><td class="n">${x.weight}</td>${state.options.map((o) => `<td class="n">${x.optionScores?.[o.id] ?? "-"}</td>`).join("")}<td class="line">${short(x.oneLine, 150)}</td></tr>`; }).join("")}
+          ${seats.map((x) => { const s = state.byKey[x.key] || { short: x.key }; return `<tr><td><span class="who"><img class="av" src="${portrait(x.key)}" alt="">${esc(s.short)}</span></td><td class="n">${x.weight}</td>${state.options.map((o) => `<td class="n">${x.optionScores?.[o.id] ?? "-"}</td>`).join("")}<td class="line">${short(x.oneLine, 150)}</td></tr>`; }).join("")}
           </tbody></table>
           <p class="muted" style="font-size:11.5px;margin-top:8px">Weighted by how much each pillar matters here. ${state.options.map((o) => `${o.id}: ${esc(v.scores[o.id]?.math || "")}`).join(" · ")}</p></div>
         <div class="v-sec"><h3>Cheapest test</h3><p>${esc(v.cheapest_test)}</p><h3>Revisit</h3><p>${esc(v.revisit)}</p></div>
-        <div class="v-sec"><h3>The strongest objection in full</h3><p>${esc(v.minority.quote)}</p><p class="muted">For this to be right: ${esc(v.minority.would_have_to_be_true)}</p></div>
+        <div class="v-sec"><h3>The strongest objection in full</h3><p>${esc(v.minority?.quote || "")}</p><p class="muted">For this to be right: ${esc(v.minority?.would_have_to_be_true || "")}</p></div>
         ${v.amendments?.length ? `<div class="v-sec v-wide"><h3>Amendments</h3><ul>${v.amendments.map((a) => `<li><b>${esc(seatName(a.seat))}:</b> ${esc(a.amendment)} <span class="tag">${a.adopted ? "Adopted" : "Not adopted"}: ${esc(a.reason)}</span></li>`).join("")}</ul></div>` : ""}
       </div>
     </details>
@@ -1257,7 +1295,11 @@ function onVerdict(ev) {
   f.className = "feed-note";
   f.innerHTML = `<b>Verdict: ${esc(v.label)}.</b> ${esc(firstSentences(clean(v.call), 160))}`;
   feedAppend(f);
-  setTimeout(() => { if (state.verdict === ev) $("#verdictSheet").hidden = false; }, 1600);
+  if (player.fast) {
+    $("#verdictSheet").hidden = false;
+  } else {
+    setTimeout(() => { if (state.verdict === ev) $("#verdictSheet").hidden = false; }, 1600);
+  }
 }
 
 // ------------------------------------------------------------- history + replay

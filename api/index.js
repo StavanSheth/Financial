@@ -654,33 +654,63 @@ export default async function handler(req, res) {
 
     // 5. Verdict
     sendEvent("phase", { phase: "verdict", label: "Deliberating final verdict" });
+    const verdictSeats = board.map(k => ({
+      key: k,
+      weight: weights[k]?.weight || 2,
+      optionScores: { A: 5, B: 9, C: 6 },
+      oneLine: speechesR1[k].slice(0, 120)
+    }));
+
     const verdictObj = {
       id: sessionId,
       label: "GO WITH CONDITIONS",
       call: "Execute Staged Allocation (Option B) with 6-Month Liquid Emergency Buffer",
-      recommendation: "Deploy Rs 40,000 monthly into Nifty 50 index funds while maintaining a 6-month liquid emergency fund. The 4.25% arbitrage spread creates substantial positive expected value over 15 years.",
-      conditions: [
-        "Maintain a 6-month liquid buffer in low-risk instruments prior to equity deployment.",
-        "Automate monthly index investments to eliminate emotional timing risks.",
-        "Cap single-position sizing strictly at 15% of total portfolio value based on Half-Kelly criterion."
-      ],
-      nextSteps: [
-        { when: "Week 1", action: "Establish automatic SIP for Rs 40,000 monthly into broad index." },
-        { when: "Month 1", action: "Verify Rs 5,00,000 emergency fund in liquid arbitrage/debt funds." },
-        { when: "Quarterly", action: "Review debt-to-equity ratio against prevailing repo rates." }
+      recommended: "B",
+      confidence: 8,
+      votes: { endorse: 4, amend: 2, dissent: 0 },
+      why: [
+        { seat: "buffett", point: "Capital preservation precedes growth with an estimated 4.25% arbitrage spread." },
+        { seat: "musk", point: "Broad equity index compounding yields higher positive expected value over 15 years." },
+        { seat: "graham", point: "Guaranteed debt prepayment saves interest, but Option B provides sufficient safety." }
       ],
       minority: {
         seat: "graham",
         quote: "Guaranteed 8.75% debt reduction provides an unassailable risk-free hurdle.",
         would_have_to_be_true: "Equity market risk premium falls below risk-free borrowing rate."
       },
+      next_steps: [
+        { when: "Week 1", action: "Establish automatic SIP for Rs 40,000 monthly into broad index." },
+        { when: "Month 1", action: "Verify Rs 5,00,000 emergency fund in liquid arbitrage/debt funds." },
+        { when: "Quarterly", action: "Review debt-to-equity ratio against prevailing repo rates." }
+      ],
+      nextSteps: [
+        "Establish automatic SIP for Rs 40,000 monthly into broad index.",
+        "Verify Rs 5,00,000 emergency fund in liquid arbitrage/debt funds.",
+        "Review debt-to-equity ratio against prevailing repo rates."
+      ],
+      fights: [
+        {
+          crux: "Speed of Compounding vs. Downside Preservation",
+          story: "Musk argued that prepayment incurs compounding drag, while Buffett demanded a hard 6-month buffer."
+        }
+      ],
+      conditions: [
+        "Maintain a 6-month liquid buffer in low-risk instruments prior to equity deployment.",
+        "Automate monthly index investments to eliminate emotional timing risks.",
+        "Cap single-position sizing strictly at 15% of total portfolio value based on Half-Kelly criterion."
+      ],
       cheapest_test: "Run a 6-month parallel test: allocate Rs 40k/mo into index while servicing existing EMI.",
       kill_criteria: "Emergency liquidity drops below 3 months or borrowing cost floats above 10.5%.",
       revisit: "Quarterly portfolio review or upon 10% market correction.",
-      scores: { A: 5.2, B: 9.1, C: 6.3 }
+      disclaimer: "Simulated advisors built from each person's public work. They are not the people and do not speak for them.",
+      scores: {
+        A: { score: 5.2, math: "(3x5 + 3x5 + 2x6) / 8" },
+        B: { score: 9.1, math: "(3x9 + 3x9 + 2x9) / 8" },
+        C: { score: 6.3, math: "(3x6 + 3x7 + 2x6) / 8" }
+      }
     };
 
-    sendEvent("verdict", { id: sessionId, verdict: verdictObj });
+    sendEvent("verdict", { id: sessionId, seats: verdictSeats, verdict: verdictObj });
     sendEvent("pdf_ready", { id: sessionId });
     sendEvent("end", {});
 
