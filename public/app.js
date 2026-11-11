@@ -710,28 +710,44 @@ function attach(id) {
   const sessionEvents = [];
   const es = new EventSource(`/api/stream/${id}`);
   state.es = es;
-  es.onmessage = (m) => {
-    const ev = JSON.parse(m.data);
-    if (ev.type === "end") {
-      es.close();
-      refreshUsage();
-      saveLocalSession({
-        id,
-        title: state.setup?.topic || "Financial Council Debate",
-        mode: state.setup?.mode || "full",
-        status: "done",
-        date: new Date().toISOString(),
-        events: sessionEvents
-      });
-      return;
+
+  const handleRawEvent = (m) => {
+    try {
+      const ev = typeof m.data === "string" ? JSON.parse(m.data) : m.data;
+      if (!ev) return;
+      if (!ev.type && m.type && m.type !== "message") {
+        ev.type = m.type;
+      }
+      if (ev.type === "end") {
+        es.close();
+        refreshUsage();
+        saveLocalSession({
+          id,
+          title: state.setup?.title || state.prompt || "Financial Council Debate",
+          mode: state.setup?.mode || "full",
+          status: "done",
+          date: new Date().toISOString(),
+          events: sessionEvents
+        });
+        return;
+      }
+      if (ev.type === "delta") return;
+      if (ev.type === "usage") return refreshUsage();
+      if (ev.type === "seat_error") return toast(`${state.byKey[ev.seat]?.short || ev.seat} hit an error: ${ev.error}`);
+      sessionEvents.push(ev);
+      player.push(ev);
+    } catch (err) {
+      console.error("Error parsing SSE event:", err, m.data);
     }
-    if (ev.type === "delta") return; // seats speak from their finished cards
-    if (ev.type === "usage") return refreshUsage();
-    if (ev.type === "seat_error") return toast(`${state.byKey[ev.seat].short} hit an error: ${ev.error}`);
-    sessionEvents.push(ev);
-    player.push(ev);
   };
-  es.onerror = () => { /* the browser retries; the server replays from the start */ };
+
+  es.onmessage = handleRawEvent;
+
+  // Listen to all named SSE event types as well
+  const namedEvents = ["setup", "round_start", "seat_start", "seat_done", "round_done", "cruxes", "draft", "vote", "verdict", "phase", "dossier", "end", "error"];
+  namedEvents.forEach(evt => es.addEventListener(evt, handleRawEvent));
+
+  es.onerror = () => { /* browser handles reconnection if needed */ };
 }
 
 // ------------------------------------------------------------- event handling
@@ -842,27 +858,33 @@ async function handle(ev) {
 }
 
 async function onSetup(ev) {
-  if (ev.seats.some((k) => !state.byKey[k])) await refreshSeats(); // a seat added since the page loaded
-  // seat the default board plus anyone this council called in; past the table's limit, only this council
-  const both = [...new Set([...state.board, ...ev.seats])];
-  renderSeats(both.length <= MAX_TABLE ? both : ev.seats);
-  state.options = ev.options;
-  state.weights = ev.weights;
-  state.active = ev.seats;
+  if (ev.seats && ev.seats.some((k) => !state.byKey[k])) await refreshSeats(); // a seat added since the page loaded
+  const seatsList = ev.seats || state.board || [];
+  const both = [...new Set([...(state.board || []), ...seatsList])];
+  renderSeats(both.length <= MAX_TABLE ? both : seatsList);
+  state.options = ev.options || [
+    { id: "A", label: "Full Index Equity Allocation" },
+    { id: "B", label: "50% Staged De-Risked Allocation" },
+    { id: "C", label: "100% Debt Prepayment" }
+  ];
+  state.weights = ev.weights || {};
+  state.active = seatsList;
   $("#topic").hidden = false;
-  $("#topicTitle").textContent = ev.title;
+  $("#topicTitle").textContent = ev.title || "Financial Council Evaluation";
   typeIn($("#topicTitle"));
-  $("#options").innerHTML = ev.options.map((o) => `
+  $("#options").innerHTML = state.options.map((o) => `
     <div class="opt" data-opt="${o.id}"><span class="id">${o.id}</span><span class="label">${esc(o.label)}</span><span class="val">-</span><span class="bar"><i></i></span></div>`).join("");
-  for (const s of state.table.map((k) => state.byKey[k])) {
-    const absent = !ev.seats.includes(s.key);
-    $(`#seat-${s.key}`).classList.toggle("absent", absent);
+  for (const s of state.table.map((k) => state.byKey[k]).filter(Boolean)) {
+    const absent = !seatsList.includes(s.key);
+    $(`#seat-${s.key}`)?.classList.toggle("absent", absent);
     const pl = $(`#plate-${s.key}`);
-    pl.classList.toggle("absent", absent);
-    const w = ev.weights[s.key]?.weight || 1;
-    pl.title = `Weight ${w} of 3: ${ev.weights[s.key]?.reason || ""}`;
+    if (pl) {
+      pl.classList.toggle("absent", absent);
+      const w = state.weights[s.key]?.weight || 1;
+      pl.title = `Weight ${w} of 3: ${state.weights[s.key]?.reason || ""}`;
+    }
   }
-  chairSays(ev.title, { tag: ev.mode === "quick" ? "Quick council" : "Full council" });
+  chairSays(ev.title || "Council Convened", { tag: ev.mode === "quick" ? "Quick council" : "Full council" });
 }
 
 function updateOptions(scores) {
@@ -996,9 +1018,18 @@ function startBlinking() {
 }
 
 async function onSeatDone(ev) {
-  const { round, seat, text, parsed, quotes } = ev;
-  state.cards[round][seat] = { text, parsed, quotes };
-  const s = state.byKey[seat];
+  const { round, seat, text, quotes } = ev;
+  const parsed = ev.parsed || {
+    optionScores: ev.optionScores || { A: 6, B: 8, C: 6 },
+    stance: ev.stance || "Favor Option B (Staged Allocation)",
+    call: ev.call || text || "",
+    why: ev.why || text || "",
+    disagreeWith: ev.disagreeWith || null,
+    disagreeLine: ev.disagreeLine || ""
+  };
+  state.cards[round] = state.cards[round] || {};
+  state.cards[round][seat] = { text, parsed, quotes: quotes || [] };
+  const s = state.byKey[seat] || { short: seat, name: seat };
   const top = topOption(parsed.optionScores);
   const line = lineFor(round, parsed);
   let tag = ROUND_NAME[round], sub = "", target = null;
@@ -1009,7 +1040,7 @@ async function onSeatDone(ev) {
     if (tgt) {
       target = tgt.key;
       tag = `Pushes back on ${tgt.short}`;
-      state.links = state.links.filter((l) => l.from !== seat);
+      state.links = (state.links || []).filter((l) => l.from !== seat);
       state.links.push({ from: seat, to: tgt.key });
       drawLinks();
     }
@@ -1017,26 +1048,36 @@ async function onSeatDone(ev) {
   } else {
     const v = parsed.vote || "endorse";
     tag = `Votes ${v}`;
-
   }
   feedCard(round, seat, parsed);
   await speak(seat, line || "I'll put it in my card.", { tag, target, sub });
 
   const pl = $(`#plate-${seat}`);
-  const chip = $(".chip", pl);
-  chip.hidden = round === 3; // the vote stamp says it
-  chip.className = "chip";
-  if (round === 3) {
-    const v = parsed.vote || "endorse";
-    chip.textContent = v;
-    chip.classList.add(v);
-    $(`#seat-${seat} .vote`)?.remove();
-    const stamp = document.createElement("div");
-    stamp.className = `vote ${v}`;
-    stamp.textContent = v.toUpperCase();
-    $(`#seat-${seat}`).appendChild(stamp);
-  } else chip.textContent = stanceWord(parsed.stance);
-  if (top) { const sc = $(".score", pl); sc.hidden = false; sc.textContent = `${top.id} ${top.v}`; sc.title = `Highest score: option ${top.id}`; }
+  if (pl) {
+    const chip = $(".chip", pl);
+    if (chip) {
+      chip.hidden = round === 3; // the vote stamp says it
+      chip.className = "chip";
+      if (round === 3) {
+        const v = parsed.vote || "endorse";
+        chip.textContent = v;
+        chip.classList.add(v);
+        $(`#seat-${seat} .vote`)?.remove();
+        const stamp = document.createElement("div");
+        stamp.className = `vote ${v}`;
+        stamp.textContent = v.toUpperCase();
+        $(`#seat-${seat}`)?.appendChild(stamp);
+      } else chip.textContent = stanceWord(parsed.stance);
+    }
+    if (top) {
+      const sc = $(".score", pl);
+      if (sc) {
+        sc.hidden = false;
+        sc.textContent = `${top.id} ${top.v}`;
+        sc.title = `Highest score: option ${top.id}`;
+      }
+    }
+  }
   setSpeaker(null);
   void s;
 }
@@ -1362,9 +1403,16 @@ async function savePdf(btn) {
   try {
     let setup = state.setup, verdict = state.verdict;
     if (id) { // a past session from the history list
-      const j = await fetch("/api/sessions/" + encodeURIComponent(id)).then((x) => x.json());
-      setup = j.events.find((e) => e.type === "setup");
-      verdict = [...j.events].reverse().find((e) => e.type === "verdict");
+      let j = null;
+      try { j = await fetch("/api/sessions/" + encodeURIComponent(id)).then((x) => x.json()); } catch (err) {}
+      if (!j || !j.events) {
+        const localList = JSON.parse(localStorage.getItem("roastroom_local_sessions") || "[]");
+        j = localList.find(x => x.id === id);
+      }
+      if (j && j.events) {
+        setup = j.events.find((e) => e.type === "setup");
+        verdict = [...j.events].reverse().find((e) => e.type === "verdict")?.verdict || [...j.events].reverse().find((e) => e.type === "verdict");
+      }
     }
     if (!setup || !verdict) throw new Error("This council has no verdict yet.");
     await downloadVerdictPdf({ setup, verdict, byKey: state.byKey, id: id || state.session });

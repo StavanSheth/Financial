@@ -71,7 +71,7 @@
         <svg class="links" id="links" aria-hidden="true"></svg>
 
         <div class="center" id="center">
-          <div class="waiting" id="waiting" hidden>
+          <div class="waiting" id="waiting" hidden style="display:none !important;">
             <span class="pulse"><i></i>The room is open</span>
             <h2 data-type>Bring a decision to the Roast Room</h2>
             <p>In Claude Code, type the line below with your decision. The council shows up here and argues it out live.</p>
@@ -79,7 +79,7 @@
             <div class="row"><button class="ghost" type="button" id="waitGuide">What to put in your question</button><button class="ghost" type="button" id="waitHistory">Watch a past council</button></div>
           </div>
 
-          <form class="composer" id="composer" hidden>
+          <form class="composer" id="composer">
             <h2 data-type>What financial decision do you need evaluated?</h2>
             <textarea id="prompt" rows="2" placeholder="Describe dilemma, capital, horizon, target return, options, tax context..." required minlength="10"></textarea>
             <div class="samples" id="samples"></div>
